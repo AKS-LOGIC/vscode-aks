@@ -160,16 +160,18 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 	return list;
 }
 
-/** How a chip sits on its element. SurfingKeys places it inside the top-left corner. */
 /**
- * Anchor point for a chip: the element's bottom-left corner vertex. Box content
- * (text) starts top-left and can end well before the box edge does, so this
- * labels the content rather than empty box tail. The overlay translates the
- * chip by (-50%, -50%), so the chip straddles the corner like four quadrants:
- * only the quarter facing the box tucks into its bottom-left corner, the other
- * three quarters hang outside the box.
+ * Anchor point for a chip. The overlay translates the chip by (-50%, -50%),
+ * so one quarter tucks toward the element and three hang outside it.
+ *
+ *  - Row-like targets (menus, list rows): left edge, vertically centered -
+ *    bottom anchoring collides with the row above.
+ *  - Boxes: bottom-left corner vertex (labels where content starts).
  */
-export function chipOrigin(rect: DOMRect): { x: number; y: number } {
+export function chipOrigin(rect: DOMRect, fontSize: number): { x: number; y: number } {
+	if (rect.height < fontSize * 3) {
+		return { x: rect.left, y: rect.top + rect.height / 2 };
+	}
 	return { x: rect.left, y: rect.bottom };
 }
 
@@ -205,6 +207,11 @@ export function activate(target: HintTarget): void {
 	}
 	element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	const options = { bubbles: true, cancelable: true, view: window };
+	// Menus open submenus on hover; fire the enter/move pair first.
+	element.dispatchEvent(new MouseEvent('pointerover', options));
+	element.dispatchEvent(new MouseEvent('pointerenter', { ...options, bubbles: false }));
+	element.dispatchEvent(new MouseEvent('mouseover', options));
+	element.dispatchEvent(new MouseEvent('mouseenter', { ...options, bubbles: false }));
 	element.dispatchEvent(new MouseEvent('mousedown', { ...options, button: 0 }));
 	element.dispatchEvent(new MouseEvent('mouseup', { ...options, button: 0 }));
 	element.dispatchEvent(new MouseEvent('click', { ...options, button: 0 }));

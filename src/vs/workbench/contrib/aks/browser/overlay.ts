@@ -37,8 +37,8 @@ export class HintOverlay {
 		for (let i = 0; i < targets.length; i++) {
 			const target = targets[i];
 			target.label = labels[i];
-			const origin = chipOrigin(target.rect);
 			const fontSize = chipFontSize(target.rect);
+			const origin = chipOrigin(target.rect, fontSize);
 			const root = document.createElement('div');
 			root.className = 'aks-chip';
 			root.setAttribute('data-aks-overlay', 'chip');
@@ -98,8 +98,8 @@ export class HintOverlay {
 		for (const chip of this.chips) {
 			const rect = chip.target.element.getBoundingClientRect();
 			chip.target.rect = rect;
-			const origin = chipOrigin(rect);
 			const fontSize = chipFontSize(rect);
+			const origin = chipOrigin(rect, fontSize);
 			chip.root.style.left = `${Math.round(origin.x)}px`;
 			chip.root.style.top = `${Math.round(origin.y)}px`;
 			chip.root.style.font = `bold ${fontSize}px/1.1 monospace`;

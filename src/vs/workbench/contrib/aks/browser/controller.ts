@@ -87,10 +87,10 @@ export class SurfingKeysController extends Disposable {
 			this.mode = isEditableActive() ? 'insert' : 'normal';
 			return;
 		}
+		// Labels are reassigned on re-collect (a dropdown changes the target
+		// set), so any typed prefix is stale and resets.
+		this.typedLabel = '';
 		this.hints.show(targets, DEFAULT_ALPHABET);
-		if (this.typedLabel) {
-			this.hints.type(this.typedLabel);
-		}
 	}
 
 	private onFocusIn = (): void => {
@@ -133,12 +133,18 @@ export class SurfingKeysController extends Disposable {
 			this.onSearchKey(event);
 			return;
 		}
-		this.refreshMode();
 		if (this.mode === 'insert') {
 			if (event.key === 'Escape') {
 				event.preventDefault();
 				event.stopPropagation();
 				this.exitInsert();
+				return;
+			}
+			const editor = this.codeEditorService.getActiveCodeEditor();
+			if (editor && editor.hasModel() &&
+				this.vim.handleInsertKey(event.key, editor, event.ctrlKey || event.metaKey)) {
+				event.preventDefault();
+				event.stopPropagation();
 				return;
 			}
 			return;
@@ -152,18 +158,17 @@ export class SurfingKeysController extends Disposable {
 	 * typing. VS Code's editor re-grabs focus on click, which is exactly what
 	 * re-enters insert mode.
 	 */
+	/**
+	 * Escape enters vim command mode. The editor keeps focus (like real vim and
+	 * VSCodeVim) so every stock-vim key - f, dd, ci", folds - drives the buffer;
+	 * typing resumes with i/a/o. This also lets `qq` hints work everywhere.
+	 */
 	private exitInsert(): void {
 		this.mode = 'normal';
-		const active = document.activeElement as HTMLElement | null;
+		this.vim.replaceMode = false;
 		const editor = this.codeEditorService.getActiveCodeEditor();
 		if (editor && editor.hasTextFocus()) {
 			editor.trigger('surfingkeys', 'cancelSelection', {});
-		}
-		active?.blur?.();
-		const sink = document.querySelector<HTMLElement>('.monaco-workbench');
-		if (sink) {
-			sink.setAttribute('tabindex', '-1');
-			sink.focus({ preventScroll: true });
 		}
 	}
 
@@ -192,20 +197,26 @@ export class SurfingKeysController extends Disposable {
 
 
 	private onNormalKey(event: KeyboardEvent): void {
-		if (event.metaKey || event.ctrlKey || event.altKey) {
-			return;
-		}
 		const key = event.key;
 		// Vim engine owns command-mode editing whenever an editor is active.
-		// Standalone f/F stay with SurfingKeys (hints); char-find lives in
-		// operator-pending (df/cf/yf) and on t/T/;/,.
+		// Standalone f/F are vim char-find; hints live on the dead-key chord qq.
 		const editor = this.codeEditorService.getActiveCodeEditor();
 		if (editor && editor.hasModel()) {
-			if (this.vim.handle(key, editor)) {
+			const ctrlOnly = event.ctrlKey && !event.metaKey && !event.altKey;
+			const token = ctrlOnly ? `ctrl-${key.toLowerCase()}`
+				: (event.metaKey || event.ctrlKey || event.altKey ? '' : key);
+			if (token && this.vim.handle(token, editor)) {
 				event.preventDefault();
 				event.stopPropagation();
+				if (this.vim.insertRequested) {
+					this.vim.insertRequested = false;
+					this.mode = 'insert';
+				}
 				return;
 			}
+		}
+		if (event.metaKey || event.ctrlKey || event.altKey) {
+			return;
 		}
 		// qq -> hints (two-key chord; q is unbound because macros are out of scope)
 		if (this.prefix === 'q') {

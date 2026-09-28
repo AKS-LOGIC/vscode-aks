@@ -36,8 +36,66 @@ export class VimEngine {
 	private marks = new Map<string, Position>();
 	private registers = new Map<string, string>();
 
+	/**
+	 * Handle a key in insert mode (typing). Consumes only vim's insert-mode
+	 * control keys (Ctrl-W/U/H) and Replace-mode typed characters; Escape is
+	 * left to the controller.
+	 */
+	handleInsertKey(key: string, editor: IActiveCodeEditor, ctrl: boolean): boolean {
+		if (this.replaceMode) {
+			if (key === 'Escape') { this.replaceMode = false; return false; }
+			if (key === 'Backspace') {
+				const pos = this.cursor(editor);
+				if (pos.column > 1) { editor.setPosition(new Position(pos.lineNumber, pos.column - 1)); }
+				return true;
+			}
+			if (!ctrl && key.length === 1) {
+				const pos = this.cursor(editor);
+				const model = editor.getModel();
+				const eol = pos.column > model.getLineMaxColumn(pos.lineNumber) - 1;
+				editor.executeEdits('vim', [{ range: Range.fromPositions(pos, new Position(pos.lineNumber, pos.column + (eol ? 0 : 1))), text: key }]);
+				editor.setPosition(new Position(pos.lineNumber, pos.column + 1));
+				return true;
+			}
+		}
+		if (ctrl && (key === 'w' || key === 'W')) { this.cmd(editor, 'deleteWordLeft'); return true; }
+		if (ctrl && (key === 'u' || key === 'U')) { this.cmd(editor, 'deleteAllLeft'); return true; }
+		if (ctrl && (key === 'h' || key === 'H')) { this.cmd(editor, 'deleteLeft'); return true; }
+		return false;
+	}
+
 	/** Feed one key; returns true when consumed by vim. */
 	handle(key: string, editor: IActiveCodeEditor): boolean {
+		if (key.startsWith('ctrl-')) {
+			const k = key.slice(5);
+			const nav: Record<string, string> = {
+				']': 'editor.action.revealDefinition',
+				t: 'workbench.action.navigateBack',
+				o: 'workbench.action.navigateBack',
+				i: 'workbench.action.navigateForward',
+				a: 'AKS:inc', x: 'AKS:dec',
+			};
+			if (nav[k]) {
+				if (nav[k] === 'AKS:inc') { this.increment(editor, +this.takeCount()); }
+				else if (nav[k] === 'AKS:dec') { this.increment(editor, -this.takeCount()); }
+				else { this.cmd(editor, nav[k]); }
+				return true;
+			}
+			if (k === 'w') { this.pending = 'ctrl-w'; return true; }
+			return false;
+		}
+		if (this.pending === 'ctrl-w') {
+			this.pending = null;
+			const win: Record<string, string> = {
+				s: 'workbench.action.splitEditorDown', v: 'workbench.action.splitEditorRight',
+				h: 'workbench.action.navigateLeft', j: 'workbench.action.navigateDown',
+				k: 'workbench.action.navigateUp', l: 'workbench.action.navigateRight',
+				c: 'workbench.action.closeActiveEditor', o: 'workbench.action.closeOtherEditors',
+				q: 'workbench.action.closeActiveEditor',
+			};
+			if (win[key]) { this.cmd(editor, win[key]); }
+			return true;
+		}
 		if (this.pendingFind && key.length === 1) {
 			const f = this.pendingFind;
 			this.pendingFind = null;
@@ -64,6 +122,13 @@ export class VimEngine {
 		if ('dcy'.includes(key) && !this.op) {
 			if (this.visual) { return this.applyVisual(editor, key as 'd' | 'c' | 'y'); }
 			this.op = key as Operator;
+			this.opCount = this.takeCount();
+			this.force = null;
+			return true;
+		}
+		// forced motion type after an operator: dvj / dVj
+		if (this.op && (key === 'v' || key === 'V') && this.count === 0) {
+			this.force = key as 'v' | 'V';
 			return true;
 		}
 		if (this.op && 'ia'.includes(key)) {
@@ -74,6 +139,12 @@ export class VimEngine {
 			case 'g': this.pending = 'g'; return true;
 			case '\'': case '`': this.pending = key; return true;
 			case 'z': this.pending = 'z'; return true;
+			case 'K': this.cmd(editor, 'editor.action.showHover'); return true;
+			case 'R':
+				this.cancel();
+				this.replaceMode = true;
+				editor.focus();
+				return true;
 			case 'v': this.toggleVisual(editor, 'char'); return true;
 			case 'V': this.toggleVisual(editor, 'line'); return true;
 			case 'i': this.enterInsert(editor, 'i'); return true;
@@ -90,8 +161,10 @@ export class VimEngine {
 			case 'r': this.pending = 'r'; return true;
 			case 'J': this.repeat(editor, () => this.join(editor)); return true;
 			case 'u': this.cmd(editor, 'undo'); return true;
-			case 'p': this.repeat(editor, () => this.paste(editor, 1)); return true;
-			case 'P': this.repeat(editor, () => this.paste(editor, -1)); return true;
+			case 'p': if (this.visual) { return this.putOverVisual(editor); }
+				this.repeat(editor, () => this.paste(editor, 1)); return true;
+			case 'P': if (this.visual) { return this.putOverVisual(editor); }
+				this.repeat(editor, () => this.paste(editor, -1)); return true;
 			case 't': this.armFind('t', editor); return true;
 			case 'T': this.armFind('T', editor); return true;
 			case ';': this.repeatFind(editor, false); return true;
@@ -126,6 +199,12 @@ export class VimEngine {
 			// vim gt/gT: previous/next editor tab. One meaning for J (join).
 			if (key === 't') { this.cmd(editor, 'workbench.action.nextEditor'); return true; }
 			if (key === 'T') { this.cmd(editor, 'workbench.action.previousEditor'); return true; }
+			// shipped VS Code equivalents for default vim navigation
+			if (key === 'd') { this.cmd(editor, 'editor.action.revealDefinition'); return true; }
+			if (key === 'D') { this.cmd(editor, 'editor.action.revealDeclaration'); return true; }
+			if (key === 'f') { this.cmd(editor, 'workbench.action.quickOpen'); return true; }
+			if (key === ']') { this.cmd(editor, 'workbench.action.gotoSymbol'); return true; }
+			if (key === ';') { this.cmd(editor, 'workbench.action.navigateToLastEditLocation'); return true; }
 			this.cancel();
 			return true;
 		}
@@ -147,9 +226,31 @@ export class VimEngine {
 			return true;
 		}
 		if (p === 'z') {
-			if (key === 'z') { this.cmd(editor, 'editor.action.centerEditorIfOffscreen'); }
+			const fold: Record<string, string> = {
+				z: 'editor.action.centerEditorIfOffscreen', t: 'editorScroll', b: 'editorScroll',
+				c: 'editor.fold', o: 'editor.unfold', a: 'editor.toggleFold',
+				C: 'editor.foldRecursively', O: 'editor.unfoldRecursively', A: 'editor.toggleFoldRecursively',
+				M: 'editor.foldAll', R: 'editor.unfoldAll',
+				j: 'editor.gotoNextFold', k: 'editor.gotoPreviousFold',
+				f: 'AKS:fold-create', d: 'editor.removeManualFoldingRanges', E: 'editor.removeManualFoldingRanges',
+			};
+			const id = fold[key];
+			if (!id) { return true; }
+			if (id === 'AKS:fold-create') {
+				this.pending = 'zf';
+				return true;
+			}
 			if (key === 't') { this.cmd(editor, 'editorScroll', { to: 'top' }); }
-			if (key === 'b') { this.cmd(editor, 'editorScroll', { to: 'bottom' }); }
+			else if (key === 'b') { this.cmd(editor, 'editorScroll', { to: 'bottom' }); }
+			else { this.cmd(editor, id); }
+			return true;
+		}
+		if (p === 'zf') {
+			const range = this.motionRange(editor, key);
+			if (range) {
+				editor.setSelection(range);
+				this.cmd(editor, 'editor.createFoldingRangeFromSelection');
+			}
 			return true;
 		}
 		if (p === 'i#textobject' || p === 'a#textobject') {
@@ -168,12 +269,16 @@ export class VimEngine {
 	// --- motions -------------------------------------------------------
 
 	private lastMotionLinewise = false;
+	private opCount = 1;
+	private force: 'v' | 'V' | null = null;
+	replaceMode = false;
+	insertRequested = false;
 
 	private motionTarget(key: string, editor: IActiveCodeEditor): Position | null {
 		this.lastMotionLinewise = 'jGHL{}$'.includes(key) && 'jk'.includes(key) || key === 'G';
 		const model = editor.getModel();
 		const pos = this.cursor(editor);
-		const n = this.takeCount();
+		const n = this.takeCount() * (this.op ? this.opCount : 1);
 		const col = this.stickyColumn ?? pos.column;
 		const end = model.getLineCount();
 		const lineLen = (ln: number) => model.getLineMaxColumn(ln);
@@ -186,12 +291,26 @@ export class VimEngine {
 				this.stickyColumn = col;
 				return new Position(ln, Math.min(col, lineLen(ln)));
 			}
-			case 'w': return T.nextWordStart(model, pos, false);
-			case 'W': return T.nextWordStart(model, pos, true);
-			case 'e': return T.wordEnd(model, pos, false);
-			case 'E': return T.wordEnd(model, pos, true);
-			case 'b': return T.prevWordStart(model, pos, false);
-			case 'B': return T.prevWordStart(model, pos, true);
+			case 'w': case 'W': case 'e': case 'E': case 'b': case 'B': case 'ge': {
+				let p2 = pos;
+				const step = (q: Position) => {
+					switch (key) {
+						case 'w': return T.nextWordStart(model, q, false);
+						case 'W': return T.nextWordStart(model, q, true);
+						case 'e': return T.wordEnd(model, q, false);
+						case 'E': return T.wordEnd(model, q, true);
+						case 'b': return T.prevWordStart(model, q, false);
+						case 'B': return T.prevWordStart(model, q, true);
+						default: return T.prevWordEnd(model, q);
+					}
+				};
+				for (let i = 0; i < Math.max(1, n); i++) {
+					const next = step(p2);
+					if (next.equals(p2)) { break; }
+					p2 = next;
+				}
+				return p2;
+			}
 			case '0': this.stickyColumn = null; return new Position(pos.lineNumber, 1);
 			case '^': {
 				this.stickyColumn = null;
@@ -225,10 +344,22 @@ export class VimEngine {
 
 	// --- applying -----------------------------------------------------
 
+	/** Compute the range a motion covers from the cursor (used by zf). */
+	private motionRange(editor: IActiveCodeEditor, key: string): Range | null {
+		const from = this.cursor(editor);
+		const savedCount = this.count;
+		this.count = 1;
+		const target = this.motionTarget(key, editor);
+		this.count = savedCount;
+		return target ? Range.fromPositions(from, target) : null;
+	}
+
 	private moveOrOperate(editor: IActiveCodeEditor, target: Position): void {
 		if (this.op) {
 			const from = this.cursor(editor);
-			const linewise = this.linewisePending || (this.lastMotionLinewise && from.lineNumber !== target.lineNumber);
+			const linewise = this.force === 'V' ? true
+				: this.force === 'v' ? false
+				: (this.linewisePending || (this.lastMotionLinewise && from.lineNumber !== target.lineNumber));
 			const range = linewise
 				? this.lineRange(from.lineNumber, target.lineNumber)
 				: Range.fromPositions(from, target);
@@ -295,6 +426,18 @@ export class VimEngine {
 		this.visualAnchor = null;
 		this.op = op;
 		this.applyRange(editor, range);
+		return true;
+	}
+
+	/** vim p in visual: replace the selection with the register. */
+	private putOverVisual(editor: IActiveCodeEditor): boolean {
+		const sel = editor.getSelection();
+		const range = this.visual === 'line' ? this.lineRange(sel.startLineNumber, sel.endLineNumber) : sel;
+		const text = this.registers.get('"') ?? '';
+		this.visual = null;
+		this.visualAnchor = null;
+		editor.executeEdits('vim', [{ range, text }]);
+		editor.setPosition(range.getStartPosition());
 		return true;
 	}
 
@@ -412,6 +555,7 @@ export class VimEngine {
 		const pos = this.cursor(editor);
 		const model = editor.getModel();
 		this.cancel();
+		this.insertRequested = true;
 		const focus = () => editor.focus();
 		switch (where) {
 			case 'i': focus(); return;
@@ -461,9 +605,30 @@ export class VimEngine {
 
 	commandSink: ((id: string, args?: unknown) => void) | null = null;
 
+	/** vim Ctrl-A / Ctrl-X: increment / decrement the number under the cursor. */
+	private increment(editor: IActiveCodeEditor, delta: number): void {
+		const pos = this.cursor(editor);
+		const model = editor.getModel();
+		const text = String(model.getLineContent(pos.lineNumber));
+		const re = /-?\d+/g;
+		let match: RegExpExecArray | null;
+		let hit: { start: number; end: number; value: number } | null = null;
+		while ((match = re.exec(text)) !== null) {
+			if (match.index + match[0].length >= pos.column - 1) {
+				hit = { start: match.index, end: match.index + match[0].length, value: parseInt(match[0], 10) };
+				break;
+			}
+		}
+		if (!hit) { return; }
+		const range = new Range(pos.lineNumber, hit.start + 1, pos.lineNumber, hit.end + 1);
+		editor.executeEdits('vim', [{ range, text: String(hit.value + delta) }]);
+	}
+
 	private cancel(): void {
 		this.count = 0;
 		this.op = null;
+		this.opCount = 1;
+		this.force = null;
 		this.pending = null;
 		this.pendingFind = null;
 	}

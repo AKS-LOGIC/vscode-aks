@@ -53,9 +53,10 @@ export class LayoutWatcher {
 				if (target?.closest('[data-aks-overlay]')) {
 					continue;
 				}
-				if (m.type === 'childList') {
-					restructure = true;
-				} else {
+				// Dropdowns/menus often appear by toggling display/class on an
+				// existing container - that is as structural as an insertion.
+				restructure = true;
+				if (m.type !== 'childList') {
 					reposition = true;
 				}
 			}
