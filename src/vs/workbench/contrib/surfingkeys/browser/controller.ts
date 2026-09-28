@@ -28,6 +28,7 @@ import { HintOverlay } from './overlay.js';
 import { DEFAULT_ALPHABET } from './labels.js';
 import { EditorMotionsImpl } from './motions.js';
 import { handleHintsKey, handleSearchKey } from './modeKeys.js';
+import { VimEngine } from './vim.js';
 import { HelpOverlay } from './help.js';
 
 export type Mode = 'normal' | 'insert' | 'hints' | 'search' | 'help';
@@ -40,6 +41,7 @@ export class SurfingKeysController extends Disposable {
 	private prefixTimer: number | null = null;
 	readonly hints = new HintOverlay();
 	private readonly help = new HelpOverlay();
+	private readonly vim = new VimEngine();
 	private pressedCharFind: 'f' | 't' | 'F' | 'T' | null = null;
 	private repeatPending = false;
 
@@ -59,6 +61,7 @@ export class SurfingKeysController extends Disposable {
 				// listeners are attached to window and removed in dispose().
 			}
 		});
+		this.vim.commandSink = (id, args) => { void this.commandService.executeCommand(id, args as never); };
 		window.addEventListener('keydown', this.onKeyDown, true);
 		window.addEventListener('focusin', this.onFocusIn, true);
 		window.addEventListener('resize', this.onResize);
@@ -121,15 +124,6 @@ export class SurfingKeysController extends Disposable {
 			return;
 		}
 		// A chord like Ctrl+Alt+F can always summon hints, even while typing.
-		// Match on `key` (the produced character), not `code`: the compositor can
-		// report a wrong physical code for synthetic/modifier chords.
-		if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
-			event.key.toLowerCase() === 'f' && this.mode !== 'hints') {
-			event.preventDefault();
-			event.stopPropagation();
-			this.enterHints();
-			return;
-		}
 		if (this.mode === 'hints') {
 			this.onHintsKey(event);
 			return;
@@ -158,12 +152,24 @@ export class SurfingKeysController extends Disposable {
 		this.onNormalKey(event);
 	};
 
+	/**
+	 * Escape in a text field deactivates it completely: DOM focus is blurred and
+	 * moved to the workbench sink, so the very next `f` opens hints instead of
+	 * typing. VS Code's editor re-grabs focus on click, which is exactly what
+	 * re-enters insert mode.
+	 */
 	private exitInsert(): void {
 		this.mode = 'normal';
+		const active = document.activeElement as HTMLElement | null;
 		const editor = this.codeEditorService.getActiveCodeEditor();
 		if (editor && editor.hasTextFocus()) {
 			editor.trigger('surfingkeys', 'cancelSelection', {});
-			(document.activeElement as HTMLElement | null)?.blur?.();
+		}
+		active?.blur?.();
+		const sink = document.querySelector<HTMLElement>('.monaco-workbench');
+		if (sink) {
+			sink.setAttribute('tabindex', '-1');
+			sink.focus({ preventScroll: true });
 		}
 	}
 
@@ -196,6 +202,17 @@ export class SurfingKeysController extends Disposable {
 			return;
 		}
 		const key = event.key;
+		// Vim engine owns command-mode editing whenever an editor is active.
+		// Standalone f/F stay with SurfingKeys (hints); char-find lives in
+		// operator-pending (df/cf/yf) and on t/T/;/,.
+		const editor = this.codeEditorService.getActiveCodeEditor();
+		if (editor && editor.hasModel()) {
+			if (this.vim.handle(key, editor)) {
+				event.preventDefault();
+				event.stopPropagation();
+				return;
+			}
+		}
 		// Two-key literals: g-prefixed motions.
 		if (this.prefix === 'g') {
 			this.prefix = '';

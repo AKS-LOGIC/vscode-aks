@@ -1,26 +1,57 @@
 # SurfingKeys hint chips — sizing & placement
 
-## Placement: corner straddle (modern look)
+## Placement: bottom-left corner straddle (universal)
 
 The chip is quartered by its two midlines like a rectangle. The chip is
-positioned with its **center exactly on the target box's bottom-right corner
-vertex** (`chipOrigin` returns `(rect.right, rect.bottom)`; the overlay
-translates by `translate(-50%, -50%)`):
+positioned with its **center exactly on the target box's bottom-left corner
+vertex** (`chipOrigin` returns `(rect.left, rect.top)`; the overlay translates
+by `translate(-50%, -50%)`):
 
 ```
-+-----------------+
-|            +----+----+
-|            | in |out |
-+-----------------+----+
-              |out |out|
-              +----+----+
+  +----+----+
+  |out |out |
+  +----+----+
+  | out| in |+-----------------+
+  +----+----+|                 |
+             |                 |
+             +-----------------+
 ```
 
 Exactly **one of the four quarters** (the one facing the box) tucks into the
-box's bottom-right corner; the **other three quarters hang outside** the box.
-The label therefore never covers the control's interior — only a corner nip.
+box's bottom-left corner; the **other three quarters hang outside** the box.
+
+Top-left is deliberate: box containers are often drawn wider/taller than their
+content, so text can end well before the bottom-right edge does. Anchoring at
+top-left labels where the content actually starts.
 
 ## Sizing: proportional down, hard-capped up
+
+## Keys — merged vim + SurfingKeys set
+
+One command mode drives both key families, so the editor is fully
+keyboard-only:
+
+**SurfingKeys layer** (always available):
+- `f` opens hints; type a label to click/focus any control
+- `Esc` **deactivates the active text field** (blurs it, parks focus on the
+  workbench sink) so the next `f` reaches hints; clicking a text field
+  re-enters insert mode automatically
+- `J`/`K` previous/next editor (outside the editor), `?` help, `/` find
+
+**Vim layer** (command mode, targets the active editor):
+- motions `h j k l w W e E b B ge 0 ^ $ | gg G H M L { } %`
+- char-find `t T ; ,` and inside operators: `df`/`cf`/`yf` (standalone `f`
+  belongs to hints — the SurfingKeys identity wins on that collision)
+- operators `d c y` + motion/text object, `dd cc yy`, `> <` indents
+- text objects `iw aw iW aW i" a" i' a' i( a( i[ a[ i{ a{ i< a<`
+- edits `x X r J s S C D p P u Ctrl-r ~`
+- insert entries `i a I A o O`, visual `v V` with operators
+- counts everywhere, marks `m{a-z}` / `'{a-z}` / `` `{a-z} ``, macros
+  `q{a-z}` record / `@{a-z}` replay, `n`/`N` find next/prev
+
+The plugin is `browser/` (this directory); `plugins/vscodevim.vim` in the
+repo root is the vendored VSCodeVim source kept as the reference
+implementation the vim layer is modeled on.
 
 `chipFontSize(rect)` in `browser/hints.ts`:
 

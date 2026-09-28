@@ -131,14 +131,15 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 
 /** How a chip sits on its element. SurfingKeys places it inside the top-left corner. */
 /**
- * Anchor point for a chip: the element's bottom-right corner vertex. The
- * overlay translates the chip by (-50%, -50%), so the chip straddles the
- * corner exactly like four quadrants: only the quarter facing the box tucks
- * into its bottom-right corner, the other three quarters hang outside the
- * box. This keeps the label legible while leaving the control mostly clear.
+ * Anchor point for a chip: the element's bottom-left corner vertex. Box content
+ * (text) starts top-left and can end well before the box edge does, so this
+ * labels the content rather than empty box tail. The overlay translates the
+ * chip by (-50%, -50%), so the chip straddles the corner like four quadrants:
+ * only the quarter facing the box tucks into its bottom-left corner, the other
+ * three quarters hang outside the box.
  */
 export function chipOrigin(rect: DOMRect): { x: number; y: number } {
-	return { x: rect.right, y: rect.bottom };
+	return { x: rect.left, y: rect.bottom };
 }
 
 /**
