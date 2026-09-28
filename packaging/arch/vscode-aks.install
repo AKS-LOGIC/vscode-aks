@@ -1,0 +1,11 @@
+post_install() {
+  echo "  vscode-aks: SurfingKeys fork of Code - OSS installed."
+  echo "  Trigger hints with 'f' (and search '/', scroll 'd/u', help '?')."
+  echo "  Uninstall with: sudo pacman -R vscode-aks"
+}
+post_upgrade() {
+  echo "  vscode-aks upgraded. Rebuild native modules if extensions break."
+}
+post_remove() {
+  echo "  vscode-aks removed. /opt/vscode-aks cleaned up by pacman."
+}

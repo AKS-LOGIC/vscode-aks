@@ -1,0 +1,100 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/** Chip overlay: the SurfingKeys yellow hint markers drawn above the workbench. */
+
+import { HintTarget, chipOrigin } from './hints.js';
+import { DEFAULT_ALPHABET, generateLabels, splitLabel } from './labels.js';
+
+export interface Chip {
+	target: HintTarget;
+	root: HTMLElement;
+	matched: HTMLElement;
+	rest: HTMLElement;
+}
+
+export class HintOverlay {
+	private container: HTMLElement | null = null;
+	private chips: Chip[] = [];
+
+	get length(): number {
+		return this.chips.length;
+	}
+
+	show(targets: HintTarget[], alphabet: string = DEFAULT_ALPHABET): void {
+		this.hide();
+		const labels = generateLabels(alphabet, targets.length);
+		const container = document.createElement('div');
+		container.className = 'aks-chips';
+		container.setAttribute('data-aks-overlay', 'hints');
+		Object.assign(container.style, {
+			position: 'fixed', inset: '0', zIndex: '2147483646',
+			pointerEvents: 'none', overflow: 'hidden', margin: '0', padding: '0'
+		} satisfies Partial<CSSStyleDeclaration>);
+		for (let i = 0; i < targets.length; i++) {
+			const target = targets[i];
+			target.label = labels[i];
+			const origin = chipOrigin(target.rect);
+			const root = document.createElement('div');
+			root.className = 'aks-chip';
+			root.setAttribute('data-aks-overlay', 'chip');
+			Object.assign(root.style, {
+				position: 'absolute',
+				left: `${Math.round(origin.x)}px`,
+				top: `${Math.round(origin.y)}px`,
+				background: 'linear-gradient(180deg, #FFF785 0%, #FFC542 100%)',
+				color: '#000', borderRadius: '3px',
+				border: '1px solid #C38A22',
+				font: 'bold 11px/1.25 monospace',
+				padding: '1px 3px',
+				boxShadow: '0 1px 2px rgba(0,0,0,.35)',
+				letterSpacing: '0.02em',
+				whiteSpace: 'nowrap', userSelect: 'none'
+			} satisfies Partial<CSSStyleDeclaration>);
+			const matched = document.createElement('span');
+			matched.className = 'aks-chip-matched';
+			matched.textContent = '';
+			matched.style.opacity = '0.35';
+			const rest = document.createElement('span');
+			rest.className = 'aks-chip-rest';
+			rest.textContent = target.label;
+			root.append(matched, rest);
+			container.append(root);
+			this.chips.push({ target, root, matched, rest });
+		}
+		document.body.append(container);
+		this.container = container;
+	}
+
+	/** Returns the target when one label is now complete, or null otherwise. */
+	type(typed: string): { complete: HintTarget | null; remaining: number } {
+		let remaining = 0;
+		let complete: HintTarget | null = null;
+		for (const chip of this.chips) {
+			const { matched, rest } = splitLabel(chip.target.label, typed);
+			const stillIn = chip.target.label.indexOf(typed) === 0;
+			chip.root.style.display = stillIn ? '' : 'none';
+			if (stillIn) {
+				chip.matched.textContent = matched;
+				chip.rest.textContent = rest;
+				remaining++;
+				if (rest.length === 0) {
+					complete = chip.target;
+				}
+			}
+		}
+		return { complete, remaining };
+	}
+
+	visible(): HintTarget[] {
+		return this.chips.filter(chip => chip.root.style.display !== 'none').map(chip => chip.target);
+	}
+
+	hide(): void {
+		this.container?.remove();
+		this.container = null;
+		this.chips = [];
+	}
+}

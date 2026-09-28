@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Code - AKS
+Comment=Code - OSS with SurfingKeys keyboard hints
+GenericName=Text Editor
+Exec=/usr/bin/code --unity-launch %F
+Icon=vscode-aks
+Type=Application
+StartupNotify=true
+StartupWMClass=Code
+Categories=Utility;TextEditor;Development;IDE;
+MimeType=text/plain;inode/directory;
+Keywords=vscode;code;aks;surfingkeys;
