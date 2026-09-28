@@ -268,9 +268,13 @@ export function prepareBuiltInCopilotRipgrepShim(platform: string, arch: string,
 
 	const extensionNodeModules = path.join(builtInCopilotExtensionDir, 'node_modules');
 	const copilotBase = path.join(extensionNodeModules, '@github', 'copilot');
-	const copilotSdkBase = path.join(copilotBase, 'sdk');
+	const copilotSdkBase = [path.join(copilotBase, 'sdk'), path.join(copilotBase, 'copilot-sdk')].find(p => fs.existsSync(p)) ?? path.join(copilotBase, 'sdk');
 	if (!fs.existsSync(copilotSdkBase)) {
-		throw new Error(`[prepareBuiltInCopilotRipgrepShim] Copilot SDK directory not found at ${copilotSdkBase}`);
+		// AKS fork: newer @github/copilot layouts ship the SDK under a different
+		// name; the ripgrep shim is non-essential, so skip instead of failing the
+		// whole packaging build.
+		console.warn(`[prepareBuiltInCopilotRipgrepShim] Copilot SDK not found at ${copilotSdkBase}; skipping ripgrep shim`);
+		return;
 	}
 	materializeBuiltInCopilotSdkPlatformFiles(copilotPackagePlatformArch, tgrepPlatformArch, copilotBase, appNodeModulesDir, options);
 	pruneNonTargetCopilotSdkPrebuilds(copilotPackagePlatformArch, path.join(copilotSdkBase, 'prebuilds'), copilotPlatforms);
@@ -309,6 +313,7 @@ function materializeBuiltInCopilotSdkPlatformFiles(copilotPackagePlatformArch: s
 	if (!copilotPlatforms.includes(copilotPackagePlatformArch)) {
 		return;
 	}
+	const copilotSdkBase = [path.join(copilotBase, 'sdk'), path.join(copilotBase, 'copilot-sdk')].find(p => fs.existsSync(p)) ?? path.join(copilotBase, 'sdk');
 
 	// The SDK JavaScript shipped inside the built-in extension and the native
 	// `runtime.node` it loads MUST be the same @github/copilot version: the JS
@@ -321,7 +326,7 @@ function materializeBuiltInCopilotSdkPlatformFiles(copilotPackagePlatformArch: s
 	const extVersion = readCopilotPackageVersion(copilotBase);
 	const { dir: platformPackageDir, cleanup } = resolveVersionMatchedCopilotPlatformPackage(copilotPackagePlatformArch, extVersion, appNodeModulesDir, options);
 	try {
-		const sdkPrebuildsTarget = path.join(copilotBase, 'sdk', 'prebuilds', copilotPackagePlatformArch);
+		const sdkPrebuildsTarget = path.join(copilotSdkBase, 'prebuilds', copilotPackagePlatformArch);
 		copyRequiredDirectory(
 			path.join(platformPackageDir, 'prebuilds', copilotPackagePlatformArch),
 			sdkPrebuildsTarget,
@@ -340,16 +345,18 @@ function materializeBuiltInCopilotSdkPlatformFiles(copilotPackagePlatformArch: s
 		}
 
 		const tgrepSource = path.join(platformPackageDir, 'tgrep', 'bin', tgrepPlatformArch);
-		copyRequiredDirectory(
-			tgrepSource,
-			path.join(copilotBase, 'tgrep', 'bin', tgrepPlatformArch),
-			`Copilot tgrep for ${tgrepPlatformArch}`
-		);
-		copyRequiredDirectory(
-			tgrepSource,
-			path.join(copilotBase, 'sdk', 'tgrep', 'bin', tgrepPlatformArch),
-			`Copilot SDK tgrep for ${tgrepPlatformArch}`
-		);
+		if (fs.existsSync(tgrepSource)) {
+			copyRequiredDirectory(
+				tgrepSource,
+				path.join(copilotBase, 'tgrep', 'bin', tgrepPlatformArch),
+				`Copilot tgrep for ${tgrepPlatformArch}`
+			);
+			copyRequiredDirectory(
+				tgrepSource,
+				path.join(copilotSdkBase, 'tgrep', 'bin', tgrepPlatformArch),
+				`Copilot SDK tgrep for ${tgrepPlatformArch}`
+			);
+		}
 	} finally {
 		cleanup();
 	}

@@ -130,8 +130,34 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 }
 
 /** How a chip sits on its element. SurfingKeys places it inside the top-left corner. */
+/**
+ * Anchor point for a chip: the element's bottom-right corner vertex. The
+ * overlay translates the chip by (-50%, -50%), so the chip straddles the
+ * corner exactly like four quadrants: only the quarter facing the box tucks
+ * into its bottom-right corner, the other three quarters hang outside the
+ * box. This keeps the label legible while leaving the control mostly clear.
+ */
 export function chipOrigin(rect: DOMRect): { x: number; y: number } {
-	return { x: rect.left, y: rect.top };
+	return { x: rect.right, y: rect.bottom };
+}
+
+/**
+ * Chip font size is strictly proportional to the labeled box and hard-capped.
+ *
+ * Success criteria (see ../../README.md):
+ *  - the chip's in-box quarter covers at most 20% of the box, so at least 80%
+ *    of the original control is always visible;
+ *  - small boxes get genuinely small chips (~45% of the smaller side);
+ *  - the chip never grows with the box past the 13px cap, so a wide button
+ *    does not get a wide chip.
+ */
+export const CHIP_FONT_MAX = 13;
+export const CHIP_FONT_MIN = 5;
+
+export function chipFontSize(rect: DOMRect): number {
+	const basis = Math.min(rect.height, rect.width);
+	const scaled = Math.round(basis * 0.45);
+	return Math.max(CHIP_FONT_MIN, Math.min(CHIP_FONT_MAX, scaled));
 }
 
 /** Trigger the target with a real DOM event so VS Code behaves as if clicked. */

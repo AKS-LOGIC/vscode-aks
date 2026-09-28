@@ -5,7 +5,7 @@
 
 /** Chip overlay: the SurfingKeys yellow hint markers drawn above the workbench. */
 
-import { HintTarget, chipOrigin } from './hints.js';
+import { HintTarget, chipOrigin, chipFontSize } from './hints.js';
 import { DEFAULT_ALPHABET, generateLabels, splitLabel } from './labels.js';
 
 export interface Chip {
@@ -37,6 +37,7 @@ export class HintOverlay {
 			const target = targets[i];
 			target.label = labels[i];
 			const origin = chipOrigin(target.rect);
+			const fontSize = chipFontSize(target.rect);
 			const root = document.createElement('div');
 			root.className = 'aks-chip';
 			root.setAttribute('data-aks-overlay', 'chip');
@@ -44,11 +45,13 @@ export class HintOverlay {
 				position: 'absolute',
 				left: `${Math.round(origin.x)}px`,
 				top: `${Math.round(origin.y)}px`,
+				transform: 'translate(-50%, -50%)',
 				background: 'linear-gradient(180deg, #FFF785 0%, #FFC542 100%)',
 				color: '#000', borderRadius: '3px',
 				border: '1px solid #C38A22',
-				font: 'bold 11px/1.25 monospace',
-				padding: '1px 3px',
+				font: `bold ${fontSize}px/1.1 monospace`,
+				padding: fontSize <= 7 ? '0 1px' : '0 2px',
+				lineHeight: '1.1',
 				boxShadow: '0 1px 2px rgba(0,0,0,.35)',
 				letterSpacing: '0.02em',
 				whiteSpace: 'nowrap', userSelect: 'none'

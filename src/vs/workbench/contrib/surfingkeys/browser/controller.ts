@@ -88,8 +88,10 @@ export class SurfingKeysController extends Disposable {
 			return;
 		}
 		// A chord like Ctrl+Alt+F can always summon hints, even while typing.
+		// Match on `key` (the produced character), not `code`: the compositor can
+		// report a wrong physical code for synthetic/modifier chords.
 		if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
-			event.code === 'KeyF' && this.mode !== 'hints') {
+			event.key.toLowerCase() === 'f' && this.mode !== 'hints') {
 			event.preventDefault();
 			event.stopPropagation();
 			this.enterHints();
