@@ -9,7 +9,7 @@ import '../editor/editor.all.js';
 
 import './api/browser/extensionHost.contribution.js';
 import './browser/workbench.contribution.js';
-import './contrib/surfingkeys/browser/surfingkeys.contribution.js';
+import './contrib/aks/browser/aks.contribution.js';
 import './browser/workbench.zenMode.contribution.js';
 
 // Agent-sessions color tokens — side-effect import so they register in the

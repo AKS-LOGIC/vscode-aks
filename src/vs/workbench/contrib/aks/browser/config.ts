@@ -6,7 +6,7 @@
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { Extensions as ConfigurationExtensions, IConfigurationNode, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 
-export const CONFIG_SECTION = 'surfingkeys';
+export const CONFIG_SECTION = 'aks';
 
 export interface SurfingKeysConfig {
 	enabled: boolean;
@@ -16,28 +16,28 @@ export interface SurfingKeysConfig {
 }
 
 export const configuration: IConfigurationNode = {
-	id: 'surfingkeys',
+	id: 'aks',
 	order: 100,
-	title: 'SurfingKeys',
+	title: 'AKS',
 	type: 'object',
 	properties: {
-		'surfingkeys.enabled': {
+		'aks.enabled': {
 			type: 'boolean',
 			default: true,
 			markdownDescription: 'Enable SurfingKeys keyboard hints, motions and navigation.'
 		},
-		'surfingkeys.alphabet': {
+		'aks.alphabet': {
 			type: 'string',
 			default: 'asdfghjkl',
 			markdownDescription: 'Characters used to build prefix-free hint labels.'
 		},
-		'surfingkeys.chipPlacement': {
+		'aks.chipPlacement': {
 			type: 'string',
 			enum: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
 			default: 'top-left',
 			markdownDescription: 'Where each hint chip is anchored on its element.'
 		},
-		'surfingkeys.autoDetectTextEdit': {
+		'aks.autoDetectTextEdit': {
 			type: 'boolean',
 			default: true,
 			markdownDescription: 'Automatically leave normal mode (keys type as usual) when a text field is focused. `Escape` always returns to normal mode.'

@@ -59,7 +59,12 @@ const SELECTOR = [
 	'[title]:not([title=""])'
 ].join(',');
 
-function isVisible(element: HTMLElement): boolean {
+/**
+ * Only elements truly rendered on screen are hintable: the rect must survive
+ * viewport bounds AND the clipping of every scrollable/hidden ancestor, so
+ * scrolled-out rows in panels never get chips.
+ */
+function isOnScreen(element: HTMLElement): boolean {
 	if (element.closest('[data-aks-overlay]')) {
 		return false;
 	}
@@ -71,10 +76,36 @@ function isVisible(element: HTMLElement): boolean {
 		return false;
 	}
 	const rect = element.getBoundingClientRect();
-	return rect.width >= 2 && rect.height >= 2 &&
-		rect.bottom > 0 && rect.right > 0 &&
-		rect.top < (window.innerHeight || 0) &&
-		rect.left < (window.innerWidth || 0);
+	if (rect.width < 2 || rect.height < 2) {
+		return false;
+	}
+	const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+	let left = rect.left, top = rect.top, right = rect.right, bottom = rect.bottom;
+	if (right <= 0 || bottom <= 0 || left >= vw || top >= vh) {
+		return false;
+	}
+	for (let a = element.parentElement; a; a = a.parentElement) {
+		const cs = getComputedStyle(a);
+		if (cs.overflow === 'visible' && cs.overflowX === 'visible' && cs.overflowY === 'visible') {
+			continue;
+		}
+		if (cs.display === 'none') {
+			return false;
+		}
+		const ar = a.getBoundingClientRect();
+		left = Math.max(left, ar.left);
+		top = Math.max(top, ar.top);
+		right = Math.min(right, ar.right);
+		bottom = Math.min(bottom, ar.bottom);
+		if (right - left < 1 || bottom - top < 1) {
+			return false; // fully clipped away
+		}
+	}
+	return true;
+}
+
+function isVisible(element: HTMLElement): boolean {
+	return isOnScreen(element);
 }
 
 function pickAction(element: HTMLElement): HintAction {

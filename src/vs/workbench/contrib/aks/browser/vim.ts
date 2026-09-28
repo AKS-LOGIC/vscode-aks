@@ -7,7 +7,7 @@
  * Vim editing engine merged with SurfingKeys (the "final plugin" key set).
  *
  * Command mode (after Esc deactivates a text field) applies vim motions,
- * operators, text objects, counts, marks and macros to the active editor.
+ * operators, text objects, counts and marks to the active editor.
  * SurfingKeys keeps its identity on the collisions: `f`/`F` open hints
  * standalone (char-find still works inside `d`/`c`/`y` operator-pending and
  * on `t`/`T`/`;`/`,`), `J`/`K` outside the editor switch tabs, `?` is help.
@@ -35,15 +35,9 @@ export class VimEngine {
 	private visualAnchor: Position | null = null;
 	private marks = new Map<string, Position>();
 	private registers = new Map<string, string>();
-	private macros = new Map<string, string[]>();
-	private recording: string | null = null;
-	private replayDepth = 0;
 
 	/** Feed one key; returns true when consumed by vim. */
 	handle(key: string, editor: IActiveCodeEditor): boolean {
-		if (this.recording && this.replayDepth === 0 && key.length === 1) {
-			this.macros.get(this.recording)!.push(key);
-		}
 		if (this.pendingFind && key.length === 1) {
 			const f = this.pendingFind;
 			this.pendingFind = null;
@@ -79,8 +73,6 @@ export class VimEngine {
 		switch (key) {
 			case 'g': this.pending = 'g'; return true;
 			case '\'': case '`': this.pending = key; return true;
-			case 'q': this.pending = 'q'; return true;
-			case '@': this.pending = '@'; return true;
 			case 'z': this.pending = 'z'; return true;
 			case 'v': this.toggleVisual(editor, 'char'); return true;
 			case 'V': this.toggleVisual(editor, 'line'); return true;
@@ -111,10 +103,7 @@ export class VimEngine {
 			case '~': this.repeat(editor, () => this.swapCase(editor)); return true;
 			case 'm': this.pending = 'm'; return true;
 		}
-		if ('fF'.includes(key) && this.op) {
-			this.armFind(key as 'f' | 'F', editor);
-			return true;
-		}
+
 		// motions
 		const target = this.motionTarget(key, editor);
 		if (target) {
@@ -134,19 +123,10 @@ export class VimEngine {
 			if (key === 'g') { this.moveOrOperate(editor, new Position(1, 1)); return true; }
 			if (key === 'e') { this.moveOrOperate(editor, T.prevWordEnd(editor.getModel(), this.cursor(editor))); return true; }
 			if (key === 'i') { this.enterInsert(editor, 'i'); return true; }
+			// vim gt/gT: previous/next editor tab. One meaning for J (join).
+			if (key === 't') { this.cmd(editor, 'workbench.action.nextEditor'); return true; }
+			if (key === 'T') { this.cmd(editor, 'workbench.action.previousEditor'); return true; }
 			this.cancel();
-			return true;
-		}
-		if (p === 'q') {
-			if (key === 'q') { this.cancel(); return true; }
-			if (this.recording) { this.recording = null; return true; }
-			this.macros.set(key, []);
-			this.recording = key;
-			return true;
-		}
-		if (p === '@') {
-			if (key === '@') { key = this.lastReplayed ?? key; }
-			this.replay(key, editor);
 			return true;
 		}
 		if (p === 'r') {
@@ -380,6 +360,14 @@ export class VimEngine {
 		editor.setPosition(new Position(at.lineNumber, at.column + text.length));
 	}
 
+	/** Delete a range into the unnamed register (used by D / d$ style edits). */
+	private cutRange(editor: IActiveCodeEditor, range: Range): void {
+		const model = editor.getModel();
+		this.registers.set('"', model.getValueInRange(range));
+		editor.executeEdits('vim', [{ range, text: '' }]);
+		editor.setPosition(range.getStartPosition());
+	}
+
 	private toEndOfLine(editor: IActiveCodeEditor): Range {
 		const pos = this.cursor(editor);
 		return Range.fromPositions(pos, new Position(pos.lineNumber, editor.getModel().getLineMaxColumn(pos.lineNumber)));
@@ -472,17 +460,6 @@ export class VimEngine {
 	}
 
 	commandSink: ((id: string, args?: unknown) => void) | null = null;
-
-	private lastReplayed: string | null = null;
-
-	private replay(key: string, editor: IActiveCodeEditor): void {
-		const keys = this.macros.get(key);
-		if (!keys || this.replayDepth > 4) { return; }
-		this.lastReplayed = key;
-		this.replayDepth++;
-		for (const k of keys) { this.handle(k, editor); }
-		this.replayDepth--;
-	}
 
 	private cancel(): void {
 		this.count = 0;

@@ -29,6 +29,7 @@ import { DEFAULT_ALPHABET } from './labels.js';
 import { EditorMotionsImpl } from './motions.js';
 import { handleHintsKey, handleSearchKey } from './modeKeys.js';
 import { VimEngine } from './vim.js';
+import { LayoutWatcher } from './layoutWatch.js';
 import { HelpOverlay } from './help.js';
 
 export type Mode = 'normal' | 'insert' | 'hints' | 'search' | 'help';
@@ -62,34 +63,21 @@ export class SurfingKeysController extends Disposable {
 			}
 		});
 		this.vim.commandSink = (id, args) => { void this.commandService.executeCommand(id, args as never); };
+		this.layoutWatcher.observe();
 		window.addEventListener('keydown', this.onKeyDown, true);
 		window.addEventListener('focusin', this.onFocusIn, true);
-		window.addEventListener('resize', this.onResize);
 		this._register({
 			dispose: () => {
 				window.removeEventListener('keydown', this.onKeyDown, true);
 				window.removeEventListener('focusin', this.onFocusIn, true);
-				window.removeEventListener('resize', this.onResize);
 			}
 		});
 	}
 
-	private resizeTimer: number | null = null;
-
-	/**
-	 * Resizing moves every workbench element, so live chips have to be rebuilt.
-	 * Debounced because resize fires continuously while dragging an edge; the
-	 * workbench also needs a tick to finish its own relayout before we re-measure.
-	 */
-	private onResize = (): void => {
-		if (this.mode !== 'hints') {
-			return;
-		}
-		if (this.resizeTimer !== null) {
-			window.clearTimeout(this.resizeTimer);
-		}
-		this.resizeTimer = window.setTimeout(() => this.rerenderHints(), 120);
-	};
+	private layoutWatcher = new LayoutWatcher(
+		() => { if (this.mode === 'hints') { this.hints.reposition(); } },
+		() => { if (this.mode === 'hints') { this.rerenderHints(); } },
+	);
 
 	private rerenderHints(): void {
 		const targets = collectTargets();
@@ -123,7 +111,13 @@ export class SurfingKeysController extends Disposable {
 		if (event.defaultPrevented) {
 			return;
 		}
-		// A chord like Ctrl+Alt+F can always summon hints, even while typing.
+		// Ctrl+Alt+H opens AKS help from anywhere (F1 is bound by VS Code itself).
+		if (event.ctrlKey && event.altKey && !event.shiftKey && event.key.toLowerCase() === 'h') {
+			event.preventDefault();
+			event.stopPropagation();
+			this.enterHelp();
+			return;
+		}
 		if (this.mode === 'hints') {
 			this.onHintsKey(event);
 			return;
@@ -213,19 +207,14 @@ export class SurfingKeysController extends Disposable {
 				return;
 			}
 		}
-		// Two-key literals: g-prefixed motions.
-		if (this.prefix === 'g') {
+		// qq -> hints (two-key chord; q is unbound because macros are out of scope)
+		if (this.prefix === 'q') {
 			this.prefix = '';
-			if (key === 'g') {
+			if (key === 'q') {
 				event.preventDefault();
-				this.motions.run('gg');
-				return;
+				this.enterHints();
 			}
-			if (key === 'e') {
-				event.preventDefault();
-				this.motions.run('ge');
-				return;
-			}
+			return;
 		}
 		if (this.pressedCharFind && key.length === 1) {
 			event.preventDefault();
@@ -237,34 +226,23 @@ export class SurfingKeysController extends Disposable {
 		}
 
 		switch (key) {
-			case 'g':
-				this.prefix = 'g';
+			case 'q':
+				this.prefix = 'q';
 				this.armPrefixTimeout();
 				return;
 			case 'Escape':
 				event.preventDefault();
 				this.prefix = '';
 				return;
-			case 'f': case 'F': case 't': case 'T':
+			case '/': case '?':
 				event.preventDefault();
 				event.stopPropagation();
-				this.enterHints();
+				this.commandService.executeCommand('actions.find');
 				return;
-			case '/':
+			case ':':
 				event.preventDefault();
 				event.stopPropagation();
-				this.searchBuffer = '';
-				this.mode = 'search';
-				this.flash('/');
-				return;
-			case '?':
-				event.preventDefault();
-				event.stopPropagation();
-				this.enterHelp();
-				return;
-			case 'J': case 'K':
-				event.preventDefault();
-				this.commandService.executeCommand(key === 'J' ? 'workbench.action.previousEditor' : 'workbench.action.nextEditor');
+				this.commandService.executeCommand('workbench.action.showCommands');
 				return;
 			case 'H': case 'L':
 				event.preventDefault();
@@ -375,6 +353,7 @@ export class SurfingKeysController extends Disposable {
 	}
 
 	override dispose(): void {
+		this.layoutWatcher.dispose();
 		this.hints.hide();
 		this.help.hide();
 		super.dispose();

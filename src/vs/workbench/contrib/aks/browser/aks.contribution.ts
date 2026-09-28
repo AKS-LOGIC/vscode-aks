@@ -24,7 +24,7 @@ import { EditorMotionsImpl } from './motions.js';
 import './config.js';
 
 class SurfingKeysContribution extends Disposable {
-	static readonly ID = 'workbench.contrib.surfingkeys';
+	static readonly ID = 'workbench.contrib.aks';
 
 	private controller: SurfingKeysController | null = null;
 
@@ -38,7 +38,7 @@ class SurfingKeysContribution extends Disposable {
 	}
 
 	private sync(): void {
-		const enabled = this.configurationService.getValue<boolean>('surfingkeys.enabled');
+		const enabled = this.configurationService.getValue<boolean>('aks.enabled');
 		if (enabled && !this.controller) {
 			const motions = this.instantiationService.createInstance(EditorMotionsImpl);
 			this.controller = this.instantiationService.createInstance(SurfingKeysController, motions);

@@ -33,10 +33,6 @@ export function classOf(ch: string): CharClass {
 	return 2;
 }
 
-function charAt(m: LineSource, p: Position): string {
-	return line(m, p.lineNumber).charAt(p.column - 1);
-}
-
 /** Next word/WORD start (vim `w`/`W`). */
 export function nextWordStart(m: LineSource, from: Position, big: boolean): Position {
 	let pos = from;
@@ -138,7 +134,6 @@ export function findCharOnLine(m: LineSource, from: Position, ch: string, dir: 1
 }
 
 const OPEN = '([{';
-const CLOSE = ')]}';
 const PAIR: Record<string, string> = { '(': ')', '[': ']', '{': '}', ')': '(', ']': '[', '}': '{' };
 
 /** vim %: matching bracket position (scans the model both ways). */

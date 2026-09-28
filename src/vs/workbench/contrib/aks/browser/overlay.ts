@@ -13,6 +13,7 @@ export interface Chip {
 	root: HTMLElement;
 	matched: HTMLElement;
 	rest: HTMLElement;
+	filtered: boolean;
 }
 
 export class HintOverlay {
@@ -65,7 +66,7 @@ export class HintOverlay {
 			rest.textContent = target.label;
 			root.append(matched, rest);
 			container.append(root);
-			this.chips.push({ target, root, matched, rest });
+			this.chips.push({ target, root, matched, rest, filtered: false });
 		}
 		document.body.append(container);
 		this.container = container;
@@ -78,6 +79,7 @@ export class HintOverlay {
 		for (const chip of this.chips) {
 			const { matched, rest } = splitLabel(chip.target.label, typed);
 			const stillIn = chip.target.label.indexOf(typed) === 0;
+			chip.filtered = !stillIn;
 			chip.root.style.display = stillIn ? '' : 'none';
 			if (stillIn) {
 				chip.matched.textContent = matched;
@@ -102,7 +104,10 @@ export class HintOverlay {
 			chip.root.style.top = `${Math.round(origin.y)}px`;
 			chip.root.style.font = `bold ${fontSize}px/1.1 monospace`;
 			chip.root.style.padding = fontSize <= 7 ? '0 1px' : '0 2px';
-			chip.root.style.display = '';
+			const offscreen = rect.width < 2 || rect.height < 2 ||
+				rect.bottom <= 0 || rect.right <= 0 ||
+				rect.top >= (window.innerHeight || 0) || rect.left >= (window.innerWidth || 0);
+			chip.root.style.display = chip.filtered || offscreen ? 'none' : '';
 		}
 	}
 
