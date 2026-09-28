@@ -61,12 +61,45 @@ export class SurfingKeysController extends Disposable {
 		});
 		window.addEventListener('keydown', this.onKeyDown, true);
 		window.addEventListener('focusin', this.onFocusIn, true);
+		window.addEventListener('resize', this.onResize);
 		this._register({
 			dispose: () => {
 				window.removeEventListener('keydown', this.onKeyDown, true);
 				window.removeEventListener('focusin', this.onFocusIn, true);
+				window.removeEventListener('resize', this.onResize);
 			}
 		});
+	}
+
+	private resizeTimer: number | null = null;
+
+	/**
+	 * Resizing moves every workbench element, so live chips have to be rebuilt.
+	 * Debounced because resize fires continuously while dragging an edge; the
+	 * workbench also needs a tick to finish its own relayout before we re-measure.
+	 */
+	private onResize = (): void => {
+		if (this.mode !== 'hints') {
+			return;
+		}
+		if (this.resizeTimer !== null) {
+			window.clearTimeout(this.resizeTimer);
+		}
+		this.resizeTimer = window.setTimeout(() => this.rerenderHints(), 120);
+	};
+
+	private rerenderHints(): void {
+		const targets = collectTargets();
+		if (targets.length === 0) {
+			this.hints.hide();
+			this.typedLabel = '';
+			this.mode = isEditableActive() ? 'insert' : 'normal';
+			return;
+		}
+		this.hints.show(targets, DEFAULT_ALPHABET);
+		if (this.typedLabel) {
+			this.hints.type(this.typedLabel);
+		}
 	}
 
 	private onFocusIn = (): void => {

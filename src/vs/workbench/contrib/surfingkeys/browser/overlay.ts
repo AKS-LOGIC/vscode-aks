@@ -91,6 +91,21 @@ export class HintOverlay {
 		return { complete, remaining };
 	}
 
+	/** Re-measure live element rects and move/resize every chip in place. */
+	reposition(): void {
+		for (const chip of this.chips) {
+			const rect = chip.target.element.getBoundingClientRect();
+			chip.target.rect = rect;
+			const origin = chipOrigin(rect);
+			const fontSize = chipFontSize(rect);
+			chip.root.style.left = `${Math.round(origin.x)}px`;
+			chip.root.style.top = `${Math.round(origin.y)}px`;
+			chip.root.style.font = `bold ${fontSize}px/1.1 monospace`;
+			chip.root.style.padding = fontSize <= 7 ? '0 1px' : '0 2px';
+			chip.root.style.display = '';
+		}
+	}
+
 	visible(): HintTarget[] {
 		return this.chips.filter(chip => chip.root.style.display !== 'none').map(chip => chip.target);
 	}
