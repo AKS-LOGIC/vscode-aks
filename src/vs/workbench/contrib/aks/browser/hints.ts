@@ -60,9 +60,10 @@ const SELECTOR = [
 ].join(',');
 
 /**
- * Only elements truly rendered on screen are hintable: the rect must survive
- * viewport bounds AND the clipping of every scrollable/hidden ancestor, so
- * scrolled-out rows in panels never get chips.
+ * True when the element is actually rendered: it has client rects, sits in the
+ * viewport, and no scrollable ancestor clips it away. Menus and other overlays
+ * are handled by scoping collection to them (see collectTargets), so no
+ * fragile hit-testing is needed here.
  */
 function isOnScreen(element: HTMLElement): boolean {
 	if (element.closest('[data-aks-overlay]')) {
@@ -75,15 +76,19 @@ function isOnScreen(element: HTMLElement): boolean {
 	if (element.getAttribute('aria-hidden') === 'true') {
 		return false;
 	}
+	if (element.getClientRects().length === 0) {
+		return false;
+	}
 	const rect = element.getBoundingClientRect();
 	if (rect.width < 2 || rect.height < 2) {
 		return false;
 	}
 	const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
-	let left = rect.left, top = rect.top, right = rect.right, bottom = rect.bottom;
-	if (right <= 0 || bottom <= 0 || left >= vw || top >= vh) {
+	if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= vw || rect.top >= vh) {
 		return false;
 	}
+	// Clipped away by a scrolling/hidden ancestor?
+	let left = rect.left, top = rect.top, right = rect.right, bottom = rect.bottom;
 	for (let a = element.parentElement; a; a = a.parentElement) {
 		const cs = getComputedStyle(a);
 		if (cs.overflow === 'visible' && cs.overflowX === 'visible' && cs.overflowY === 'visible') {
@@ -98,7 +103,7 @@ function isOnScreen(element: HTMLElement): boolean {
 		right = Math.min(right, ar.right);
 		bottom = Math.min(bottom, ar.bottom);
 		if (right - left < 1 || bottom - top < 1) {
-			return false; // fully clipped away
+			return false;
 		}
 	}
 	return true;
@@ -106,6 +111,21 @@ function isOnScreen(element: HTMLElement): boolean {
 
 function isVisible(element: HTMLElement): boolean {
 	return isOnScreen(element);
+}
+
+/** Visible popup layers: dropdown menus, submenus, command palette. */
+export function overlayRoots(): HTMLElement[] {
+	const roots: HTMLElement[] = [];
+	for (const sel of ['.context-view', '.quick-input-widget', '[role="menu"]', '.monaco-menu']) {
+		for (const el of document.querySelectorAll<HTMLElement>(sel)) {
+			const r = el.getBoundingClientRect();
+			if (r.width >= 2 && r.height >= 2 && el.getClientRects().length > 0 &&
+				getComputedStyle(el).visibility !== 'hidden' && !roots.some(x => x.contains(el) || el.contains(x))) {
+				roots.push(el);
+			}
+		}
+	}
+	return roots;
 }
 
 function pickAction(element: HTMLElement): HintAction {
@@ -124,8 +144,19 @@ function describe(element: HTMLElement): string {
 
 /** Collect every visible hintable element in the current viewport. */
 export function collectTargets(root: ParentNode = document): HintTarget[] {
+	// A popup (menu, submenu, quick pick) is its own world: label only what is
+	// open on top. Background controls stay unlabeled, so nothing shows
+	// through the popup, and every popup item gets a label.
+	const popups = overlayRoots();
+	const scopes: ParentNode[] = popups.length > 0 ? popups : [root];
 	const found = new Map<HTMLElement, HintTarget>();
-	const nodes = root.querySelectorAll<HTMLElement>(SELECTOR);
+	const nodes: HTMLElement[] = [];
+	for (const scope of scopes) {
+		nodes.push(...(scope === root ? root : scope as ParentNode).querySelectorAll<HTMLElement>(SELECTOR));
+		if (scope !== root && (scope as HTMLElement).matches?.(SELECTOR)) {
+			nodes.push(scope as HTMLElement);
+		}
+	}
 	for (const element of nodes) {
 		if (found.has(element) || !isVisible(element)) {
 			continue;
@@ -168,10 +199,7 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
  *    bottom anchoring collides with the row above.
  *  - Boxes: bottom-left corner vertex (labels where content starts).
  */
-export function chipOrigin(rect: DOMRect, fontSize: number): { x: number; y: number } {
-	if (rect.height < fontSize * 3) {
-		return { x: rect.left, y: rect.top + rect.height / 2 };
-	}
+export function chipOrigin(rect: DOMRect, _fontSize: number): { x: number; y: number } {
 	return { x: rect.left, y: rect.bottom };
 }
 

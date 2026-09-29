@@ -57,6 +57,8 @@ dist
 
 # AKS packaging artifacts (never upload build outputs)
 VSCode-linux-x64-*.tar.gz
+vscode-aks-*.tar.gz
+packaging/arch/*.tar.gz
 *.pkg.tar.zst
 *.pkg.tar.zst.sig
 packaging/arch/pkg/

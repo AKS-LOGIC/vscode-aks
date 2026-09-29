@@ -11,7 +11,7 @@ depends=('gtk3' 'libsecret' 'nss' 'libxss' 'alsa-lib' 'xdg-utils')
 optdepends=('gnome-keyring: for storing secrets'
             'desktop-file-utils: for desktop integration')
 provides=('code')
-conflicts=('code')
+conflicts=('code' 'visual-studio-code-bin')
 options=('!strip')
 install=${pkgname}.install
 source=("${pkgname}-${pkgver}-linux-x64.tar.gz")
@@ -22,9 +22,9 @@ package() {
   cp -a "${srcdir}/VSCode-linux-x64" "${pkgdir}/opt/${pkgname}"
 
   install -d "${pkgdir}/usr/bin"
-  ln -s "/opt/${pkgname}/code" "${pkgdir}/usr/bin/code"
+  ln -s "/opt/${pkgname}/code-oss" "${pkgdir}/usr/bin/code"
 
-  install -Dm644 "${srcdir}/${pkgname}.desktop" \
+  install -Dm644 "${startdir}/${pkgname}.desktop" \
     "${pkgdir}/usr/share/applications/${pkgname}.desktop"
 
   for icon in resources/app/resources/linux/code.png resources/app/resources/win32/code.ico resources/linux/code.png; do
