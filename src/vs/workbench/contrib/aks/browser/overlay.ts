@@ -48,15 +48,17 @@ export class HintOverlay {
 				top: `${Math.round(origin.y)}px`,
 				transform: 'translate(-50%, -50%)',
 				background: 'transparent',
-				color: 'rgba(255, 230, 0, 0.6)',
+				color: 'transparent',
 				borderRadius: '2px',
-				border: '1px solid rgba(255, 230, 0, 0.3)',
+				border: '1px solid rgba(255, 230, 0, 0.7)',
 				font: `bold ${fontSize}px/1.05 monospace`,
 				padding: '0 2px',
 				lineHeight: '1.05',
-				letterSpacing: '0.02em',
+				letterSpacing: '0.04em',
 				whiteSpace: 'nowrap', userSelect: 'none'
 			} satisfies Partial<CSSStyleDeclaration>);
+			root.style.setProperty('-webkit-text-stroke', '1px #FFE600');
+			root.style.setProperty('-webkit-text-fill-color', 'transparent');
 			const matched = document.createElement('span');
 			matched.className = 'aks-chip-matched';
 			matched.textContent = '';
