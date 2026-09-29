@@ -34,10 +34,29 @@ export class HintOverlay {
 			position: 'fixed', inset: '0', zIndex: '2147483646',
 			pointerEvents: 'none', overflow: 'hidden', margin: '0', padding: '0'
 		} satisfies Partial<CSSStyleDeclaration>);
+		const style = document.createElement('style');
+		style.textContent = `
+			.aks-chips .aks-chip {
+				background: transparent !important;
+				border: 1px solid rgba(255, 230, 0, 0.75) !important;
+				border-radius: 2px !important;
+				box-sizing: border-box !important;
+			}
+			.aks-chips .aks-chip span {
+				color: transparent !important;
+				-webkit-text-fill-color: transparent !important;
+				-webkit-text-stroke: 1px #FFE600 !important;
+				text-shadow: none !important;
+			}
+			.aks-chips .aks-chip-matched {
+				opacity: 0.35 !important;
+			}
+		`;
+		container.append(style);
 		for (let i = 0; i < targets.length; i++) {
 			const target = targets[i];
 			target.label = labels[i];
-			const fontSize = chipFontSize(target.rect);
+			const fontSize = Math.max(11, chipFontSize(target.rect));
 			const origin = chipOrigin(target.rect, fontSize);
 			const root = document.createElement('div');
 			root.className = 'aks-chip';
@@ -50,10 +69,10 @@ export class HintOverlay {
 				background: 'transparent',
 				color: 'transparent',
 				borderRadius: '2px',
-				border: '1px solid rgba(255, 230, 0, 0.7)',
-				font: `bold ${fontSize}px/1.05 monospace`,
+				border: '1px solid rgba(255, 230, 0, 0.75)',
+				font: `bold ${fontSize}px/1.0 monospace`,
 				padding: '0 2px',
-				lineHeight: '1.05',
+				lineHeight: '1.0',
 				letterSpacing: '0.04em',
 				whiteSpace: 'nowrap', userSelect: 'none'
 			} satisfies Partial<CSSStyleDeclaration>);
@@ -62,10 +81,16 @@ export class HintOverlay {
 			const matched = document.createElement('span');
 			matched.className = 'aks-chip-matched';
 			matched.textContent = '';
+			matched.style.setProperty('-webkit-text-stroke', '1px #FFE600');
+			matched.style.setProperty('-webkit-text-fill-color', 'transparent');
+			matched.style.color = 'transparent';
 			matched.style.opacity = '0.35';
 			const rest = document.createElement('span');
 			rest.className = 'aks-chip-rest';
 			rest.textContent = target.label;
+			rest.style.setProperty('-webkit-text-stroke', '1px #FFE600');
+			rest.style.setProperty('-webkit-text-fill-color', 'transparent');
+			rest.style.color = 'transparent';
 			root.append(matched, rest);
 			container.append(root);
 			this.chips.push({ target, root, matched, rest, filtered: false });
@@ -100,13 +125,13 @@ export class HintOverlay {
 		for (const chip of this.chips) {
 			const rect = chip.target.customActivate ? chip.target.rect : getElementBoundingRect(chip.target.element);
 			chip.target.rect = rect;
-			const fontSize = chipFontSize(rect);
+			const fontSize = Math.max(11, chipFontSize(rect));
 			const origin = chipOrigin(rect, fontSize);
 			chip.root.style.left = `${Math.round(origin.x)}px`;
 			chip.root.style.top = `${Math.round(origin.y)}px`;
-			chip.root.style.font = `bold ${fontSize}px/1.05 monospace`;
+			chip.root.style.font = `bold ${fontSize}px/1.0 monospace`;
 			chip.root.style.padding = '0 2px';
-			chip.root.style.lineHeight = '1.05';
+			chip.root.style.lineHeight = '1.0';
 			const offscreen = rect.width < 2 || rect.height < 2 ||
 				rect.bottom <= 0 || rect.right <= 0 ||
 				rect.top >= (window.innerHeight || 0) || rect.left >= (window.innerWidth || 0);
