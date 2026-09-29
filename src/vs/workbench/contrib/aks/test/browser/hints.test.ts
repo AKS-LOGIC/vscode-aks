@@ -291,6 +291,17 @@ suite('AKS Hints & Dropdown Detection', () => {
 
 		iframe.focus();
 		assert.strictEqual(isEditableActive(), true, 'Focus in webview frame must be recognized as editable input surface');
+
+		// eventTarget with isInput: true
+		assert.strictEqual(isEditableActive({ isInput: true } as unknown as EventTarget), true);
+
+		// HTMLInputElement
+		const input = document.createElement('input');
+		assert.strictEqual(isEditableActive(input), true);
+
+		// HTMLTextAreaElement
+		const textarea = document.createElement('textarea');
+		assert.strictEqual(isEditableActive(textarea), true);
 	});
 
 	test('getElementBoundingRect translates iframe nested coordinates', () => {

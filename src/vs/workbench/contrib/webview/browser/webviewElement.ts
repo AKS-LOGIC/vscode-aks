@@ -235,6 +235,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 		}));
 
 		this._register(this.on('did-blur', () => {
+			this._hasAksInputFocus = false;
 			this.handleFocusChange(false);
 		}));
 
@@ -255,6 +256,9 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 		}));
 
 		this._register(this.on('did-keydown', (data) => {
+			if (typeof data.isInput === 'boolean') {
+				this._hasAksInputFocus = data.isInput;
+			}
 			this.handleKeyEvent('keydown', data);
 		}));
 
@@ -751,6 +755,11 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 		Object.defineProperty(emulatedKeyboardEvent, 'target', {
 			get: () => this.element,
 		});
+		if (typeof event.isInput === 'boolean') {
+			Object.defineProperty(emulatedKeyboardEvent, 'isInput', {
+				get: () => event.isInput,
+			});
+		}
 		// And re-dispatch
 		this.window?.dispatchEvent(emulatedKeyboardEvent);
 	}
@@ -1119,5 +1128,13 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 
 	public requestAksTargets(): void {
 		this._send('aks-request-targets', undefined);
+	}
+
+	public blurAksWebview(): void {
+		this._hasAksInputFocus = false;
+		this._send('aks-blur', undefined);
+		if (this.element) {
+			this.element.blur();
+		}
 	}
 }

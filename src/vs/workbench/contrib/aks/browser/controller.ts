@@ -57,6 +57,8 @@ export class SurfingKeysController extends Disposable {
 	searchBuffer = '';
 	private prefix = '';
 	private prefixTimer: number | null = null;
+	private altQPrefix = false;
+	private altQPrefixTimer: number | null = null;
 	readonly hints = new HintOverlay();
 	private readonly help = new HelpOverlay();
 	private readonly vim = new VimEngine();
@@ -150,7 +152,25 @@ export class SurfingKeysController extends Disposable {
 			this.onSearchKey(event);
 			return;
 		}
-		if (this.mode === 'insert') {
+		const editable = isEditableActive(event.target);
+		if (editable && this.mode === 'normal') {
+			this.mode = 'insert';
+		}
+		if (this.mode === 'insert' || editable) {
+			// Alt+q Alt+q chord in insert/editable mode triggers hints without typing qq into the text field
+			if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'q' || event.key === 'Q')) {
+				event.preventDefault();
+				event.stopPropagation();
+				if (this.altQPrefix) {
+					this.altQPrefix = false;
+					this.exitInsert();
+					this.enterHints();
+					return;
+				}
+				this.altQPrefix = true;
+				this.armAltQPrefixTimeout();
+				return;
+			}
 			if (event.key === 'Escape') {
 				if (overlayRoots().length > 0) {
 					return;
@@ -179,17 +199,24 @@ export class SurfingKeysController extends Disposable {
 	 * typing. VS Code's editor re-grabs focus on click, which is exactly what
 	 * re-enters insert mode.
 	 */
-	/**
-	 * Escape enters vim command mode. The editor keeps focus (like real vim and
-	 * VSCodeVim) so every stock-vim key - f, dd, ci", folds - drives the buffer;
-	 * typing resumes with i/a/o. This also lets `qq` hints work everywhere.
-	 */
 	private exitInsert(): void {
 		this.mode = 'normal';
 		this.vim.replaceMode = false;
 		const editor = this.codeEditorService.getActiveCodeEditor();
-		if (editor && editor.hasTextFocus()) {
+		const isEditorFocused = editor && editor.hasTextFocus();
+		if (isEditorFocused) {
 			editor.trigger('surfingkeys', 'cancelSelection', {});
+		} else {
+			const active = document.activeElement as HTMLElement | null;
+			active?.blur?.();
+			for (const webview of activeWebviewElements) {
+				webview.blurAksWebview();
+			}
+			const sink = document.querySelector<HTMLElement>('.monaco-workbench');
+			if (sink) {
+				sink.setAttribute('tabindex', '-1');
+				sink.focus({ preventScroll: true });
+			}
 		}
 	}
 
@@ -320,6 +347,7 @@ export class SurfingKeysController extends Disposable {
 					return;
 				case 'Escape':
 					this.prefix = '';
+					this.exitInsert();
 					return;
 				default:
 					return;
@@ -334,6 +362,7 @@ export class SurfingKeysController extends Disposable {
 			case 'Escape':
 				event.preventDefault();
 				this.prefix = '';
+				this.exitInsert();
 				return;
 			case '/': case '?':
 				event.preventDefault();
@@ -426,6 +455,13 @@ export class SurfingKeysController extends Disposable {
 			window.clearTimeout(this.prefixTimer);
 		}
 		this.prefixTimer = window.setTimeout(() => (this.prefix = ''), 700);
+	}
+
+	private armAltQPrefixTimeout(): void {
+		if (this.altQPrefixTimer !== null) {
+			window.clearTimeout(this.altQPrefixTimer);
+		}
+		this.altQPrefixTimer = window.setTimeout(() => (this.altQPrefix = false), 700);
 	}
 
 	private scrollPage(direction: number): void {

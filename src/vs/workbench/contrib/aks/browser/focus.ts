@@ -55,9 +55,37 @@ export function isWebviewElement(el: Element | null): boolean {
 }
 
 /** True when the user is typing into a real text field (input, textarea, contenteditable, or inside an extension panel webview). */
-export function isEditableActive(): boolean {
+export function isEditableActive(eventTarget?: EventTarget | null): boolean {
+	if (eventTarget) {
+		if ((eventTarget as any).isInput === true) {
+			return true;
+		}
+		if (eventTarget instanceof HTMLInputElement) {
+			const type = (eventTarget.type || 'text').toLowerCase();
+			return !NON_EDITABLE_INPUT_TYPES.has(type) && !eventTarget.readOnly && !eventTarget.disabled;
+		}
+		if (eventTarget instanceof HTMLTextAreaElement) {
+			return !eventTarget.readOnly && !eventTarget.disabled;
+		}
+		if (eventTarget instanceof HTMLElement && eventTarget.isContentEditable) {
+			return true;
+		}
+		for (const webview of activeWebviewElements) {
+			if (webview.element === eventTarget || (eventTarget instanceof Node && webview.element?.contains(eventTarget))) {
+				if (webview.hasAksInputFocus) {
+					return true;
+				}
+			}
+		}
+	}
+
 	const active = document.activeElement;
 	if (!active || active === document.body) {
+		for (const webview of activeWebviewElements) {
+			if (webview.hasAksInputFocus && (webview.isActiveElement() || (active && webview.element === active))) {
+				return true;
+			}
+		}
 		return false;
 	}
 	if (isWebviewElement(active)) {

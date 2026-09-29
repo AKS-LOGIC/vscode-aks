@@ -16,6 +16,7 @@ type KeyEvent = {
 	readonly metaKey: boolean;
 	readonly repeat: boolean;
 	readonly isTrusted: boolean;
+	readonly isInput?: boolean;
 }
 
 type WebViewDragEvent = {
@@ -95,6 +96,7 @@ export type ToWebviewMessage = {
 	'aks-request-targets': void;
 	'aks-activate-target': { id: string; action: 'click' | 'focus' };
 	'aks-scroll': { deltaY: number };
+	'aks-blur': void;
 };
 
 

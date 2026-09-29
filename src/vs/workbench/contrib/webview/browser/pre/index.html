@@ -5,7 +5,7 @@
 	<meta charset="UTF-8">
 
 	<meta http-equiv="Content-Security-Policy"
-		content="default-src 'none'; script-src 'sha256-rmIloBtZFn8RCsJmXRo5TiSZcLC+Mlmr+0IbhPZWmpg=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
+		content="default-src 'none'; script-src 'sha256-pWRWJQSz5LA9esbkqOcws0OagJ8UmtWJ9Vw1AmYUV0k=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
 
 	<!-- Disable pinch zooming -->
 	<meta name="viewport"
@@ -584,6 +584,18 @@
 			}
 		};
 
+		let scheduleAksUpdate = () => { };
+
+		/**
+		 * @param {Event} [e]
+		 */
+		function handleAksFocus(e) {
+			const active = (e && e.target) ? /** @type {HTMLElement} */ (e.target) : (getActiveFrame()?.contentDocument?.activeElement);
+			const isInput = !!active && (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active.isContentEditable);
+			hostMessaging.postMessage('aks-input-focus', { isInput });
+			scheduleAksUpdate();
+		}
+
 		/**
 		 * @param {KeyboardEvent} e
 		 */
@@ -606,6 +618,19 @@
 				e.preventDefault();
 			}
 
+			const target = /** @type {HTMLElement | null} */ (e.target);
+			const isInput = !!target && (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable);
+			if (isInput) {
+				hostMessaging.postMessage('aks-input-focus', { isInput: true });
+			}
+
+			if (e.key === 'Escape' && isInput) {
+				if (typeof target?.blur === 'function') {
+					target.blur();
+				}
+				hostMessaging.postMessage('aks-input-focus', { isInput: false });
+			}
+
 			/** @type {import('../webviewMessages').FromWebviewMessage['did-keydown']} */
 			const data = {
 				key: e.key,
@@ -616,7 +641,8 @@
 				ctrlKey: e.ctrlKey,
 				metaKey: e.metaKey,
 				repeat: e.repeat,
-				isTrusted: e.isTrusted
+				isTrusted: e.isTrusted,
+				isInput: isInput
 			};
 			hostMessaging.postMessage('did-keydown', data);
 		};
@@ -910,6 +936,9 @@
 		// Also forward events before the contents of the webview have loaded
 		window.addEventListener('keydown', handleInnerKeydown);
 		window.addEventListener('keyup', handleInnerKeyup);
+		window.addEventListener('focusin', handleAksFocus);
+		window.addEventListener('focusout', handleAksFocus);
+		window.addEventListener('pointerdown', handleAksFocus);
 		window.addEventListener('dragenter', handleInnerDragStartEvent);
 		window.addEventListener('dragover', handleInnerDragEvent);
 		window.addEventListener('drag', handleInnerDragEvent);
@@ -1051,6 +1080,9 @@
 
 				newFrame.contentWindow.addEventListener('keydown', handleInnerKeydown);
 				newFrame.contentWindow.addEventListener('keyup', handleInnerKeyup);
+				newFrame.contentWindow.addEventListener('focusin', handleAksFocus);
+				newFrame.contentWindow.addEventListener('focusout', handleAksFocus);
+				newFrame.contentWindow.addEventListener('pointerdown', handleAksFocus);
 
 				/**
 				 * @param {Document} contentDocument
@@ -1123,6 +1155,7 @@
 						contentWindow.addEventListener('scroll', scheduleAksUpdate);
 						contentWindow.addEventListener('focusin', handleAksFocus);
 						contentWindow.addEventListener('focusout', handleAksFocus);
+						contentWindow.addEventListener('pointerdown', handleAksFocus);
 						if (contentDocument.body) {
 							const aksObserver = new MutationObserver(scheduleAksUpdate);
 							aksObserver.observe(contentDocument.body, { childList: true, subtree: true, attributes: true });
@@ -1184,6 +1217,9 @@
 					contentWindow.addEventListener('auxclick', handleAuxClick);
 					contentWindow.addEventListener('keydown', handleInnerKeydown);
 					contentWindow.addEventListener('keyup', handleInnerKeyup);
+					contentWindow.addEventListener('focusin', handleAksFocus);
+					contentWindow.addEventListener('focusout', handleAksFocus);
+					contentWindow.addEventListener('pointerdown', handleAksFocus);
 					contentWindow.addEventListener('contextmenu', e => {
 						if (e.defaultPrevented) {
 							// Extension code has already handled this event
@@ -1388,17 +1424,38 @@
 			};
 
 			let aksUpdateTimeout = 0;
-			const scheduleAksUpdate = () => {
+			scheduleAksUpdate = () => {
 				clearTimeout(aksUpdateTimeout);
 				aksUpdateTimeout = setTimeout(sendAksTargets, 80);
 			};
 
-			const handleAksFocus = (e) => {
-				const active = (e && e.target) ? e.target : (getActiveFrame()?.contentDocument?.activeElement);
-				const isInput = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || (active && active.isContentEditable);
-				hostMessaging.postMessage('aks-input-focus', { isInput: !!isInput });
-				scheduleAksUpdate();
-			};
+			hostMessaging.onMessage('aks-blur', () => {
+				const frame = getActiveFrame();
+				const doc = frame?.contentDocument;
+				if (doc && doc.activeElement && typeof doc.activeElement.blur === 'function') {
+					doc.activeElement.blur();
+				}
+				let curDoc = doc;
+				while (curDoc && curDoc.activeElement instanceof HTMLIFrameElement) {
+					try {
+						const nextDoc = curDoc.activeElement.contentDocument;
+						if (nextDoc && nextDoc.activeElement && typeof nextDoc.activeElement.blur === 'function') {
+							nextDoc.activeElement.blur();
+						}
+						curDoc = nextDoc;
+					} catch {
+						break;
+					}
+				}
+				if (frame?.contentWindow && typeof frame.contentWindow.blur === 'function') {
+					frame.contentWindow.blur();
+				}
+				if (document.activeElement && typeof document.activeElement.blur === 'function') {
+					document.activeElement.blur();
+				}
+				window.blur();
+				hostMessaging.postMessage('aks-input-focus', { isInput: false });
+			});
 
 			hostMessaging.onMessage('aks-request-targets', () => {
 				sendAksTargets();
