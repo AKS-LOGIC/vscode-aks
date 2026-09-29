@@ -41,10 +41,7 @@ suite('AKS Hints & Dropdown Detection', () => {
 		assert.strictEqual(isPopupTrigger(falsePopupBtn), false);
 	});
 
-	test('chipOrigin vertically centers thin rows and bottom-anchors tall boxes', () => {
-		const fontSize = 10;
-
-		// Thin row (height 24 < fontSize * 3 = 30)
+	test('chipOrigin centers in the dead center of the element bounding box', () => {
 		const rowRect = {
 			left: 100,
 			top: 200,
@@ -56,11 +53,10 @@ suite('AKS Hints & Dropdown Detection', () => {
 			y: 200,
 			toJSON: () => ({})
 		} as DOMRect;
-		const rowOrigin = chipOrigin(rowRect, fontSize);
-		assert.strictEqual(rowOrigin.x, 100);
+		const rowOrigin = chipOrigin(rowRect);
+		assert.strictEqual(rowOrigin.x, 200); // 100 + 200 / 2
 		assert.strictEqual(rowOrigin.y, 212); // 200 + 24 / 2
 
-		// Tall box (height 60 >= fontSize * 3 = 30)
 		const boxRect = {
 			left: 50,
 			top: 50,
@@ -72,9 +68,9 @@ suite('AKS Hints & Dropdown Detection', () => {
 			y: 50,
 			toJSON: () => ({})
 		} as DOMRect;
-		const boxOrigin = chipOrigin(boxRect, fontSize);
-		assert.strictEqual(boxOrigin.x, 50);
-		assert.strictEqual(boxOrigin.y, 110); // bottom vertex
+		const boxOrigin = chipOrigin(boxRect);
+		assert.strictEqual(boxOrigin.x, 100); // 50 + 100 / 2
+		assert.strictEqual(boxOrigin.y, 80); // 50 + 60 / 2
 	});
 
 	test('overlayRoots discovers popups and deduplicates nested containers', () => {

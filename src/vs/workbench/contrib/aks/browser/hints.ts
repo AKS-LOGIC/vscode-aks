@@ -389,18 +389,12 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 }
 
 /**
- * Anchor point for a chip. The overlay translates the chip by (-50%, -50%),
- * so one quarter tucks toward the element and three hang outside it.
- *
- *  - Row-like targets (menus, list rows): left edge, vertically centered -
- *    bottom anchoring collides with the row above.
- *  - Boxes: bottom-left corner vertex (labels where content starts).
+ * Anchor point for a chip: dead center of the labeled box.
+ * The overlay translates the chip by (-50%, -50%), so the chip sits directly
+ * in the center of the rendered element.
  */
-export function chipOrigin(rect: DOMRect, fontSize: number): { x: number; y: number } {
-	if (rect.height < fontSize * 3) {
-		return { x: rect.left, y: rect.top + rect.height / 2 };
-	}
-	return { x: rect.left, y: rect.bottom };
+export function chipOrigin(rect: DOMRect, _fontSize?: number): { x: number; y: number } {
+	return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
 /**
