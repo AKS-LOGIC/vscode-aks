@@ -22,8 +22,38 @@ import { ICodeEditorService } from '../../../../editor/browser/services/codeEdit
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
-import { isEditableActive } from './focus.js';
+import { isEditableActive, isWebviewElement } from './focus.js';
 import { collectTargets, overlayRoots } from './hints.js';
+
+export function scrollWebview(target: Element | null, deltaY: number): void {
+	if (!target) {
+		return;
+	}
+	const iframe = target instanceof HTMLIFrameElement ? target : target.querySelector('iframe');
+	if (iframe) {
+		try {
+			if (iframe.contentWindow) {
+				iframe.contentWindow.scrollBy({ top: deltaY, behavior: 'auto' });
+			}
+			const activeFrame = iframe.contentDocument?.getElementById('active-frame') as HTMLIFrameElement | null;
+			if (activeFrame && activeFrame.contentWindow) {
+				activeFrame.contentWindow.scrollBy({ top: deltaY, behavior: 'auto' });
+			}
+		} catch {
+			// Cross-origin iframe
+		}
+		const evt = new WheelEvent('wheel', {
+			deltaY,
+			deltaMode: 0,
+			bubbles: true,
+			cancelable: true,
+			view: window
+		});
+		iframe.dispatchEvent(evt);
+	} else if (target instanceof HTMLElement) {
+		target.scrollBy({ top: deltaY, behavior: 'auto' });
+	}
+}
 import { HintOverlay } from './overlay.js';
 import { DEFAULT_ALPHABET } from './labels.js';
 import { EditorMotionsImpl } from './motions.js';
@@ -144,7 +174,8 @@ export class SurfingKeysController extends Disposable {
 				return;
 			}
 			const editor = this.codeEditorService.getActiveCodeEditor();
-			if (editor && editor.hasModel() &&
+			const isEditorFocused = editor && (editor.hasTextFocus() || editor.hasWidgetFocus());
+			if (isEditorFocused && editor && editor.hasModel() &&
 				this.vim.handleInsertKey(event.key, editor, event.ctrlKey || event.metaKey)) {
 				event.preventDefault();
 				event.stopPropagation();
@@ -203,13 +234,16 @@ export class SurfingKeysController extends Disposable {
 		const key = event.key;
 		const popups = overlayRoots();
 		const hasPopup = popups.length > 0;
+		const inWebview = isWebviewElement(event.target as Element) || isWebviewElement(document.activeElement);
 
-		// When a popup / dropdown / menu is open, background editor vim must NOT hijack input.
-		if (!hasPopup) {
+		// When a popup / dropdown / menu is open, or focus is inside an extension panel webview,
+		// background editor vim must NOT hijack input.
+		if (!hasPopup && !inWebview) {
 			// Vim engine owns command-mode editing whenever an editor is active.
 			// Standalone f/F are vim char-find; hints live on the dead-key chord qq.
 			const editor = this.codeEditorService.getActiveCodeEditor();
-			if (editor && editor.hasModel()) {
+			const isEditorFocused = editor && (editor.hasTextFocus() || editor.hasWidgetFocus());
+			if (isEditorFocused && editor && editor.hasModel()) {
 				const ctrlOnly = event.ctrlKey && !event.metaKey && !event.altKey;
 				const token = ctrlOnly ? `ctrl-${key.toLowerCase()}`
 					: (event.metaKey || event.ctrlKey || event.altKey ? '' : key);
@@ -226,6 +260,21 @@ export class SurfingKeysController extends Disposable {
 		}
 
 		if (event.metaKey || event.ctrlKey || event.altKey) {
+			if (inWebview) {
+				const activeEl = isWebviewElement(event.target as Element) ? (event.target as Element) : document.activeElement;
+				if (event.ctrlKey && !event.metaKey && !event.altKey && key.toLowerCase() === 'd') {
+					event.preventDefault();
+					event.stopPropagation();
+					scrollWebview(activeEl, window.innerHeight * 0.5);
+					return;
+				}
+				if (event.ctrlKey && !event.metaKey && !event.altKey && key.toLowerCase() === 'u') {
+					event.preventDefault();
+					event.stopPropagation();
+					scrollWebview(activeEl, -window.innerHeight * 0.5);
+					return;
+				}
+			}
 			return;
 		}
 		// qq -> hints (two-key chord; q is unbound because macros are out of scope)
@@ -237,7 +286,7 @@ export class SurfingKeysController extends Disposable {
 				return;
 			}
 		}
-		if (this.pressedCharFind && key.length === 1 && !hasPopup) {
+		if (this.pressedCharFind && key.length === 1 && !hasPopup && !inWebview) {
 			event.preventDefault();
 			event.stopPropagation();
 			this.motions.runCharFind(this.pressedCharFind, key, this.repeatPending);
@@ -256,6 +305,48 @@ export class SurfingKeysController extends Disposable {
 			}
 			this.prefix = '';
 			return;
+		}
+
+		// When inside a webview / extension panel (e.g. Kilo Code):
+		if (inWebview) {
+			const activeEl = isWebviewElement(event.target as Element) ? (event.target as Element) : document.activeElement;
+			switch (key) {
+				case 'q':
+					this.prefix = 'q';
+					this.armPrefixTimeout();
+					return;
+				case 'j':
+					event.preventDefault();
+					event.stopPropagation();
+					scrollWebview(activeEl, 60);
+					return;
+				case 'k':
+					event.preventDefault();
+					event.stopPropagation();
+					scrollWebview(activeEl, -60);
+					return;
+				case 'd':
+					event.preventDefault();
+					event.stopPropagation();
+					scrollWebview(activeEl, window.innerHeight * 0.5);
+					return;
+				case 'u':
+					event.preventDefault();
+					event.stopPropagation();
+					scrollWebview(activeEl, -window.innerHeight * 0.5);
+					return;
+				case 'i': case 'a': case 'I': case 'A':
+					event.preventDefault();
+					event.stopPropagation();
+					this.mode = 'insert';
+					this.flash('INSERT');
+					return;
+				case 'Escape':
+					this.prefix = '';
+					return;
+				default:
+					return;
+			}
 		}
 
 		switch (key) {
@@ -323,7 +414,8 @@ export class SurfingKeysController extends Disposable {
 
 	private enterInsertExplicit(key: string): void {
 		const editor = this.codeEditorService.getActiveCodeEditor();
-		if (editor && editor.hasModel()) {
+		const isEditorFocused = editor && (editor.hasTextFocus() || editor.hasWidgetFocus());
+		if (isEditorFocused && editor && editor.hasModel()) {
 			editor.focus();
 			const position = editor.getPosition()!;
 			const model = editor.getModel();
@@ -363,6 +455,10 @@ export class SurfingKeysController extends Disposable {
 		const editor = this.codeEditorService.getActiveCodeEditor();
 		if (editor && editor.getDomNode()?.contains(document.activeElement)) {
 			this.commandService.executeCommand(direction > 0 ? 'scrollPageDown' : 'scrollPageUp');
+			return;
+		}
+		if (isWebviewElement(document.activeElement)) {
+			scrollWebview(document.activeElement, direction * (window.innerHeight * 0.5));
 			return;
 		}
 		const target = document.scrollingElement ?? document.documentElement;

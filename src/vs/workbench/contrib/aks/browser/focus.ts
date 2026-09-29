@@ -21,11 +21,66 @@ export function getActiveElement(): Element | null {
 	return document.activeElement;
 }
 
-/** True when the user is typing into a real text field (input, textarea, contenteditable). */
+function findDeepActiveElement(doc: Document | null): Element | null {
+	let active = doc?.activeElement ?? null;
+	while (active instanceof HTMLIFrameElement) {
+		try {
+			const nestedDoc = active.contentDocument;
+			if (nestedDoc && nestedDoc.activeElement && nestedDoc.activeElement !== nestedDoc.body) {
+				active = nestedDoc.activeElement;
+			} else {
+				break;
+			}
+		} catch {
+			break;
+		}
+	}
+	return active;
+}
+
+/** True when an element is an extension panel or webview frame/container. */
+export function isWebviewElement(el: Element | null): boolean {
+	if (!el) {
+		return false;
+	}
+	if (el.ownerDocument && el.ownerDocument !== document) {
+		return true;
+	}
+	if (el instanceof HTMLIFrameElement) {
+		return el.classList.contains('webview') || (el.getAttribute('src') || '').includes('vscode-webview');
+	}
+	return el.classList.contains('webview') || !!el.closest('.webview, .webview-overlay, .webview-container, .webview-overlay-content');
+}
+
+/** True when the user is typing into a real text field (input, textarea, contenteditable, or inside an extension panel webview). */
 export function isEditableActive(): boolean {
 	const active = document.activeElement;
 	if (!active || active === document.body) {
 		return false;
+	}
+	if (isWebviewElement(active)) {
+		if (active instanceof HTMLIFrameElement) {
+			try {
+				const inner = findDeepActiveElement(active.contentDocument);
+				if (inner && inner !== inner.ownerDocument?.body) {
+					if (inner instanceof HTMLInputElement) {
+						const type = (inner.type || 'text').toLowerCase();
+						return !NON_EDITABLE_INPUT_TYPES.has(type) && !inner.readOnly && !inner.disabled;
+					}
+					if (inner instanceof HTMLTextAreaElement) {
+						return !inner.readOnly && !inner.disabled;
+					}
+					if (inner instanceof HTMLElement && inner.isContentEditable) {
+						return true;
+					}
+				}
+			} catch {
+				// Cross-origin iframe
+			}
+		}
+		// In an extension panel webview (like Kilo Code), focus inside the webview is an interactive
+		// input surface (chat, prompt, text fields) where typing must pass to the webview.
+		return true;
 	}
 	if (active instanceof HTMLInputElement) {
 		const type = (active.type || 'text').toLowerCase();

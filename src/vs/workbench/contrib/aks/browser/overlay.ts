@@ -5,7 +5,7 @@
 
 /** Chip overlay: the SurfingKeys yellow hint markers drawn above the workbench. */
 
-import { HintTarget, chipOrigin, chipFontSize } from './hints.js';
+import { HintTarget, chipOrigin, chipFontSize, getElementBoundingRect } from './hints.js';
 import { DEFAULT_ALPHABET, generateLabels, splitLabel } from './labels.js';
 
 export interface Chip {
@@ -96,7 +96,7 @@ export class HintOverlay {
 	/** Re-measure live element rects and move/resize every chip in place. */
 	reposition(): void {
 		for (const chip of this.chips) {
-			const rect = chip.target.element.getBoundingClientRect();
+			const rect = getElementBoundingRect(chip.target.element);
 			chip.target.rect = rect;
 			const fontSize = chipFontSize(rect);
 			const origin = chipOrigin(rect, fontSize);

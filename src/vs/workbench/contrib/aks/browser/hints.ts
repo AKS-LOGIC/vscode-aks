@@ -29,7 +29,10 @@ const SELECTOR = [
 	'a[href]',
 	'button:not(.hidden)',
 	'input:not([type="hidden"])',
+	'textarea:not([aria-hidden="true"])',
 	'select',
+	'iframe.webview',
+	'.webview',
 	'[role="button"]',
 	'[role="link"]',
 	'[role="menuitem"]',
@@ -78,12 +81,73 @@ export const OVERLAY_CONTAINER_SELECTOR = [
 	'[role="menu"]'
 ].join(',');
 
+/**
+ * Returns an element's bounding rect translated to the main window's viewport coordinates,
+ * taking into account any nested iframes / extension panel frames.
+ */
+export function getElementBoundingRect(element: HTMLElement): DOMRect {
+	const raw = element.getBoundingClientRect();
+	let left = raw.left;
+	let top = raw.top;
+	let currentWin = element.ownerDocument?.defaultView;
+
+	while (currentWin && currentWin !== window) {
+		try {
+			const frameEl = currentWin.frameElement;
+			if (!frameEl) {
+				break;
+			}
+			const frameRect = frameEl.getBoundingClientRect();
+			left += frameRect.left;
+			top += frameRect.top;
+			currentWin = frameEl.ownerDocument?.defaultView;
+		} catch {
+			break;
+		}
+	}
+
+	if (typeof DOMRect === 'function') {
+		return new DOMRect(left, top, raw.width, raw.height);
+	}
+	return {
+		left,
+		top,
+		right: left + raw.width,
+		bottom: top + raw.height,
+		width: raw.width,
+		height: raw.height,
+		x: left,
+		y: top,
+		toJSON: () => ({})
+	} as DOMRect;
+}
+
 export function getQueryScopes(root: ParentNode = document): ParentNode[] {
 	const scopes: ParentNode[] = [root];
-	if (root instanceof Document || root instanceof HTMLElement) {
-		for (const host of root.querySelectorAll<HTMLElement>('.shadow-root-host')) {
-			if (host.shadowRoot) {
-				scopes.push(host.shadowRoot);
+	const visited = new Set<ParentNode>([root]);
+	const queue: ParentNode[] = [root];
+
+	while (queue.length > 0) {
+		const current = queue.shift()!;
+		if (current instanceof Document || current instanceof HTMLElement || current instanceof ShadowRoot) {
+			for (const host of current.querySelectorAll<HTMLElement>('.shadow-root-host')) {
+				if (host.shadowRoot && !visited.has(host.shadowRoot)) {
+					visited.add(host.shadowRoot);
+					scopes.push(host.shadowRoot);
+					queue.push(host.shadowRoot);
+				}
+			}
+			for (const iframe of current.querySelectorAll<HTMLIFrameElement>('iframe')) {
+				try {
+					const doc = iframe.contentDocument;
+					if (doc && !visited.has(doc)) {
+						visited.add(doc);
+						scopes.push(doc);
+						queue.push(doc);
+					}
+				} catch {
+					// Cross-origin iframe
+				}
 			}
 		}
 	}
@@ -110,7 +174,7 @@ export function isOnScreen(element: HTMLElement): boolean {
 	if (element.getClientRects().length === 0) {
 		return false;
 	}
-	const rect = element.getBoundingClientRect();
+	const rect = getElementBoundingRect(element);
 	if (rect.width < 2 || rect.height < 2) {
 		return false;
 	}
@@ -133,7 +197,7 @@ export function isOnScreen(element: HTMLElement): boolean {
 		// Don't clip against zero-sized shadow-root host
 		const isShadowHost = current.classList.contains('shadow-root-host');
 		if (!isShadowHost && cs.overflow !== 'visible' && cs.overflowX !== 'visible' && cs.overflowY !== 'visible') {
-			const ar = current.getBoundingClientRect();
+			const ar = getElementBoundingRect(current);
 			left = Math.max(left, ar.left);
 			top = Math.max(top, ar.top);
 			right = Math.min(right, ar.right);
@@ -156,7 +220,12 @@ export function isOnScreen(element: HTMLElement): boolean {
 			if (rootNode instanceof ShadowRoot && rootNode.host instanceof HTMLElement) {
 				current = rootNode.host;
 			} else {
-				current = null;
+				const win = current.ownerDocument?.defaultView;
+				if (win && win !== window && win.frameElement instanceof HTMLElement) {
+					current = win.frameElement;
+				} else {
+					current = null;
+				}
 			}
 		}
 	}
@@ -198,7 +267,7 @@ export function overlayRoots(): HTMLElement[] {
 
 function pickAction(element: HTMLElement): HintAction {
 	if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ||
-		element.isContentEditable) {
+		element.isContentEditable || element instanceof HTMLIFrameElement) {
 		return 'focus';
 	}
 	return 'click';
@@ -215,6 +284,9 @@ export function isPopupTrigger(element: HTMLElement): boolean {
 }
 
 function describe(element: HTMLElement): string {
+	if (element instanceof HTMLIFrameElement) {
+		return (element.getAttribute('title') || element.getAttribute('name') || 'Webview Panel').slice(0, 60);
+	}
 	return (element.getAttribute('aria-label') ||
 		(element.textContent || '').trim() ||
 		element.getAttribute('title') || element.tagName).slice(0, 60);
@@ -239,9 +311,23 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 		if (found.has(element) || !isVisible(element)) {
 			continue;
 		}
-		const rect = element.getBoundingClientRect();
+		const rect = getElementBoundingRect(element);
 		const action = pickAction(element);
 		found.set(element, { element, label: '', rect, action, name: describe(element) });
+	}
+	// If an iframe has interactive elements collected within its contentDocument,
+	// remove the outer iframe itself so the inner elements are targeted cleanly.
+	for (const [el] of found) {
+		if (el instanceof HTMLIFrameElement) {
+			try {
+				const doc = el.contentDocument;
+				if (doc && [...found.keys()].some(other => other !== el && other.ownerDocument === doc)) {
+					found.delete(el);
+				}
+			} catch {
+				// Cross-origin
+			}
+		}
 	}
 	// Deduplicate children inside action rows/buttons
 	for (const target of [...found.values()]) {
@@ -325,7 +411,8 @@ export function activate(target: HintTarget): void {
 		return;
 	}
 	element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-	const options = { bubbles: true, cancelable: true, view: window };
+	const targetWindow = element.ownerDocument?.defaultView || window;
+	const options = { bubbles: true, cancelable: true, view: targetWindow };
 	// Menus open submenus on hover; fire the enter/move pair first.
 	element.dispatchEvent(new MouseEvent('pointerover', options));
 	element.dispatchEvent(new MouseEvent('pointerenter', { ...options, bubbles: false }));

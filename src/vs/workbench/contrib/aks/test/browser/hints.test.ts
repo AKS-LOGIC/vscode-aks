@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isPopupTrigger, chipOrigin, overlayRoots, collectTargets, isOnScreen } from '../../browser/hints.js';
+import { isPopupTrigger, chipOrigin, overlayRoots, collectTargets, isOnScreen, getElementBoundingRect } from '../../browser/hints.js';
+import { isWebviewElement, isEditableActive } from '../../browser/focus.js';
 import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
@@ -264,5 +265,111 @@ suite('AKS Hints & Dropdown Detection', () => {
 		disposables.add(toDisposable(() => titlebar.remove()));
 
 		assert.strictEqual(isOnScreen(menuItem), true, 'Dropdown item must be recognized as on screen despite parent titlebar overflow: hidden');
+	});
+
+	test('isWebviewElement identifies webview iframes and containers', () => {
+		const iframe = document.createElement('iframe');
+		iframe.className = 'webview';
+		assert.strictEqual(isWebviewElement(iframe), true);
+
+		const vscodeIframe = document.createElement('iframe');
+		vscodeIframe.setAttribute('src', 'vscode-webview://1234/index.html');
+		assert.strictEqual(isWebviewElement(vscodeIframe), true);
+
+		const container = document.createElement('div');
+		container.className = 'webview-container';
+		const child = document.createElement('div');
+		container.appendChild(child);
+		assert.strictEqual(isWebviewElement(child), true);
+
+		const normalDiv = document.createElement('div');
+		assert.strictEqual(isWebviewElement(normalDiv), false);
+	});
+
+	test('isEditableActive detects focus in webviews and editable inputs', () => {
+		const iframe = document.createElement('iframe');
+		iframe.className = 'webview';
+		document.body.appendChild(iframe);
+		disposables.add(toDisposable(() => iframe.remove()));
+
+		iframe.focus();
+		assert.strictEqual(isEditableActive(), true, 'Focus in webview frame must be recognized as editable input surface');
+	});
+
+	test('getElementBoundingRect translates iframe nested coordinates', () => {
+		const normalEl = document.createElement('button');
+		document.body.appendChild(normalEl);
+		disposables.add(toDisposable(() => normalEl.remove()));
+
+		const normalRect: DOMRect = {
+			left: 100, top: 150, right: 200, bottom: 190, width: 100, height: 40, x: 100, y: 150, toJSON: () => ({})
+		};
+		normalEl.getBoundingClientRect = () => normalRect;
+		const translatedNormal = getElementBoundingRect(normalEl);
+		assert.strictEqual(translatedNormal.left, 100);
+		assert.strictEqual(translatedNormal.top, 150);
+
+		// Now simulate nested iframe
+		const mockFrame = document.createElement('iframe');
+		const frameRect: DOMRect = {
+			left: 300, top: 200, right: 700, bottom: 600, width: 400, height: 400, x: 300, y: 200, toJSON: () => ({})
+		};
+		mockFrame.getBoundingClientRect = () => frameRect;
+
+		const innerEl = document.createElement('button');
+		const innerRect: DOMRect = {
+			left: 50, top: 80, right: 150, bottom: 120, width: 100, height: 40, x: 50, y: 80, toJSON: () => ({})
+		};
+		innerEl.getBoundingClientRect = () => innerRect;
+
+		// Mock ownerDocument.defaultView and frameElement
+		const mockWin = {
+			frameElement: mockFrame,
+			get defaultView() { return this; }
+		} as unknown as Window;
+		const mockDoc = {
+			defaultView: mockWin
+		} as unknown as Document;
+		Object.defineProperty(innerEl, 'ownerDocument', { value: mockDoc });
+
+		const translatedNested = getElementBoundingRect(innerEl);
+		assert.strictEqual(translatedNested.left, 350, 'Must offset inner left by frame left (50 + 300)');
+		assert.strictEqual(translatedNested.top, 280, 'Must offset inner top by frame top (80 + 200)');
+		assert.strictEqual(translatedNested.width, 100);
+		assert.strictEqual(translatedNested.height, 40);
+	});
+
+	test('collectTargets collects textarea elements and webviews', () => {
+		const testContainer = document.createElement('div');
+		const mockContainerRect: DOMRect = {
+			left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0, toJSON: () => ({})
+		};
+		testContainer.getBoundingClientRect = () => mockContainerRect;
+		testContainer.getClientRects = () => [mockContainerRect] as unknown as DOMRectList;
+
+		const textarea = document.createElement('textarea');
+		const mockTextareaRect: DOMRect = {
+			left: 50, top: 50, right: 250, bottom: 150, width: 200, height: 100, x: 50, y: 50, toJSON: () => ({})
+		};
+		textarea.getBoundingClientRect = () => mockTextareaRect;
+		textarea.getClientRects = () => [mockTextareaRect] as unknown as DOMRectList;
+		testContainer.appendChild(textarea);
+
+		const webviewIframe = document.createElement('iframe');
+		webviewIframe.className = 'webview';
+		const mockIframeRect: DOMRect = {
+			left: 300, top: 50, right: 600, bottom: 500, width: 300, height: 450, x: 300, y: 50, toJSON: () => ({})
+		};
+		webviewIframe.getBoundingClientRect = () => mockIframeRect;
+		webviewIframe.getClientRects = () => [mockIframeRect] as unknown as DOMRectList;
+		testContainer.appendChild(webviewIframe);
+
+		document.body.appendChild(testContainer);
+		disposables.add(toDisposable(() => testContainer.remove()));
+
+		const targets = collectTargets(testContainer);
+		const targetElements = targets.map(t => t.element);
+		assert.ok(targetElements.includes(textarea), 'Textarea (chat input) must be collected');
+		assert.ok(targetElements.includes(webviewIframe), 'Webview iframe must be collected as hint target');
 	});
 });
