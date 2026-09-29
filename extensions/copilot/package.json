@@ -1,7 +1,7 @@
 {
   "name": "copilot-chat",
-  "displayName": "GitHub Copilot",
-  "description": "AI chat features powered by Copilot",
+  "displayName": "AKS_agent",
+  "description": "AKS Agent powered by Copilot and TokenGuard",
   "version": "0.67.0",
   "build": "1",
   "completionsCoreVersion": "1.378.1799",
@@ -1360,7 +1360,7 @@
       {
         "id": "github.copilot.default",
         "name": "GitHubCopilot",
-        "fullName": "GitHub Copilot",
+        "fullName": "AKS_agent",
         "description": "%copilot.description%",
         "isDefault": true,
         "locations": [
@@ -1731,6 +1731,10 @@
       }
     ],
     "languageModelChatProviders": [
+      {
+        "vendor": "tokenguard-copilot",
+        "displayName": "TokenGuard"
+      },
       {
         "vendor": "copilot",
         "displayName": "Copilot"
@@ -2437,6 +2441,35 @@
       }
     ],
     "commands": [
+      {
+        "command": "tokenguard-copilot.openSettings",
+        "title": "Open Model Settings",
+        "category": "AKS Agent"
+      },
+      {
+        "command": "tokenguard-copilot.enableDebuggingLogging",
+        "title": "Enable Debugging Logging",
+        "category": "AKS Agent",
+        "icon": "$(play)"
+      },
+      {
+        "command": "tokenguard-copilot.disableDebuggingLogging",
+        "title": "Disable Debugging Logging",
+        "category": "AKS Agent",
+        "icon": "$(stop)"
+      },
+      {
+        "command": "tokenguard-copilot.clearDebuggingLogs",
+        "title": "Clear Debugging Logs",
+        "category": "AKS Agent",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "tokenguard-copilot.refreshDebuggingLogs",
+        "title": "Refresh Debugging Logs",
+        "category": "AKS Agent",
+        "icon": "$(refresh)"
+      },
       {
         "command": "github.copilot.chat.triggerPermissiveSignIn",
         "title": "%github.copilot.command.triggerPermissiveSignIn%"
@@ -5998,6 +6031,24 @@
       ],
       "view/title": [
         {
+          "command": "tokenguard-copilot.disableDebuggingLogging",
+          "when": "view == tokenguardCopilotChatDebugLogs",
+          "group": "navigation",
+          "icon": "$(stop)"
+        },
+        {
+          "command": "tokenguard-copilot.clearDebuggingLogs",
+          "when": "view == tokenguardCopilotChatDebugLogs",
+          "group": "navigation",
+          "icon": "$(trash)"
+        },
+        {
+          "command": "tokenguard-copilot.refreshDebuggingLogs",
+          "when": "view == tokenguardCopilotChatDebugLogs",
+          "group": "navigation",
+          "icon": "$(refresh)"
+        },
+        {
           "submenu": "github.copilot.chat.debug.filter",
           "when": "view == copilot-chat",
           "group": "navigation"
@@ -6473,6 +6524,14 @@
       }
     ],
     "views": {
+      "explorer": [
+        {
+          "id": "tokenguardCopilotChatDebugLogs",
+          "name": "TokenGuard Logs",
+          "when": "tokenguard-copilot.chatDebugEnabled",
+          "icon": "$(output)"
+        }
+      ],
       "copilot-chat": [
         {
           "id": "copilot-chat",

@@ -127,6 +127,13 @@ export function resolveConfiguredModel(
 		return undefined;
 	}
 
+	if (value === 'tokenguard' || value === 'tokenguard-copilot') {
+		const tgModel = models.find(model => model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot'));
+		if (tgModel) {
+			return tgModel;
+		}
+	}
+
 	if (value === AUTO_MODEL_ID) {
 		return models.find(model => model.metadata.id?.trim().toLowerCase() === AUTO_MODEL_ID);
 	}

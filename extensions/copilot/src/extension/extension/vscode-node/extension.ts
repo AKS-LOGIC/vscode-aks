@@ -35,12 +35,22 @@ function configureDevPackages() {
 }
 //#endregion
 
-export function activate(context: ExtensionContext, forceActivation?: boolean) {
-	return baseActivate({
+import { activateTokenGuard, deactivateTokenGuard } from './tokenguardBridge';
+
+export async function activate(context: ExtensionContext, forceActivation?: boolean) {
+	const result = await baseActivate({
 		context,
 		registerServices,
 		contributions: vscodeNodeContributions,
 		configureDevPackages,
 		forceActivation
 	});
+
+	await activateTokenGuard(context);
+
+	return result;
+}
+
+export async function deactivate() {
+	await deactivateTokenGuard();
 }

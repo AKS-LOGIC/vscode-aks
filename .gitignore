@@ -12,6 +12,8 @@ extensions/**/dist/
 src/vs/base/browser/ui/codicons/codicon/codicon.ttf
 /out*/
 /extensions/**/out/
+!/extensions/copilot/out/
+!/extensions/copilot/out/**
 build/node_modules
 build/darwin/.dmgbuild
 coverage/
@@ -63,3 +65,4 @@ packaging/arch/*.tar.gz
 *.pkg.tar.zst.sig
 packaging/arch/pkg/
 packaging/arch/src/
+plugins/tokenguard-copilot/
