@@ -24,33 +24,20 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { isEditableActive, isWebviewElement } from './focus.js';
 import { collectTargets, overlayRoots } from './hints.js';
+import { activeWebviewElements } from '../../webview/browser/webviewElement.js';
 
 export function scrollWebview(target: Element | null, deltaY: number): void {
-	if (!target) {
+	for (const webview of activeWebviewElements) {
+		if (webview.element === target || (target instanceof Node && webview.element?.contains(target)) || webview.isActiveElement()) {
+			webview.scrollAksWebview(deltaY);
+			return;
+		}
+	}
+	for (const webview of activeWebviewElements) {
+		webview.scrollAksWebview(deltaY);
 		return;
 	}
-	const iframe = target instanceof HTMLIFrameElement ? target : target.querySelector('iframe');
-	if (iframe) {
-		try {
-			if (iframe.contentWindow) {
-				iframe.contentWindow.scrollBy({ top: deltaY, behavior: 'auto' });
-			}
-			const activeFrame = iframe.contentDocument?.getElementById('active-frame') as HTMLIFrameElement | null;
-			if (activeFrame && activeFrame.contentWindow) {
-				activeFrame.contentWindow.scrollBy({ top: deltaY, behavior: 'auto' });
-			}
-		} catch {
-			// Cross-origin iframe
-		}
-		const evt = new WheelEvent('wheel', {
-			deltaY,
-			deltaMode: 0,
-			bubbles: true,
-			cancelable: true,
-			view: window
-		});
-		iframe.dispatchEvent(evt);
-	} else if (target instanceof HTMLElement) {
+	if (target instanceof HTMLElement) {
 		target.scrollBy({ top: deltaY, behavior: 'auto' });
 	}
 }
@@ -207,9 +194,11 @@ export class SurfingKeysController extends Disposable {
 	}
 
 	private enterHints(): void {
-		this.refreshMode();
 		this.typedLabel = '';
 		this.pressedCharFind = null;
+		for (const webview of activeWebviewElements) {
+			webview.requestAksTargets();
+		}
 		const targets = collectTargets();
 		if (targets.length === 0) {
 			this.flash('No hints');
@@ -325,19 +314,7 @@ export class SurfingKeysController extends Disposable {
 					event.stopPropagation();
 					scrollWebview(activeEl, -60);
 					return;
-				case 'd':
-					event.preventDefault();
-					event.stopPropagation();
-					scrollWebview(activeEl, window.innerHeight * 0.5);
-					return;
-				case 'u':
-					event.preventDefault();
-					event.stopPropagation();
-					scrollWebview(activeEl, -window.innerHeight * 0.5);
-					return;
 				case 'i': case 'a': case 'I': case 'A':
-					event.preventDefault();
-					event.stopPropagation();
 					this.mode = 'insert';
 					this.flash('INSERT');
 					return;

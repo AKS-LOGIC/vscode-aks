@@ -4,8 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { isPopupTrigger, chipOrigin, overlayRoots, collectTargets, isOnScreen, getElementBoundingRect } from '../../browser/hints.js';
+import { isPopupTrigger, chipOrigin, chipFontSize, CHIP_FONT_MAX, CHIP_FONT_MIN, activate, overlayRoots, collectTargets, isOnScreen, getElementBoundingRect } from '../../browser/hints.js';
 import { isWebviewElement, isEditableActive } from '../../browser/focus.js';
+import { activeWebviewElements } from '../../../webview/browser/webviewElement.js';
 import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
@@ -371,5 +372,44 @@ suite('AKS Hints & Dropdown Detection', () => {
 		const targetElements = targets.map(t => t.element);
 		assert.ok(targetElements.includes(textarea), 'Textarea (chat input) must be collected');
 		assert.ok(targetElements.includes(webviewIframe), 'Webview iframe must be collected as hint target');
+	});
+
+	test('chipFontSize generates compact labels 4x smaller than original', () => {
+		const largeIconRect = { width: 48, height: 48, left: 0, top: 0, right: 48, bottom: 48, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+		assert.strictEqual(CHIP_FONT_MAX, 7);
+		assert.strictEqual(CHIP_FONT_MIN, 4);
+		assert.strictEqual(chipFontSize(largeIconRect), 7);
+
+		const smallIconRect = { width: 16, height: 16, left: 0, top: 0, right: 16, bottom: 16, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+		assert.strictEqual(chipFontSize(smallIconRect), 4);
+	});
+
+	test('collectTargets collects inner webview elements and triggers customActivate', () => {
+		let activated = false;
+		const mockWebview: any = {
+			element: document.createElement('iframe'),
+			getAksTargets: () => [{
+				id: 'aks_1',
+				rect: { left: 350, top: 100, right: 450, bottom: 130, width: 100, height: 30, x: 350, y: 100, toJSON: () => ({}) } as DOMRect,
+				action: 'click',
+				name: 'New Task',
+				activate: () => { activated = true; }
+			}],
+			scrollAksWebview: () => {},
+			requestAksTargets: () => {},
+			hasAksInputFocus: false
+		};
+		mockWebview.element.className = 'webview';
+		activeWebviewElements.add(mockWebview);
+		disposables.add(toDisposable(() => activeWebviewElements.delete(mockWebview)));
+
+		const targets = collectTargets();
+		const webviewTarget = targets.find(t => t.name === 'New Task');
+		assert.ok(webviewTarget, 'Target inside webview must be collected');
+		assert.strictEqual(webviewTarget?.rect.left, 350);
+		assert.strictEqual(webviewTarget?.rect.top, 100);
+
+		activate(webviewTarget!);
+		assert.strictEqual(activated, true, 'Custom activation must be invoked for webview targets');
 	});
 });

@@ -13,6 +13,8 @@
  * can never provide.
  */
 
+import { activeWebviewElements } from '../../webview/browser/webviewElement.js';
+
 export type HintAction = 'click' | 'focus' | 'open-to-side';
 
 export interface HintTarget {
@@ -21,6 +23,7 @@ export interface HintTarget {
 	rect: DOMRect;
 	action: HintAction;
 	name: string;
+	customActivate?: () => void;
 }
 
 // Anything a user might want to activate. Keep this tight enough that plain text
@@ -361,6 +364,26 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 		}
 	}
 	const list = [...found.values()];
+	// Collect interactive elements from inside active webview panels (e.g. Kilo Code)
+	for (const webview of activeWebviewElements) {
+		const webviewTargets = webview.getAksTargets();
+		if (webviewTargets.length > 0 && webview.element) {
+			const idx = list.findIndex(t => t.element === webview.element);
+			if (idx !== -1) {
+				list.splice(idx, 1);
+			}
+		}
+		for (const wt of webviewTargets) {
+			list.push({
+				element: webview.element as HTMLElement,
+				label: '',
+				rect: wt.rect,
+				action: wt.action,
+				name: wt.name,
+				customActivate: wt.activate
+			});
+		}
+	}
 	list.sort((a, b) => (a.rect.top + a.rect.left * 0.0001) - (b.rect.top + b.rect.left * 0.0001));
 	return list;
 }
@@ -390,17 +413,21 @@ export function chipOrigin(rect: DOMRect, fontSize: number): { x: number; y: num
  *  - the chip never grows with the box past the 13px cap, so a wide button
  *    does not get a wide chip.
  */
-export const CHIP_FONT_MAX = 13;
-export const CHIP_FONT_MIN = 5;
+export const CHIP_FONT_MAX = 7;
+export const CHIP_FONT_MIN = 4;
 
 export function chipFontSize(rect: DOMRect): number {
 	const basis = Math.min(rect.height, rect.width);
-	const scaled = Math.round(basis * 0.45);
+	const scaled = Math.round(basis * 0.22);
 	return Math.max(CHIP_FONT_MIN, Math.min(CHIP_FONT_MAX, scaled));
 }
 
 /** Trigger the target with a real DOM event so VS Code behaves as if clicked. */
 export function activate(target: HintTarget): void {
+	if (target.customActivate) {
+		target.customActivate();
+		return;
+	}
 	const { element } = target;
 	if (target.action === 'focus') {
 		element.focus({ preventScroll: false });

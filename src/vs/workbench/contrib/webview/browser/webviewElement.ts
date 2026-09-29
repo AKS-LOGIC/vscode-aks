@@ -74,6 +74,8 @@ interface WebviewActionContext {
 
 const webviewIdContext = 'webviewId';
 
+export const activeWebviewElements = new Set<WebviewElement>();
+
 export class WebviewElement extends Disposable implements IWebviewElement, WebviewFindDelegate {
 
 	protected readonly id = generateUuid();
@@ -112,7 +114,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 	private readonly _expectedServiceWorkerVersion = 6; // Keep this in sync with the version in service-worker.js
 
 	private _element: HTMLIFrameElement | undefined;
-	protected get element(): HTMLIFrameElement | undefined { return this._element; }
+	public get element(): HTMLIFrameElement | undefined { return this._element; }
 
 	private _focused: boolean | undefined;
 	public get isFocused(): boolean {
@@ -259,6 +261,17 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 		this._register(this.on('did-keyup', (data) => {
 			this.handleKeyEvent('keyup', data);
 		}));
+
+		this._register(this.on('aks-targets-updated', (data) => {
+			this._cachedAksTargets = data.targets || [];
+		}));
+
+		this._register(this.on('aks-input-focus', (data) => {
+			this._hasAksInputFocus = data.isInput;
+		}));
+
+		activeWebviewElements.add(this);
+		this._register(toDisposable(() => activeWebviewElements.delete(this)));
 
 		this._register(this.on('did-context-menu', (data) => {
 			if (!this.element) {
@@ -720,7 +733,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 		return event.isTrusted || !!this._content.options.forwardUntrustedKeypressEvents;
 	}
 
-	private isActiveElement(): boolean {
+	public isActiveElement(): boolean {
 		return !!this.element && this.window?.document.activeElement === this.element;
 	}
 
@@ -1043,5 +1056,68 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 
 	public runFindAction(previous: boolean) {
 		this._webviewFindWidget?.find(previous);
+	}
+
+	private _cachedAksTargets: Array<{ id: string; rect: { left: number; top: number; right: number; bottom: number; width: number; height: number }; action: 'click' | 'focus'; name: string }> = [];
+	private _hasAksInputFocus: boolean = false;
+
+	public get hasAksInputFocus(): boolean {
+		return this._hasAksInputFocus;
+	}
+
+	public getAksTargets(): Array<{ id: string; rect: DOMRect; action: 'click' | 'focus'; name: string; activate: () => void }> {
+		if (!this.element) {
+			return [];
+		}
+		const webviewRect = this.element.getBoundingClientRect();
+		if (webviewRect.width < 2 || webviewRect.height < 2 || webviewRect.bottom <= 0 || webviewRect.right <= 0) {
+			return [];
+		}
+		const vw = (this.element.ownerDocument?.defaultView || window).innerWidth || 0;
+		const vh = (this.element.ownerDocument?.defaultView || window).innerHeight || 0;
+		if (webviewRect.left >= vw || webviewRect.top >= vh) {
+			return [];
+		}
+		const results: Array<{ id: string; rect: DOMRect; action: 'click' | 'focus'; name: string; activate: () => void }> = [];
+		for (const t of this._cachedAksTargets) {
+			const left = webviewRect.left + t.rect.left;
+			const top = webviewRect.top + t.rect.top;
+			const width = t.rect.width;
+			const height = t.rect.height;
+			const right = left + width;
+			const bottom = top + height;
+			if (right <= webviewRect.left || bottom <= webviewRect.top || left >= webviewRect.right || top >= webviewRect.bottom) {
+				continue;
+			}
+			const screenRect = {
+				left,
+				top,
+				right,
+				bottom,
+				width,
+				height,
+				x: left,
+				y: top,
+				toJSON: () => ({})
+			} as DOMRect;
+			results.push({
+				id: t.id,
+				rect: screenRect,
+				action: t.action,
+				name: t.name,
+				activate: () => {
+					this._send('aks-activate-target', { id: t.id, action: t.action });
+				}
+			});
+		}
+		return results;
+	}
+
+	public scrollAksWebview(deltaY: number): void {
+		this._send('aks-scroll', { deltaY });
+	}
+
+	public requestAksTargets(): void {
+		this._send('aks-request-targets', undefined);
 	}
 }

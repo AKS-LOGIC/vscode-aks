@@ -13,6 +13,8 @@
  * an external accessibility consumer can never observe.
  */
 
+import { activeWebviewElements } from '../../webview/browser/webviewElement.js';
+
 const NON_EDITABLE_INPUT_TYPES = new Set([
 	'button', 'checkbox', 'file', 'hidden', 'image', 'radio', 'reset', 'submit'
 ]);
@@ -59,6 +61,18 @@ export function isEditableActive(): boolean {
 		return false;
 	}
 	if (isWebviewElement(active)) {
+		let matchedWebview = false;
+		for (const webview of activeWebviewElements) {
+			if (webview.element === active || (active instanceof Node && webview.element?.contains(active)) || webview.isActiveElement()) {
+				matchedWebview = true;
+				if (webview.hasAksInputFocus) {
+					return true;
+				}
+			}
+		}
+		if (matchedWebview) {
+			return false;
+		}
 		if (active instanceof HTMLIFrameElement) {
 			try {
 				const inner = findDeepActiveElement(active.contentDocument);
@@ -78,8 +92,7 @@ export function isEditableActive(): boolean {
 				// Cross-origin iframe
 			}
 		}
-		// In an extension panel webview (like Kilo Code), focus inside the webview is an interactive
-		// input surface (chat, prompt, text fields) where typing must pass to the webview.
+		// Fallback for standalone mock elements in tests where WebviewElement is not instantiated
 		return true;
 	}
 	if (active instanceof HTMLInputElement) {

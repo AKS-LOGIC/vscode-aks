@@ -5,7 +5,7 @@
 	<meta charset="UTF-8">
 
 	<meta http-equiv="Content-Security-Policy"
-		content="default-src 'none'; script-src 'sha256-FFQoOVVa2tOE3uqUvirwaMNT20TZmrHcL2aaOjJ8BUo=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
+		content="default-src 'none'; script-src 'sha256-rmIloBtZFn8RCsJmXRo5TiSZcLC+Mlmr+0IbhPZWmpg=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
 
 	<!-- Disable pinch zooming -->
 	<meta name="viewport"
@@ -1120,6 +1120,14 @@
 
 						contentWindow.addEventListener('scroll', handleInnerScroll);
 						contentWindow.addEventListener('wheel', handleWheel);
+						contentWindow.addEventListener('scroll', scheduleAksUpdate);
+						contentWindow.addEventListener('focusin', handleAksFocus);
+						contentWindow.addEventListener('focusout', handleAksFocus);
+						if (contentDocument.body) {
+							const aksObserver = new MutationObserver(scheduleAksUpdate);
+							aksObserver.observe(contentDocument.body, { childList: true, subtree: true, attributes: true });
+						}
+						scheduleAksUpdate();
 
 						if (wasFocused) {
 							contentWindow.focus();
@@ -1326,6 +1334,106 @@
 						break;
 				}
 			};
+
+			// --- AKS Webview Integration ---
+			/** @type {Map<string, HTMLElement>} */
+			const aksTargetElements = new Map();
+
+			const collectAksTargets = () => {
+				const frame = getActiveFrame();
+				const doc = frame?.contentDocument;
+				if (!doc || !doc.body) {
+					return [];
+				}
+				aksTargetElements.clear();
+				const selector = 'button, [role="button"], a[href], [role="link"], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"]), [role="tab"], [role="treeitem"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"], [contenteditable="true"]';
+				const elements = doc.querySelectorAll(selector);
+				const results = [];
+				let idCounter = 1;
+				const vw = window.innerWidth || 0;
+				const vh = window.innerHeight || 0;
+				for (let i = 0; i < elements.length; i++) {
+					const el = /** @type {HTMLElement} */ (elements[i]);
+					if (el.getClientRects().length === 0) {
+						continue;
+					}
+					const r = el.getBoundingClientRect();
+					if (r.width < 2 || r.height < 2) {
+						continue;
+					}
+					if (r.bottom <= 0 || r.right <= 0 || r.left >= vw || r.top >= vh) {
+						continue;
+					}
+					const style = frame?.contentWindow ? frame.contentWindow.getComputedStyle(el) : getComputedStyle(el);
+					if (style.visibility === 'hidden' || style.display === 'none' || style.opacity === '0') {
+						continue;
+					}
+					const id = 'aks_' + (idCounter++);
+					aksTargetElements.set(id, el);
+					const isInput = (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el.isContentEditable);
+					const name = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('title') || el.tagName || '').trim().slice(0, 60);
+					results.push({
+						id,
+						rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height },
+						action: isInput ? 'focus' : 'click',
+						name
+					});
+				}
+				return results;
+			};
+
+			const sendAksTargets = () => {
+				const targets = collectAksTargets();
+				hostMessaging.postMessage('aks-targets-updated', { targets });
+			};
+
+			let aksUpdateTimeout = 0;
+			const scheduleAksUpdate = () => {
+				clearTimeout(aksUpdateTimeout);
+				aksUpdateTimeout = setTimeout(sendAksTargets, 80);
+			};
+
+			const handleAksFocus = (e) => {
+				const active = (e && e.target) ? e.target : (getActiveFrame()?.contentDocument?.activeElement);
+				const isInput = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || (active && active.isContentEditable);
+				hostMessaging.postMessage('aks-input-focus', { isInput: !!isInput });
+				scheduleAksUpdate();
+			};
+
+			hostMessaging.onMessage('aks-request-targets', () => {
+				sendAksTargets();
+			});
+
+			hostMessaging.onMessage('aks-activate-target', (_event, data) => {
+				const el = aksTargetElements.get(data.id);
+				if (!el) {
+					return;
+				}
+				el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				if (data.action === 'focus' || el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el.isContentEditable) {
+					el.focus();
+					return;
+				}
+				if (typeof el.focus === 'function') {
+					el.focus();
+				}
+				const win = el.ownerDocument?.defaultView || window;
+				const opts = { bubbles: true, cancelable: true, view: win };
+				el.dispatchEvent(new MouseEvent('pointerover', opts));
+				el.dispatchEvent(new MouseEvent('pointerenter', { ...opts, bubbles: false }));
+				el.dispatchEvent(new MouseEvent('mouseover', opts));
+				el.dispatchEvent(new MouseEvent('mouseenter', { ...opts, bubbles: false }));
+				el.dispatchEvent(new MouseEvent('mousedown', { ...opts, button: 0 }));
+				el.dispatchEvent(new MouseEvent('mouseup', { ...opts, button: 0 }));
+				el.dispatchEvent(new MouseEvent('click', { ...opts, button: 0 }));
+			});
+
+			hostMessaging.onMessage('aks-scroll', (_event, data) => {
+				const frame = getActiveFrame();
+				if (frame && frame.contentWindow) {
+					frame.contentWindow.scrollBy({ top: data.deltaY, behavior: 'auto' });
+				}
+			});
 
 			hostMessaging.signalReady();
 		});

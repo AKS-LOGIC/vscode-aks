@@ -43,6 +43,8 @@ export type FromWebviewMessage = {
 	'drag-start': void;
 	'drag': WebViewDragEvent;
 	'updated-intrinsic-content-size': { width: number; height: number };
+	'aks-targets-updated': { targets: Array<{ id: string; rect: { left: number; top: number; right: number; bottom: number; width: number; height: number }; action: 'click' | 'focus'; name: string }> };
+	'aks-input-focus': { isInput: boolean };
 };
 
 interface UpdateContentEvent {
@@ -90,6 +92,9 @@ export type ToWebviewMessage = {
 	};
 	'find': { value: string; previous?: boolean };
 	'find-stop': { clearSelection?: boolean };
+	'aks-request-targets': void;
+	'aks-activate-target': { id: string; action: 'click' | 'focus' };
+	'aks-scroll': { deltaY: number };
 };
 
 
