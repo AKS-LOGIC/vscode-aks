@@ -374,14 +374,14 @@ suite('AKS Hints & Dropdown Detection', () => {
 		assert.ok(targetElements.includes(webviewIframe), 'Webview iframe must be collected as hint target');
 	});
 
-	test('chipFontSize generates compact labels 4x smaller than original', () => {
+	test('chipFontSize generates compact labels sized proportionally', () => {
 		const largeIconRect = { width: 48, height: 48, left: 0, top: 0, right: 48, bottom: 48, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-		assert.strictEqual(CHIP_FONT_MAX, 7);
-		assert.strictEqual(CHIP_FONT_MIN, 4);
-		assert.strictEqual(chipFontSize(largeIconRect), 7);
+		assert.strictEqual(CHIP_FONT_MAX, 10);
+		assert.strictEqual(CHIP_FONT_MIN, 6);
+		assert.strictEqual(chipFontSize(largeIconRect), 10);
 
 		const smallIconRect = { width: 16, height: 16, left: 0, top: 0, right: 16, bottom: 16, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-		assert.strictEqual(chipFontSize(smallIconRect), 4);
+		assert.strictEqual(chipFontSize(smallIconRect), 6);
 	});
 
 	test('collectTargets collects inner webview elements and triggers customActivate', () => {

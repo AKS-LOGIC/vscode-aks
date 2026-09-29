@@ -50,10 +50,10 @@ export class HintOverlay {
 				background: 'linear-gradient(180deg, #FFF785 0%, #FFC542 100%)',
 				color: '#000', borderRadius: '2px',
 				border: '1px solid #C38A22',
-				font: `bold ${fontSize}px/1.0 monospace`,
-				padding: '0 1px',
-				lineHeight: '1.0',
-				boxShadow: '0 1px 1px rgba(0,0,0,.3)',
+				font: `bold ${fontSize}px/1.05 monospace`,
+				padding: '0 2px',
+				lineHeight: '1.05',
+				boxShadow: '0 1px 2px rgba(0,0,0,.35)',
 				letterSpacing: '0.01em',
 				whiteSpace: 'nowrap', userSelect: 'none'
 			} satisfies Partial<CSSStyleDeclaration>);
@@ -102,9 +102,9 @@ export class HintOverlay {
 			const origin = chipOrigin(rect, fontSize);
 			chip.root.style.left = `${Math.round(origin.x)}px`;
 			chip.root.style.top = `${Math.round(origin.y)}px`;
-			chip.root.style.font = `bold ${fontSize}px/1.0 monospace`;
-			chip.root.style.padding = '0 1px';
-			chip.root.style.lineHeight = '1.0';
+			chip.root.style.font = `bold ${fontSize}px/1.05 monospace`;
+			chip.root.style.padding = '0 2px';
+			chip.root.style.lineHeight = '1.05';
 			const offscreen = rect.width < 2 || rect.height < 2 ||
 				rect.bottom <= 0 || rect.right <= 0 ||
 				rect.top >= (window.innerHeight || 0) || rect.left >= (window.innerWidth || 0);

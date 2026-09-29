@@ -413,12 +413,12 @@ export function chipOrigin(rect: DOMRect, fontSize: number): { x: number; y: num
  *  - the chip never grows with the box past the 13px cap, so a wide button
  *    does not get a wide chip.
  */
-export const CHIP_FONT_MAX = 7;
-export const CHIP_FONT_MIN = 4;
+export const CHIP_FONT_MAX = 10;
+export const CHIP_FONT_MIN = 6;
 
 export function chipFontSize(rect: DOMRect): number {
 	const basis = Math.min(rect.height, rect.width);
-	const scaled = Math.round(basis * 0.22);
+	const scaled = Math.round(basis * 0.35);
 	return Math.max(CHIP_FONT_MIN, Math.min(CHIP_FONT_MAX, scaled));
 }
 
