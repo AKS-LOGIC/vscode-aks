@@ -6,7 +6,7 @@
 /** SurfingKeys help panel (`?`) and transient status flashes. */
 
 const HELP_ROWS: Array<[string, string]> = [
-	['f / F / t / T', 'hints - click, focus or open any control'],
+	['Alt+Q', 'hints - click, focus or open any control (works anywhere)'],
 	['j k h l', 'move cursor / scroll the page'],
 	['w b e', 'word motions'],
 	['0 $', 'line start / end'],
@@ -22,7 +22,6 @@ const HELP_ROWS: Array<[string, string]> = [
 	['i a A I', 'insert modes (i at cursor, a after, A end, I first non-blank)'],
 	['o O', 'open line below / above and insert'],
 	['Esc', 'force normal mode (works from inside a text field)'],
-	['Ctrl+Alt+F', 'hints from any mode'],
 	['?', 'this help'],
 ];
 

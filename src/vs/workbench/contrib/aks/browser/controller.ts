@@ -57,8 +57,6 @@ export class SurfingKeysController extends Disposable {
 	searchBuffer = '';
 	private prefix = '';
 	private prefixTimer: number | null = null;
-	private altQPrefix = false;
-	private altQPrefixTimer: number | null = null;
 	readonly hints = new HintOverlay();
 	private readonly help = new HelpOverlay();
 	private readonly vim = new VimEngine();
@@ -137,6 +135,13 @@ export class SurfingKeysController extends Disposable {
 			this.enterHelp();
 			return;
 		}
+		// Alt+Q opens AKS hints from anywhere (normal mode, insert mode, text fields, webviews).
+		if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'q' || event.key === 'Q')) {
+			event.preventDefault();
+			event.stopPropagation();
+			this.enterHints();
+			return;
+		}
 		if (this.mode === 'hints') {
 			this.onHintsKey(event);
 			return;
@@ -157,20 +162,6 @@ export class SurfingKeysController extends Disposable {
 			this.mode = 'insert';
 		}
 		if (this.mode === 'insert' || editable) {
-			// Alt+q Alt+q chord in insert/editable mode triggers hints without typing qq into the text field
-			if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'q' || event.key === 'Q')) {
-				event.preventDefault();
-				event.stopPropagation();
-				if (this.altQPrefix) {
-					this.altQPrefix = false;
-					this.exitInsert();
-					this.enterHints();
-					return;
-				}
-				this.altQPrefix = true;
-				this.armAltQPrefixTimeout();
-				return;
-			}
 			if (event.key === 'Escape') {
 				if (overlayRoots().length > 0) {
 					return;
@@ -294,14 +285,6 @@ export class SurfingKeysController extends Disposable {
 			return;
 		}
 		// qq -> hints (two-key chord; q is unbound because macros are out of scope)
-		if (this.prefix === 'q') {
-			this.prefix = '';
-			if (key === 'q') {
-				event.preventDefault();
-				this.enterHints();
-				return;
-			}
-		}
 		if (this.pressedCharFind && key.length === 1 && !hasPopup && !inWebview) {
 			event.preventDefault();
 			event.stopPropagation();
@@ -311,15 +294,8 @@ export class SurfingKeysController extends Disposable {
 			return;
 		}
 
-		// When a popup / dropdown is open, only intercept 'q' (for qq hints chord).
-		// Let all other keys (arrows, enter, escape, mnemonics) pass through to the menu!
+		// When a popup / dropdown is open, let all menu keys (arrows, enter, escape, mnemonics) pass through.
 		if (hasPopup) {
-			if (key === 'q') {
-				this.prefix = 'q';
-				this.armPrefixTimeout();
-				return;
-			}
-			this.prefix = '';
 			return;
 		}
 
@@ -327,10 +303,6 @@ export class SurfingKeysController extends Disposable {
 		if (inWebview) {
 			const activeEl = isWebviewElement(event.target as Element) ? (event.target as Element) : document.activeElement;
 			switch (key) {
-				case 'q':
-					this.prefix = 'q';
-					this.armPrefixTimeout();
-					return;
 				case 'j':
 					event.preventDefault();
 					event.stopPropagation();
@@ -355,10 +327,6 @@ export class SurfingKeysController extends Disposable {
 		}
 
 		switch (key) {
-			case 'q':
-				this.prefix = 'q';
-				this.armPrefixTimeout();
-				return;
 			case 'Escape':
 				event.preventDefault();
 				this.prefix = '';
@@ -455,13 +423,6 @@ export class SurfingKeysController extends Disposable {
 			window.clearTimeout(this.prefixTimer);
 		}
 		this.prefixTimer = window.setTimeout(() => (this.prefix = ''), 700);
-	}
-
-	private armAltQPrefixTimeout(): void {
-		if (this.altQPrefixTimer !== null) {
-			window.clearTimeout(this.altQPrefixTimer);
-		}
-		this.altQPrefixTimer = window.setTimeout(() => (this.altQPrefix = false), 700);
 	}
 
 	private scrollPage(direction: number): void {
