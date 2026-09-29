@@ -6,7 +6,7 @@
 /** Key routing while a chip (hints) or search overlay is active. */
 
 import { HintOverlay } from './overlay.js';
-import { activate } from './hints.js';
+import { HintTarget, activate, isPopupTrigger, overlayRoots } from './hints.js';
 import { isEditableActive } from './focus.js';
 import { Mode } from './controller.js';
 
@@ -15,6 +15,7 @@ export interface HintsState {
 	typedLabel: string;
 	hints: HintOverlay;
 	flash(text: string): void;
+	rerenderHints?(): void;
 }
 
 export interface SearchState {
@@ -26,6 +27,31 @@ export interface SearchState {
 
 function leaveOverlay(state: { mode: Mode }): void {
 	state.mode = isEditableActive() ? 'insert' : 'normal';
+}
+
+function activateTarget(state: HintsState, target: HintTarget): void {
+	const beforePopups = overlayRoots().length;
+	const isTrigger = isPopupTrigger(target.element);
+
+	activate(target);
+
+	const afterPopups = overlayRoots().length;
+	if (isTrigger || afterPopups > beforePopups) {
+		// Dropdown / popup overlay opened: stay in hints mode so newly opened items get chips
+		state.typedLabel = '';
+		if (afterPopups > 0) {
+			state.rerenderHints?.();
+		}
+		setTimeout(() => {
+			if (state.mode === 'hints') {
+				state.rerenderHints?.();
+			}
+		}, 60);
+	} else {
+		state.hints.hide();
+		state.typedLabel = '';
+		leaveOverlay(state);
+	}
 }
 
 /** Returns true when the key was consumed. */
@@ -42,10 +68,7 @@ export function handleHintsKey(state: HintsState, event: KeyboardEvent): boolean
 		const visible = state.hints.visible();
 		if (visible.length === 1) {
 			const target = visible[0];
-			state.hints.hide();
-			state.typedLabel = '';
-			leaveOverlay(state);
-			activate(target);
+			activateTarget(state, target);
 		}
 		return true;
 	}
@@ -61,10 +84,7 @@ export function handleHintsKey(state: HintsState, event: KeyboardEvent): boolean
 		state.typedLabel += event.key.toLowerCase();
 		const { complete, remaining } = state.hints.type(state.typedLabel);
 		if (complete && remaining <= 1) {
-			state.hints.hide();
-			state.typedLabel = '';
-			leaveOverlay(state);
-			activate(complete);
+			activateTarget(state, complete);
 		} else if (remaining === 0) {
 			state.flash('No match');
 			state.typedLabel = '';

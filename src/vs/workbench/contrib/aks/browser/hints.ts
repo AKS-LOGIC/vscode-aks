@@ -43,8 +43,16 @@ const SELECTOR = [
 	'[role="combobox"]',
 	'[role="separator"][tabindex]',
 	'[role="listitem"][tabindex]',
+	'[aria-haspopup]:not([aria-haspopup="false"])',
+	'[aria-expanded]',
 	'[onclick]',
 	'[data-command]',
+	'.menubar-menu-button',
+	'.monaco-dropdown',
+	'.dropdown-label',
+	'.monaco-dropdown-button',
+	'.monaco-select-box',
+	'.monaco-submenu-item',
 	'.action-label',
 	'.action-menu-item',
 	'.monaco-list-row',
@@ -59,13 +67,36 @@ const SELECTOR = [
 	'[title]:not([title=""])'
 ].join(',');
 
+export const OVERLAY_CONTAINER_SELECTOR = [
+	'.context-view',
+	'.quick-input-widget',
+	'.menubar-menu-items-holder',
+	'.monaco-select-box-dropdown-container',
+	'.action-widget',
+	'.suggest-widget',
+	'.monaco-menu',
+	'[role="menu"]'
+].join(',');
+
+export function getQueryScopes(root: ParentNode = document): ParentNode[] {
+	const scopes: ParentNode[] = [root];
+	if (root instanceof Document || root instanceof HTMLElement) {
+		for (const host of root.querySelectorAll<HTMLElement>('.shadow-root-host')) {
+			if (host.shadowRoot) {
+				scopes.push(host.shadowRoot);
+			}
+		}
+	}
+	return scopes;
+}
+
 /**
  * True when the element is actually rendered: it has client rects, sits in the
  * viewport, and no scrollable ancestor clips it away. Menus and other overlays
  * are handled by scoping collection to them (see collectTargets), so no
  * fragile hit-testing is needed here.
  */
-function isOnScreen(element: HTMLElement): boolean {
+export function isOnScreen(element: HTMLElement): boolean {
 	if (element.closest('[data-aks-overlay]')) {
 		return false;
 	}
@@ -87,23 +118,46 @@ function isOnScreen(element: HTMLElement): boolean {
 	if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= vw || rect.top >= vh) {
 		return false;
 	}
+	if (style.position === 'fixed') {
+		return true;
+	}
 	// Clipped away by a scrolling/hidden ancestor?
 	let left = rect.left, top = rect.top, right = rect.right, bottom = rect.bottom;
-	for (let a = element.parentElement; a; a = a.parentElement) {
-		const cs = getComputedStyle(a);
-		if (cs.overflow === 'visible' && cs.overflowX === 'visible' && cs.overflowY === 'visible') {
-			continue;
-		}
+	let current: HTMLElement | null = element.parentElement;
+	while (current) {
+		const cs = getComputedStyle(current);
 		if (cs.display === 'none') {
 			return false;
 		}
-		const ar = a.getBoundingClientRect();
-		left = Math.max(left, ar.left);
-		top = Math.max(top, ar.top);
-		right = Math.min(right, ar.right);
-		bottom = Math.min(bottom, ar.bottom);
-		if (right - left < 1 || bottom - top < 1) {
-			return false;
+
+		// Don't clip against zero-sized shadow-root host
+		const isShadowHost = current.classList.contains('shadow-root-host');
+		if (!isShadowHost && cs.overflow !== 'visible' && cs.overflowX !== 'visible' && cs.overflowY !== 'visible') {
+			const ar = current.getBoundingClientRect();
+			left = Math.max(left, ar.left);
+			top = Math.max(top, ar.top);
+			right = Math.min(right, ar.right);
+			bottom = Math.min(bottom, ar.bottom);
+			if (right - left < 1 || bottom - top < 1) {
+				return false;
+			}
+		}
+
+		// If current matches an overlay container or has fixed position,
+		// it breaks out of parent scroll/clipping contexts (e.g. titlebar, editor scroll).
+		if (cs.position === 'fixed' || current.matches(OVERLAY_CONTAINER_SELECTOR)) {
+			break;
+		}
+
+		if (current.parentElement) {
+			current = current.parentElement;
+		} else {
+			const rootNode = current.getRootNode?.();
+			if (rootNode instanceof ShadowRoot && rootNode.host instanceof HTMLElement) {
+				current = rootNode.host;
+			} else {
+				current = null;
+			}
 		}
 	}
 	return true;
@@ -115,25 +169,49 @@ function isVisible(element: HTMLElement): boolean {
 
 /** Visible popup layers: dropdown menus, submenus, command palette. */
 export function overlayRoots(): HTMLElement[] {
-	const roots: HTMLElement[] = [];
-	for (const sel of ['.context-view', '.quick-input-widget', '[role="menu"]', '.monaco-menu']) {
-		for (const el of document.querySelectorAll<HTMLElement>(sel)) {
-			const r = el.getBoundingClientRect();
-			if (r.width >= 2 && r.height >= 2 && el.getClientRects().length > 0 &&
-				getComputedStyle(el).visibility !== 'hidden' && !roots.some(x => x.contains(el) || el.contains(x))) {
-				roots.push(el);
+	const candidates: HTMLElement[] = [];
+	const scopes = getQueryScopes(document);
+	const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+
+	for (const scope of scopes) {
+		for (const el of scope.querySelectorAll<HTMLElement>(OVERLAY_CONTAINER_SELECTOR)) {
+			if (el.getClientRects().length === 0) {
+				continue;
 			}
+			const r = el.getBoundingClientRect();
+			if (r.width < 2 || r.height < 2) {
+				continue;
+			}
+			if (r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) {
+				continue;
+			}
+			const cs = getComputedStyle(el);
+			if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') {
+				continue;
+			}
+			candidates.push(el);
 		}
 	}
-	return roots;
+
+	return candidates.filter(r => !candidates.some(other => other !== r && other.contains(r)));
 }
 
 function pickAction(element: HTMLElement): HintAction {
 	if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ||
-		element instanceof HTMLSelectElement || element.isContentEditable) {
+		element.isContentEditable) {
 		return 'focus';
 	}
 	return 'click';
+}
+
+export function isPopupTrigger(element: HTMLElement): boolean {
+	if (element instanceof HTMLSelectElement) {
+		return true;
+	}
+	const popupAncestor = element.closest<HTMLElement>(
+		'[aria-haspopup]:not([aria-haspopup="false"]), [aria-expanded], .menubar-menu-button, .monaco-dropdown, .monaco-dropdown-button, .dropdown-label, .select-container, .monaco-submenu-item'
+	);
+	return popupAncestor !== null;
 }
 
 function describe(element: HTMLElement): string {
@@ -148,11 +226,11 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 	// open on top. Background controls stay unlabeled, so nothing shows
 	// through the popup, and every popup item gets a label.
 	const popups = overlayRoots();
-	const scopes: ParentNode[] = popups.length > 0 ? popups : [root];
+	const scopes: ParentNode[] = popups.length > 0 ? popups : getQueryScopes(root);
 	const found = new Map<HTMLElement, HintTarget>();
 	const nodes: HTMLElement[] = [];
 	for (const scope of scopes) {
-		nodes.push(...(scope === root ? root : scope as ParentNode).querySelectorAll<HTMLElement>(SELECTOR));
+		nodes.push(...scope.querySelectorAll<HTMLElement>(SELECTOR));
 		if (scope !== root && (scope as HTMLElement).matches?.(SELECTOR)) {
 			nodes.push(scope as HTMLElement);
 		}
@@ -165,8 +243,7 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 		const action = pickAction(element);
 		found.set(element, { element, label: '', rect, action, name: describe(element) });
 	}
-	// Rows split across the viewport should only chip once, so collapse parent /
-	// child duplicates that share an action target.
+	// Deduplicate children inside action rows/buttons
 	for (const target of [...found.values()]) {
 		const parent = target.element.parentElement;
 		if (!parent) {
@@ -174,6 +251,17 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 		}
 		const ancestor = parent.closest<HTMLElement>(SELECTOR);
 		if (ancestor && found.has(ancestor)) {
+			// If ancestor is a menu item or option row, the row is the exclusive interactive target
+			if (ancestor.matches('[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], .action-menu-item')) {
+				found.delete(target.element);
+				continue;
+			}
+			// If target is inside a button or link and target is not itself an independent button/link
+			if (ancestor.matches('button, [role="button"], a[href], [role="link"], select') &&
+				!target.element.matches('button, [role="button"], a[href], [role="link"]')) {
+				found.delete(target.element);
+				continue;
+			}
 			const a = found.get(ancestor)!;
 			const tr = target.rect;
 			const ar = a.rect;
@@ -199,7 +287,10 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
  *    bottom anchoring collides with the row above.
  *  - Boxes: bottom-left corner vertex (labels where content starts).
  */
-export function chipOrigin(rect: DOMRect, _fontSize: number): { x: number; y: number } {
+export function chipOrigin(rect: DOMRect, fontSize: number): { x: number; y: number } {
+	if (rect.height < fontSize * 3) {
+		return { x: rect.left, y: rect.top + rect.height / 2 };
+	}
 	return { x: rect.left, y: rect.bottom };
 }
 
@@ -245,5 +336,12 @@ export function activate(target: HintTarget): void {
 	element.dispatchEvent(new MouseEvent('click', { ...options, button: 0 }));
 	if (element.tabIndex >= 0) {
 		element.focus({ preventScroll: true });
+	}
+	if (element instanceof HTMLSelectElement && typeof (element as any).showPicker === 'function') {
+		try {
+			(element as any).showPicker();
+		} catch {
+			// Ignored if showPicker is not allowed or handled by custom select
+		}
 	}
 }

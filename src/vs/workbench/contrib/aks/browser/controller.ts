@@ -23,7 +23,7 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { isEditableActive } from './focus.js';
-import { collectTargets } from './hints.js';
+import { collectTargets, overlayRoots } from './hints.js';
 import { HintOverlay } from './overlay.js';
 import { DEFAULT_ALPHABET } from './labels.js';
 import { EditorMotionsImpl } from './motions.js';
@@ -79,7 +79,7 @@ export class SurfingKeysController extends Disposable {
 		() => { if (this.mode === 'hints') { this.rerenderHints(); } },
 	);
 
-	private rerenderHints(): void {
+	rerenderHints(): void {
 		const targets = collectTargets();
 		if (targets.length === 0) {
 			this.hints.hide();
@@ -135,6 +135,9 @@ export class SurfingKeysController extends Disposable {
 		}
 		if (this.mode === 'insert') {
 			if (event.key === 'Escape') {
+				if (overlayRoots().length > 0) {
+					return;
+				}
 				event.preventDefault();
 				event.stopPropagation();
 				this.exitInsert();
@@ -198,23 +201,30 @@ export class SurfingKeysController extends Disposable {
 
 	private onNormalKey(event: KeyboardEvent): void {
 		const key = event.key;
-		// Vim engine owns command-mode editing whenever an editor is active.
-		// Standalone f/F are vim char-find; hints live on the dead-key chord qq.
-		const editor = this.codeEditorService.getActiveCodeEditor();
-		if (editor && editor.hasModel()) {
-			const ctrlOnly = event.ctrlKey && !event.metaKey && !event.altKey;
-			const token = ctrlOnly ? `ctrl-${key.toLowerCase()}`
-				: (event.metaKey || event.ctrlKey || event.altKey ? '' : key);
-			if (token && this.vim.handle(token, editor)) {
-				event.preventDefault();
-				event.stopPropagation();
-				if (this.vim.insertRequested) {
-					this.vim.insertRequested = false;
-					this.mode = 'insert';
+		const popups = overlayRoots();
+		const hasPopup = popups.length > 0;
+
+		// When a popup / dropdown / menu is open, background editor vim must NOT hijack input.
+		if (!hasPopup) {
+			// Vim engine owns command-mode editing whenever an editor is active.
+			// Standalone f/F are vim char-find; hints live on the dead-key chord qq.
+			const editor = this.codeEditorService.getActiveCodeEditor();
+			if (editor && editor.hasModel()) {
+				const ctrlOnly = event.ctrlKey && !event.metaKey && !event.altKey;
+				const token = ctrlOnly ? `ctrl-${key.toLowerCase()}`
+					: (event.metaKey || event.ctrlKey || event.altKey ? '' : key);
+				if (token && this.vim.handle(token, editor)) {
+					event.preventDefault();
+					event.stopPropagation();
+					if (this.vim.insertRequested) {
+						this.vim.insertRequested = false;
+						this.mode = 'insert';
+					}
+					return;
 				}
-				return;
 			}
 		}
+
 		if (event.metaKey || event.ctrlKey || event.altKey) {
 			return;
 		}
@@ -224,15 +234,27 @@ export class SurfingKeysController extends Disposable {
 			if (key === 'q') {
 				event.preventDefault();
 				this.enterHints();
+				return;
 			}
-			return;
 		}
-		if (this.pressedCharFind && key.length === 1) {
+		if (this.pressedCharFind && key.length === 1 && !hasPopup) {
 			event.preventDefault();
 			event.stopPropagation();
 			this.motions.runCharFind(this.pressedCharFind, key, this.repeatPending);
 			this.pressedCharFind = null;
 			this.repeatPending = false;
+			return;
+		}
+
+		// When a popup / dropdown is open, only intercept 'q' (for qq hints chord).
+		// Let all other keys (arrows, enter, escape, mnemonics) pass through to the menu!
+		if (hasPopup) {
+			if (key === 'q') {
+				this.prefix = 'q';
+				this.armPrefixTimeout();
+				return;
+			}
+			this.prefix = '';
 			return;
 		}
 
