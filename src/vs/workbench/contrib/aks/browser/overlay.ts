@@ -38,7 +38,7 @@ export class HintOverlay {
 		style.textContent = `
 			.aks-chips .aks-chip {
 				background: transparent !important;
-				border: 1px solid rgba(255, 230, 0, 0.75) !important;
+				border: 1px solid #FFE600 !important;
 				border-radius: 2px !important;
 				box-sizing: border-box !important;
 			}
@@ -69,7 +69,7 @@ export class HintOverlay {
 				background: 'transparent',
 				color: 'transparent',
 				borderRadius: '2px',
-				border: '1px solid rgba(255, 230, 0, 0.75)',
+				border: '1px solid #FFE600',
 				font: `bold ${fontSize}px/1.0 monospace`,
 				padding: '0 2px',
 				lineHeight: '1.0',
