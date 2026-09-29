@@ -15,18 +15,13 @@ echo "========================================================"
 echo " AKS Updater: Compiling, Bundling & Propagating Changes"
 echo "========================================================"
 
-# 1 & 2: Compile & Bundle
-if [[ "$*" == *"--package"* ]] || [[ "$*" == *"-p"* ]] || [[ "$*" == *"--full"* ]]; then
-	echo "[1/4] Compiling client TypeScript (full)..."
-	npm run compile-client
-	echo "[2/4] Bundling client into out-vscode (full with NLS)..."
-	"$NODE_BIN" --experimental-strip-types build/next/index.ts bundle --nls --out out-vscode
-else
-	echo "[1/4] Compiling client TypeScript (fast incremental)..."
-	"$NODE_BIN" --experimental-strip-types build/next/index.ts build-fast
-	echo "[2/4] Bundling client into out-vscode (fast esbuild)..."
-	"$NODE_BIN" --experimental-strip-types build/next/index.ts bundle --out out-vscode
-fi
+# 1. Compile TypeScript source files
+echo "[1/4] Compiling client TypeScript..."
+npm run compile-client
+
+# 2. Bundle client into out-vscode using Next bundler (esbuild + NLS)
+echo "[2/4] Bundling client into out-vscode..."
+"$NODE_BIN" --experimental-strip-types build/next/index.ts bundle --nls --out out-vscode
 
 # 3. Propagate to /opt/vscode-aks if installed
 TARGET_DIR="/opt/vscode-aks"
