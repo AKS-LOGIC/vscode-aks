@@ -24,6 +24,7 @@
     "postinstall": "node build/npm/postinstall.ts",
     "compile": "npm-run-all2 -lp compile-client compile-copilot",
     "compile-client": "npm run gulp compile",
+    "update-bundle": "./scripts/update-bundle.sh",
     "compile-copilot": "npm --prefix extensions/copilot run compile",
     "build-fast": "node build/next/index.ts build-fast",
     "build-fast-extensions": "npm run gulp copy-codicons compile-extensions compile-extension-media",
