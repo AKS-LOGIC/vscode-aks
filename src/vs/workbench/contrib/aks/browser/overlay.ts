@@ -47,15 +47,13 @@ export class HintOverlay {
 				left: `${Math.round(origin.x)}px`,
 				top: `${Math.round(origin.y)}px`,
 				transform: 'translate(-50%, -50%)',
-				background: 'rgba(255, 235, 59, 0.01)',
-				color: '#FFE600',
+				background: 'transparent',
+				color: 'rgba(255, 230, 0, 0.6)',
 				borderRadius: '2px',
-				border: '1px solid rgba(255, 230, 0, 0.2)',
-				textShadow: '0 0 2px #000, 0 0 4px #000, 1px 1px 2px #000, -1px -1px 2px #000',
+				border: '1px solid rgba(255, 230, 0, 0.3)',
 				font: `bold ${fontSize}px/1.05 monospace`,
 				padding: '0 2px',
 				lineHeight: '1.05',
-				boxShadow: '0 0 3px rgba(0,0,0,.3)',
 				letterSpacing: '0.02em',
 				whiteSpace: 'nowrap', userSelect: 'none'
 			} satisfies Partial<CSSStyleDeclaration>);
