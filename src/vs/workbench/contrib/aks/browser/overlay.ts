@@ -47,17 +47,16 @@ export class HintOverlay {
 				left: `${Math.round(origin.x)}px`,
 				top: `${Math.round(origin.y)}px`,
 				transform: 'translate(-50%, -50%)',
-				background: 'rgba(255, 235, 59, 0.12)',
-				color: '#FFEB3B',
+				background: 'rgba(255, 235, 59, 0.01)',
+				color: '#FFE600',
 				borderRadius: '2px',
-				border: '1px solid rgba(255, 215, 0, 0.5)',
-				backdropFilter: 'blur(1px)',
-				textShadow: '0 0 2px #000, 0 1px 2px #000',
+				border: '1px solid rgba(255, 230, 0, 0.2)',
+				textShadow: '0 0 2px #000, 0 0 4px #000, 1px 1px 2px #000, -1px -1px 2px #000',
 				font: `bold ${fontSize}px/1.05 monospace`,
 				padding: '0 2px',
 				lineHeight: '1.05',
-				boxShadow: '0 1px 2px rgba(0,0,0,.35)',
-				letterSpacing: '0.01em',
+				boxShadow: '0 0 3px rgba(0,0,0,.3)',
+				letterSpacing: '0.02em',
 				whiteSpace: 'nowrap', userSelect: 'none'
 			} satisfies Partial<CSSStyleDeclaration>);
 			const matched = document.createElement('span');
