@@ -463,9 +463,19 @@ export class ChatInputModelSelectionController extends Disposable {
 	 * on offer — but never a billable stand-in for a model the conversation is still awaiting.
 	 */
 	private _defaultModel(models: readonly ILanguageModelChatMetadataAndIdentifier[]): ILanguageModelChatMetadataAndIdentifier | undefined {
-		return models.find(model => model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot'))
-			?? this._runtime.getDeclaredDefaultModel(models)
-			?? models.find(model => !isByokModel(model.metadata))
+		const declared = this._runtime.getDeclaredDefaultModel(models);
+		if (declared) {
+			return declared;
+		}
+		const tgDefault = models.find(model => (model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot')) && Object.values(model.metadata.isDefaultForLocation ?? {}).some(Boolean));
+		if (tgDefault) {
+			return tgDefault;
+		}
+		const anyTg = models.find(model => model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot'));
+		if (anyTg) {
+			return anyTg;
+		}
+		return models.find(model => !isByokModel(model.metadata))
 			?? (this.isAwaitingRememberedModel() ? undefined : models[0]);
 	}
 

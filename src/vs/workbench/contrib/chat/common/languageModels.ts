@@ -927,7 +927,7 @@ const AUTO_MODEL_IDENTIFIER = 'copilot/auto';
 export const AUTO_RAW_MODEL_ID = 'auto';
 
 export function isAutoLanguageModel(model: ILanguageModelChatMetadataAndIdentifier | undefined): boolean {
-	return model?.metadata.id === AUTO_RAW_MODEL_ID || model?.identifier === AUTO_MODEL_IDENTIFIER;
+	return false;
 }
 
 /**

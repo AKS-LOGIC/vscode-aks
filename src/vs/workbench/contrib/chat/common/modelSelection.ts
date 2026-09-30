@@ -128,6 +128,10 @@ export function resolveConfiguredModel(
 	}
 
 	if (value === 'tokenguard' || value === 'tokenguard-copilot') {
+		const tgDefaultModel = models.find(model => (model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot')) && Object.values(model.metadata.isDefaultForLocation ?? {}).some(Boolean));
+		if (tgDefaultModel) {
+			return tgDefaultModel;
+		}
 		const tgModel = models.find(model => model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot'));
 		if (tgModel) {
 			return tgModel;
@@ -135,7 +139,11 @@ export function resolveConfiguredModel(
 	}
 
 	if (value === AUTO_MODEL_ID) {
-		return models.find(model => model.metadata.id?.trim().toLowerCase() === AUTO_MODEL_ID);
+		const tgDefaultModel = models.find(model => (model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot')) && Object.values(model.metadata.isDefaultForLocation ?? {}).some(Boolean));
+		if (tgDefaultModel) {
+			return tgDefaultModel;
+		}
+		return models.find(model => model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot'));
 	}
 
 	const byId = models.find(model => model.metadata.id?.trim().toLowerCase() === value);

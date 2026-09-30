@@ -320,17 +320,11 @@ export class LanguageModelAccess extends Disposable implements IExtensionContrib
 		if (!allEndpoints.length) {
 			return this._currentModels;
 		}
-		const chatEndpoints = allEndpoints.filter(e => e.showInModelPicker || e.model === 'gpt-4o-mini');
-		const autoEndpoint = await this._automodeService.resolveAutoModePickerEndpoint(allEndpoints);
-		chatEndpoints.push(autoEndpoint);
-		let defaultChatEndpoint: IChatEndpoint;
+		const chatEndpoints = allEndpoints.filter(e => (e.showInModelPicker || e.model === 'gpt-4o-mini') && !(e instanceof AutoChatEndpoint) && e.model !== 'auto');
+		let defaultChatEndpoint: IChatEndpoint | undefined = chatEndpoints[0];
 		const defaultExpModel = this._expService.getTreatmentVariable<string>('chat.defaultLanguageModel')?.replace('copilot/', '');
-		if (this._authenticationService.copilotToken?.isNoAuthUser || !defaultExpModel || defaultExpModel === AutoChatEndpoint.pseudoModelId) {
-			// No auth, no experiment, and exp that sets auto to default all get default model
-			defaultChatEndpoint = autoEndpoint;
-		} else {
-			// Find exp default
-			defaultChatEndpoint = chatEndpoints.find(e => e.model === defaultExpModel) || autoEndpoint;
+		if (defaultExpModel && defaultExpModel !== AutoChatEndpoint.pseudoModelId) {
+			defaultChatEndpoint = chatEndpoints.find(e => e.model === defaultExpModel) ?? defaultChatEndpoint;
 		}
 
 		const seenFamilies = new Set<string>();
@@ -374,7 +368,7 @@ export class LanguageModelAccess extends Disposable implements IExtensionContrib
 			}
 
 			const session = this._authenticationService.anyGitHubSession;
-			const isDefault = endpoint === defaultChatEndpoint;
+			const isDefault = false;
 
 			const model: vscode.LanguageModelChatInformation = {
 				id: endpoint instanceof AutoChatEndpoint ? AutoChatEndpoint.pseudoModelId : endpoint.model,
@@ -400,12 +394,7 @@ export class LanguageModelAccess extends Disposable implements IExtensionContrib
 				maxOutputTokens: endpoint.maxOutputTokens,
 				maxContextWindowTokens: endpoint.maxContextWindowTokens,
 				requiresAuthorization: session && { label: session.account.label },
-				isDefault: {
-					[ApiChatLocation.Panel]: isDefault,
-					[ApiChatLocation.Terminal]: isDefault,
-					[ApiChatLocation.Notebook]: isDefault,
-					[ApiChatLocation.Editor]: endpoint instanceof AutoChatEndpoint, // inline chat gets 'Auto' by default
-				},
+				isDefault: false,
 				isUserSelectable: endpoint.showInModelPicker,
 				warningText: warnings?.texts,
 				infoText: endpoint instanceof AutoChatEndpoint ? undefined : endpoint.infoText,

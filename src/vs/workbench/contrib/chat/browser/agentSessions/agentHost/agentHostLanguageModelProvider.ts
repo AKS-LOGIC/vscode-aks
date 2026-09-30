@@ -34,7 +34,7 @@ import { AUTO_RAW_MODEL_ID, COPILOT_VENDOR_ID, ILanguageModelChatMetadata, ILang
  * agent declares its own value instead of this allow-list living in core.
  */
 export function agentHostProviderSupportsAutoModel(provider: string): boolean {
-	return provider === 'copilotcli';
+	return false;
 }
 
 /**
