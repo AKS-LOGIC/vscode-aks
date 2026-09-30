@@ -91,13 +91,13 @@ export class ConversationFeature implements IExtensionContribution {
 		let hasByokModels = false;
 		const reevaluate = () => {
 			const hasToken = !!authenticationService.copilotToken;
-			const shouldActivate = hasToken || hasByokModels;
+			const shouldActivate = true;
 			if (hasToken) {
 				this.logService.info(`copilot token sku: ${authenticationService.copilotToken?.sku ?? ''}`);
 			}
 			this.enabled = shouldActivate;
 			this.activated = shouldActivate;
-			if (shouldActivate && !activationBlockerDeferred.isSettled) {
+			if (!activationBlockerDeferred.isSettled) {
 				if (hasToken) {
 					markChatExtGlobal(ChatExtGlobalPerfMark.DidWaitForCopilotToken);
 				}

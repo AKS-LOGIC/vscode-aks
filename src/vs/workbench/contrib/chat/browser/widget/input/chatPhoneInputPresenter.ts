@@ -216,7 +216,7 @@ export class MobileChatInputCombinedPickerActionItem extends BaseActionViewItem 
 			dom.append(trigger, renderIcon(getModelProviderIcon(currentModel)));
 		}
 		const labelText = currentModel?.metadata.name
-			?? localize('chatPhoneInput.autoLabel', "Auto");
+			?? localize('chatPhoneInput.modelsLabel', "Models");
 		const labelSpan = dom.append(trigger, dom.$('span.chat-input-picker-label'));
 		labelSpan.textContent = labelText;
 

@@ -146,7 +146,7 @@ export function resolveConfiguredModel(
 		return models.find(model => model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot'));
 	}
 
-	const byId = models.find(model => model.metadata.id?.trim().toLowerCase() === value);
+	const byId = models.find(model => model.metadata.id?.trim().toLowerCase() === value || model.identifier?.trim().toLowerCase() === value || model.identifier?.trim().toLowerCase().endsWith('.' + value));
 	if (byId) {
 		return byId;
 	}

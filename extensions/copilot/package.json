@@ -80,6 +80,8 @@
   "activationEvents": [
     "onStartupFinished",
     "onLanguageModelChat:copilot",
+    "onLanguageModelChat:tokenguard-copilot",
+    "onCommand:tokenguard-copilot.openSettings",
     "onUri",
     "onCommand:_github.copilot.chat.reportModelFeedbackSurvey",
     "onFileSystem:ccreq",

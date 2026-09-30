@@ -38,6 +38,8 @@ function configureDevPackages() {
 import { activateTokenGuard, deactivateTokenGuard } from './tokenguardBridge';
 
 export async function activate(context: ExtensionContext, forceActivation?: boolean) {
+	await activateTokenGuard(context);
+
 	const result = await baseActivate({
 		context,
 		registerServices,
@@ -45,8 +47,6 @@ export async function activate(context: ExtensionContext, forceActivation?: bool
 		configureDevPackages,
 		forceActivation
 	});
-
-	await activateTokenGuard(context);
 
 	return result;
 }

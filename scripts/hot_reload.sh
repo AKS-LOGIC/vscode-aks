@@ -55,16 +55,22 @@ if [ -d "$TARGET_DIR" ]; then
 	# Propagate AKS Agent (copilot + tokenguard)
 	COPILOT_TARGET="$TARGET_DIR/resources/app/extensions/copilot"
 	if [ -d "$COPILOT_TARGET" ]; then
+		echo "[3/3] Compiling AKS Agent..."
+		npm --prefix extensions/copilot run compile
 		echo "[3/3] Propagating AKS Agent to $COPILOT_TARGET..."
 		if [ -w "$COPILOT_TARGET" ]; then
 			cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/"
 			cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/"
 			cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/"
+			mkdir -p "$COPILOT_TARGET/out"
+			cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/"
 			cp extensions/copilot/package.json "$COPILOT_TARGET/"
 		else
 			sudo -n cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/" || sudo cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/"
 			sudo -n cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/" || sudo cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/"
 			sudo -n cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/" || sudo cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/"
+			sudo -n mkdir -p "$COPILOT_TARGET/out" || sudo mkdir -p "$COPILOT_TARGET/out"
+			sudo -n cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/" || sudo cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/"
 			sudo -n cp extensions/copilot/package.json "$COPILOT_TARGET/" || sudo cp extensions/copilot/package.json "$COPILOT_TARGET/"
 		fi
 	fi
@@ -82,6 +88,8 @@ if [ -d "$PKG_COPILOT" ]; then
 	cp -r extensions/copilot/dist/* "$PKG_COPILOT/dist/"
 	cp -r extensions/copilot/tokenguard "$PKG_COPILOT/"
 	cp -r extensions/copilot/assets/* "$PKG_COPILOT/assets/"
+	mkdir -p "$PKG_COPILOT/out"
+	cp -r extensions/copilot/out/* "$PKG_COPILOT/out/"
 	cp extensions/copilot/package.json "$PKG_COPILOT/"
 fi
 

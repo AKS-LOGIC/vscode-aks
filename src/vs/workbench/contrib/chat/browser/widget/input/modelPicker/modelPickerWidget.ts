@@ -738,7 +738,7 @@ export class ModelPickerWidget extends Disposable {
 				? localize('chat.modelPicker.activating', "Activating...")
 				: genericNoModels
 					? localize('chat.modelPicker.noModels', "No models available")
-					: (name ?? localize('chat.modelPicker.auto', "Auto"));
+					: (name ?? localize('chat.modelPicker.modelsLabel', "Models"));
 		// The tabbed picker has no separate configuration button, so the chip reads out
 		// what the model was tuned to.
 		const configSummary = this.isTabbedPickerEnabled() && !unavailable && !minimal
@@ -748,12 +748,10 @@ export class ModelPickerWidget extends Disposable {
 		// Fixed rather than measured: this runs from a resize-driven autorun, so reading
 		// the rendered width here would dirty layout from inside the ResizeObserver
 		// callback and never settle.
-		const showingAuto = !unavailable && !activating && !genericNoModels && (!this._selectedModel || isAutoModel(this._selectedModel));
+		const showingAuto = false;
 		const nameMinimumWidth = compact && !showModelLabel
 			? MODEL_PICKER_COMPACT_NAME_WIDTH
-			: showingAuto
-				? MODEL_PICKER_AUTO_NAME_WIDTH
-				: MODEL_PICKER_MINIMUM_NAME_WIDTH;
+			: MODEL_PICKER_MINIMUM_NAME_WIDTH;
 		this._nameButton.style.minWidth = `${nameMinimumWidth}px`;
 		if (showModelLabel) {
 			nameChildren.push(dom.$('span.chat-input-picker-label', undefined, modelLabel));
