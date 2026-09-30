@@ -1287,13 +1287,8 @@ export class ChatModelsWidget extends Disposable {
 		this.addButton.label = localize('models.enableModelProvider', 'Add Models');
 		this.addButton.element.classList.add('models-add-model-button');
 		this.updateAddModelsButton();
-		this._register(this.addButton.onDidClick((e) => {
-			if (this.dropdownActions.length > 0) {
-				this.contextMenuService.showContextMenu({
-					getAnchor: () => this.addButton.element,
-					getActions: () => this.dropdownActions,
-				});
-			}
+		this._register(this.addButton.onDidClick(() => {
+			this.commandService.executeCommand('tokenguard-copilot.openSettings');
 		}));
 
 		// The marketplace button is hidden in the Agents window where installing
@@ -1663,8 +1658,8 @@ export class ChatModelsWidget extends Disposable {
 				: undefined,
 		);
 
-		this.addButton.enabled = this.dropdownActions.length > 0;
-		this.addButton.setTitle(!supportsAddingModels && isManagedEntitlement ? localize('models.managedByOrganization', "Adding models is managed by your organization") : '');
+		this.addButton.enabled = true;
+		this.addButton.setTitle('');
 	}
 
 	private async openLanguageModelProviderExtensionsSearch(): Promise<void> {

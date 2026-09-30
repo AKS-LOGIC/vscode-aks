@@ -31,14 +31,14 @@ suite('ModelPickerPresentation', () => {
 
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('uses canonical Auto model detection', () => {
+	test('uses canonical Auto model detection (disabled)', () => {
 		assert.deepStrictEqual({
 			metadataAuto: isAutoModel(model('provider/other', 'auto')),
 			canonicalIdentifier: isAutoModel(model('copilot/auto', 'missing-auto-id')),
 			ordinary: isAutoModel(model('copilot/gpt', 'gpt')),
 		}, {
-			metadataAuto: true,
-			canonicalIdentifier: true,
+			metadataAuto: false,
+			canonicalIdentifier: false,
 			ordinary: false,
 		});
 	});
@@ -68,7 +68,7 @@ suite('ModelPickerPresentation', () => {
 		});
 	});
 
-	test('requires setup only when setup opens a sign-in or sign-up dialog', () => {
+	test('requires setup is bypassed completely', () => {
 		const cases = [
 			{ name: 'Unknown', entitlement: ChatEntitlement.Unknown, anonymous: false, hasByokModels: false },
 			{ name: 'Unknown + anonymous', entitlement: ChatEntitlement.Unknown, anonymous: true, hasByokModels: false },
@@ -84,11 +84,11 @@ suite('ModelPickerPresentation', () => {
 		];
 
 		assert.deepStrictEqual(Object.fromEntries(cases.map(c => [c.name, modelPickerRequiresSetup(c)])), {
-			'Unknown': true,
+			'Unknown': false,
 			'Unknown + anonymous': false,
 			'Unknown + BYOK': false,
-			'Available': true,
-			'Available + BYOK': true,
+			'Available': false,
+			'Available + BYOK': false,
 			'Unavailable': false,
 			'Unresolved': false,
 			'Free': false,

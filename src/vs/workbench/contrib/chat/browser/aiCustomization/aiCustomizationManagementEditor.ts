@@ -731,6 +731,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 		};
 		const activeHarnessId = this.harnessService.activeHarness.get();
 		for (const id of this.workspaceService.managementSections) {
+			if (id === AICustomizationManagementSection.Agents) {
+				continue;
+			}
 			const contribution = aiCustomizationManagementSectionRegistry.get(id, activeHarnessId) ?? aiCustomizationManagementSectionRegistry.getDefault(id);
 			const info = contribution ?? sectionInfo[id];
 			if (info) {
@@ -879,6 +882,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 		this.sections.length = 0;
 		for (const s of this.allSections) {
+			if (s.id === AICustomizationManagementSection.Agents) {
+				continue;
+			}
 			const contribution = aiCustomizationManagementSectionRegistry.get(s.id, activeId);
 			const contributed = aiCustomizationManagementSectionRegistry.has(s.id);
 			if (!hidden.has(s.id) && (!contributed || !!contribution)) {
@@ -4701,7 +4707,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 	 */
 	public async showPluginDetail(item: IAgentPluginItem): Promise<void> {
 		if (this.selectedSection !== AICustomizationManagementSection.Plugins) {
-			this.pluginDetailReturnSection = this.selectedSection ?? AICustomizationManagementSection.Agents;
+			this.pluginDetailReturnSection = this.selectedSection ?? AICustomizationManagementSection.Skills;
 		}
 		await this.showEmbeddedPluginDetail(item);
 	}

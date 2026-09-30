@@ -100,7 +100,6 @@ suite('aiCustomizationWelcomePagePromptLaunchers', () => {
 
 		try {
 			page.rebuildCards(new Set([
-				AICustomizationManagementSection.Agents,
 				AICustomizationManagementSection.Skills,
 				AICustomizationManagementSection.Instructions,
 				AICustomizationManagementSection.Hooks,
@@ -109,7 +108,7 @@ suite('aiCustomizationWelcomePagePromptLaunchers', () => {
 				AICustomizationManagementSection.Tools,
 			]));
 			const cards = [...parent.querySelectorAll<HTMLButtonElement>('.welcome-prompts-navigation-card')];
-			const card = cards.find(candidate => candidate.getAttribute('aria-label') === 'Open Agents');
+			const card = cards.find(candidate => candidate.getAttribute('aria-label') === 'Open Skills');
 			card?.click();
 			assert.deepStrictEqual({
 				cardLabels: cards.map(candidate => candidate.querySelector('.welcome-prompts-card-label')?.textContent),
@@ -117,10 +116,10 @@ suite('aiCustomizationWelcomePagePromptLaunchers', () => {
 				nestedButtons: card?.querySelectorAll('button').length,
 				selectedSections,
 			}, {
-				cardLabels: ['Plugins', 'MCP Servers', 'Skills', 'Instructions', 'Agents', 'Hooks', 'Tools'],
+				cardLabels: ['Plugins', 'MCP Servers', 'Skills', 'Instructions', 'Hooks', 'Tools'],
 				tagName: 'BUTTON',
 				nestedButtons: 0,
-				selectedSections: [AICustomizationManagementSection.Agents],
+				selectedSections: [AICustomizationManagementSection.Skills],
 			});
 		} finally {
 			parent.remove();

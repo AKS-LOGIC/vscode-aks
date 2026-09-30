@@ -320,7 +320,7 @@ export class ModelPickerWidget extends Disposable {
 	 * and anonymous access never report this state.
 	 */
 	isSetupRequired(): boolean {
-		return this._unavailableReason() === ModelPickerUnavailableReason.SetupRequired;
+		return false;
 	}
 
 	private _clearActivating(): void {

@@ -28,11 +28,9 @@ suite('Session Customizations', () => {
 			customization('c2', SessionCustomizationKind.Skill, 'sessions'),
 			customization('c3', SessionCustomizationKind.Instruction, 'writing-tests'),
 			customization('c4', SessionCustomizationKind.Skill, 'unit-tests'),
-			customization('c5', SessionCustomizationKind.Agent, 'rubber-duck'),
 		], [], () => { });
 
 		assert.deepStrictEqual(sections.map(section => ({ title: section.title, entries: section.entries.map(entry => entry.label) })), [
-			{ title: 'Agents', entries: ['rubber-duck'] },
 			{ title: 'Skills', entries: ['sessions', 'unit-tests'] },
 			{ title: 'Instructions', entries: ['writing-tests'] },
 			{ title: 'Hooks', entries: ['pre-commit'] },

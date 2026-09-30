@@ -44,7 +44,6 @@ const customizationSections: ReadonlyMap<SessionCustomizationKind, AICustomizati
 
 /** Section order and titles for the customizations dropdown. */
 const sectionOrder: readonly { readonly kind: SessionCustomizationKind; readonly title: string }[] = [
-	{ kind: SessionCustomizationKind.Agent, title: localize('sessionCustomizations.agents', "Agents") },
 	{ kind: SessionCustomizationKind.Skill, title: localize('sessionCustomizations.skills', "Skills") },
 	{ kind: SessionCustomizationKind.Instruction, title: localize('sessionCustomizations.instructions', "Instructions") },
 	{ kind: SessionCustomizationKind.Hook, title: localize('sessionCustomizations.hooks', "Hooks") },

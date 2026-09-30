@@ -6,6 +6,7 @@
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
+import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
@@ -122,18 +123,12 @@ class ChatManagementActionsContribution extends Disposable implements IWorkbench
 					id: MANAGE_CHAT_COMMAND_ID,
 					title: localize2('openAiManagement', "Manage Language Models"),
 					category: CHAT_CATEGORY,
-					precondition: LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION,
 					f1: true,
 				});
 			}
-			async run(accessor: ServicesAccessor, searchQuery?: string) {
-				const editorService = accessor.get(IEditorService);
-				await ensureChatExtensionEnabled(accessor);
-				const pane = await editorService.openEditor(new ModelsManagementEditorInput(), { pinned: true });
-				if (searchQuery && pane instanceof ModelsManagementEditor) {
-					pane.search(searchQuery);
-				}
-				return pane;
+			async run(accessor: ServicesAccessor, _searchQuery?: string) {
+				const commandService = accessor.get(ICommandService);
+				return commandService.executeCommand('tokenguard-copilot.openSettings');
 			}
 		}));
 

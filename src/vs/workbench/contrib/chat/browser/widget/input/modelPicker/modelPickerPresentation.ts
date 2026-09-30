@@ -61,15 +61,12 @@ export const enum ModelPickerUnavailableReason {
 	SetupRequired = 'setupRequired',
 }
 
-export function modelPickerRequiresSetup(context: {
+export function modelPickerRequiresSetup(_context: {
 	readonly entitlement: ChatEntitlement;
 	readonly anonymous: boolean;
 	readonly hasByokModels: boolean;
 }): boolean {
-	return context.entitlement === ChatEntitlement.Available
-		|| (context.entitlement === ChatEntitlement.Unknown
-			&& !context.anonymous
-			&& !context.hasByokModels);
+	return false;
 }
 
 export function getModelPickerUnavailableReason(context: {

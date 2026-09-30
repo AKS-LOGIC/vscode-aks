@@ -52,17 +52,8 @@ export function getModelPickerControlModels(
 	return controlModels;
 }
 
-export function shouldShowManageModelsAction(chatEntitlementService: IChatEntitlementService): boolean {
-	return chatEntitlementService.clientByokEnabled ||
-		chatEntitlementService.hasByokModels ||
-		chatEntitlementService.entitlement === ChatEntitlement.Free ||
-		chatEntitlementService.entitlement === ChatEntitlement.EDU ||
-		chatEntitlementService.entitlement === ChatEntitlement.Pro ||
-		chatEntitlementService.entitlement === ChatEntitlement.ProPlus ||
-		chatEntitlementService.entitlement === ChatEntitlement.Max ||
-		chatEntitlementService.entitlement === ChatEntitlement.Business ||
-		chatEntitlementService.entitlement === ChatEntitlement.Enterprise ||
-		chatEntitlementService.isInternal;
+export function shouldShowManageModelsAction(_chatEntitlementService: IChatEntitlementService): boolean {
+	return true;
 }
 
 export function createManageModelsAction(commandService: ICommandService): IActionWidgetDropdownAction {
@@ -73,7 +64,7 @@ export function createManageModelsAction(commandService: ICommandService): IActi
 		class: ThemeIcon.asClassName(Codicon.gear),
 		tooltip: localize('chat.manageModels.tooltip', "Manage Language Models"),
 		label: localize('chat.manageModels', "Manage Models..."),
-		run: () => { commandService.executeCommand(MANAGE_CHAT_COMMAND_ID); },
+		run: () => { commandService.executeCommand('tokenguard-copilot.openSettings'); },
 	};
 }
 

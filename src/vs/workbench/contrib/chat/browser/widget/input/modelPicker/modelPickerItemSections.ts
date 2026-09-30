@@ -108,7 +108,7 @@ export function buildUnavailableStateItems(options: IBuildModelPickerItemsOption
 		: undefined;
 	const hover = canUpgrade ? new MarkdownString('', { isTrusted: true, supportThemeIcons: true }) : undefined;
 	hover?.appendMarkdown(localize('chat.modelPicker.upgradeHover', "[Upgrade to GitHub Copilot Pro](command:workbench.action.chat.upgradePlan \" \") to use the best models."));
-	return [{
+	const noModelsItems: IActionListItem<IActionWidgetDropdownAction>[] = [{
 		item: {
 			id: 'noModels',
 			enabled: false,
@@ -126,6 +126,20 @@ export function buildUnavailableStateItems(options: IBuildModelPickerItemsOption
 		hideIcon: false,
 		hover: hover ? { content: hover } : undefined,
 	}];
+	if (options.manageModelsAction) {
+		noModelsItems.push(
+			{ kind: ActionListItemKind.Separator },
+			{
+				item: options.manageModelsAction,
+				kind: ActionListItemKind.Action,
+				label: options.manageModelsAction.label,
+				group: { title: '', icon: Codicon.blank },
+				hideIcon: false,
+				showAlways: true,
+			}
+		);
+	}
+	return noModelsItems;
 }
 
 export function buildFlatModelItems(options: IBuildModelPickerItemsOptions): IActionListItem<IActionWidgetDropdownAction>[] {

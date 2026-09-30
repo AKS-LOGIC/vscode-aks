@@ -57,13 +57,6 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 
 	private readonly categoryDescriptions: IPromptLaunchersCategoryDescription[] = [
 		{
-			id: AICustomizationManagementSection.Agents,
-			label: localize('agents', "Agents"),
-			icon: agentIcon,
-			description: localize('agentsDesc', "Create specialized agents for focused development tasks. Control their instructions, tools, and behavior."),
-			promptType: PromptsType.agent,
-		},
-		{
 			id: AICustomizationManagementSection.Skills,
 			label: localize('skills', "Skills"),
 			icon: skillIcon,
