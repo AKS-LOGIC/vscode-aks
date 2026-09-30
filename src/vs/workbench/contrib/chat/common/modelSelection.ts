@@ -127,7 +127,7 @@ export function resolveConfiguredModel(
 		return undefined;
 	}
 
-	if (value === 'tokenguard' || value === 'tokenguard-copilot') {
+	if (value === 'aks-copilot' || value === 'aks_copilot' || value === 'aks' || value === 'tokenguard' || value === 'tokenguard-copilot') {
 		const tgDefaultModel = models.find(model => (model.metadata.vendor === 'tokenguard-copilot' || model.identifier.startsWith('tokenguard-copilot')) && Object.values(model.metadata.isDefaultForLocation ?? {}).some(Boolean));
 		if (tgDefaultModel) {
 			return tgDefaultModel;

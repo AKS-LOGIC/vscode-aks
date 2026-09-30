@@ -355,6 +355,12 @@ function configureCommandlineSwitchesSync(cliArgs: NativeParsedArgs) {
 		}
 	});
 
+	if (process.platform === 'linux') {
+		if (!argvConfig['password-store'] && !app.commandLine.hasSwitch('password-store')) {
+			app.commandLine.appendSwitch('password-store', 'basic');
+		}
+	}
+
 	// Following features are enabled from the runtime:
 	// `NetAdapterMaxBufSizeFeature` - Specify the max buffer size for NetToMojoPendingBuffer, refs https://github.com/microsoft/vscode/issues/268800
 	// `DocumentPolicyIncludeJSCallStacksInCrashReports` - https://www.electronjs.org/docs/latest/api/web-frame-main#framecollectjavascriptcallstack-experimental
@@ -458,7 +464,8 @@ function createDefaultArgvConfigSync(argvConfigPath: string): void {
 			'{',
 			'	// Use software rendering instead of hardware accelerated rendering.',
 			'	// This can help in cases where you see rendering issues in VS Code.',
-			'	// "disable-hardware-acceleration": true',
+			'	// "disable-hardware-acceleration": true,',
+			'	"password-store": "basic"',
 			'}'
 		];
 

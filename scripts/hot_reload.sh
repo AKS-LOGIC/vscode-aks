@@ -72,6 +72,8 @@ if [ -d "$TARGET_DIR" ]; then
 			sudo -n mkdir -p "$COPILOT_TARGET/out" || sudo mkdir -p "$COPILOT_TARGET/out"
 			sudo -n cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/" || sudo cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/"
 			sudo -n cp extensions/copilot/package.json "$COPILOT_TARGET/" || sudo cp extensions/copilot/package.json "$COPILOT_TARGET/"
+			sudo -n mkdir -p "$COPILOT_TARGET/node_modules/@github/copilot" 2>/dev/null || true
+			sudo -n touch "$COPILOT_TARGET/node_modules/@github/copilot/shims.txt" 2>/dev/null || true
 		fi
 	fi
 else

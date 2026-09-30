@@ -635,15 +635,19 @@ export class CopilotCLISDK implements ICopilotCLISDK {
 	}
 
 	protected async ensureShims(): Promise<void> {
-		const successfulPlaceholder = path.join(this.extensionContext.extensionPath, 'node_modules', '@github', 'copilot', 'shims.txt');
-		if (await checkFileExists(successfulPlaceholder)) {
-			return;
+		try {
+			const successfulPlaceholder = path.join(this.extensionContext.extensionPath, 'node_modules', '@github', 'copilot', 'shims.txt');
+			if (await checkFileExists(successfulPlaceholder)) {
+				return;
+			}
+			await Promise.all([
+				ensureRipgrepShim(this.extensionContext.extensionPath, this.envService.appRoot, this.logService),
+				ensureNodePtyShim(this.extensionContext.extensionPath, this.envService.appRoot, this.logService),
+			]);
+			await fs.writeFile(successfulPlaceholder, 'Shims created successfully');
+		} catch (err) {
+			this.logService.warn('[CopilotCLISDK] Failed to ensure shims (read-only filesystem or bundled):', err);
 		}
-		await Promise.all([
-			ensureRipgrepShim(this.extensionContext.extensionPath, this.envService.appRoot, this.logService),
-			ensureNodePtyShim(this.extensionContext.extensionPath, this.envService.appRoot, this.logService),
-		]);
-		await fs.writeFile(successfulPlaceholder, 'Shims created successfully');
 	}
 
 	public async getAuthInfo(): Promise<NonNullable<SessionOptions['authInfo']>> {
