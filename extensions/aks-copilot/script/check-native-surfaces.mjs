@@ -1,0 +1,229 @@
+#!/usr/bin/env node
+// Migration gate for the remaining webview *panel* surfaces.
+//
+// check-native-chat.mjs covers the chat shell (participant, modes, models,
+// approvals, edits) and asserts contributes.views is gone. This script tracks
+// the surfaces that are still webview panels and classifies each as either
+//
+//   migratable - the workbench exposes a primitive that can replace it
+//   panel-only - no workbench primitive exists; it must stay a webview
+//
+// Run:  npm run check:surfaces            (report, exits 0)
+//       npm run check:surfaces -- --strict  (fail while migratable surfaces remain)
+
+import { readFileSync, readdirSync, statSync } from "node:fs"
+import { join, dirname, relative } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..")
+const strict = process.argv.includes("--strict")
+const failures = []
+const notes = []
+
+function assert(condition, message) {
+	if (!condition) failures.push(message)
+}
+
+function walk(dir) {
+	const out = []
+	if (!exists(dir)) return out
+	for (const entry of readdirSync(dir)) {
+		if (entry === "node_modules" || entry.startsWith(".")) continue
+		const full = join(dir, entry)
+		if (statSync(full).isDirectory()) out.push(...walk(full))
+		else if (full.endsWith(".ts") || full.endsWith(".tsx")) out.push(full)
+	}
+	return out
+}
+
+function exists(p) {
+	try {
+		statSync(p)
+		return true
+	} catch {
+		return false
+	}
+}
+
+const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+const contributes = manifest.contributes ?? {}
+const proposals = new Set(manifest.enabledApiProposals ?? [])
+const webviewUi = join(root, "webview-ui/src")
+const extensionSrc = walk(join(root, "src"))
+const extensionText = extensionSrc.map((f) => readFileSync(f, "utf8")).join("\n")
+
+/**
+ * Surfaces still rendered by a webview panel.
+ *
+ * `primitive` names the workbench API that can absorb the surface. When it is
+ * null there is no equivalent and the surface is intentionally a panel.
+ */
+const SURFACES = [
+	{
+		id: "profile",
+		label: "Profile / quota panel",
+		dir: join(webviewUi, "components/profile"),
+		panelView: "profile",
+		primitive: "chatStatusItem",
+		proposal: "chatStatusItem",
+	},
+	{
+		id: "migration",
+		label: "Migration panel",
+		dir: join(webviewUi, "components/migration"),
+		panelView: null,
+		primitive: "chatSessionCustomizationProvider",
+		proposal: "chatSessionCustomizationProvider",
+	},
+	{
+		id: "history",
+		label: "History / session list",
+		dir: join(webviewUi, "components/history"),
+		panelView: null,
+		primitive: "registerChatSessionItemProvider",
+		proposal: "chatSessionsProvider",
+		nativeModule: "src/chat/aks-copilot-sessions.ts",
+		nativeRegistration: "registerAksCopilotSessions",
+	},
+	{
+		id: "settings",
+		label: "Settings panel",
+		dir: join(webviewUi, "components/settings"),
+		panelView: "settings",
+		primitive: "configuration",
+		proposal: null,
+	},
+	// No workbench primitive exists for these; they stay webview panels.
+	{
+		id: "diff",
+		label: "Diff viewer panel",
+		dir: null,
+		panelView: null,
+		primitive: null,
+		proposal: null,
+	},
+	{
+		id: "document-viewer",
+		label: "Document viewer panel",
+		dir: null,
+		panelView: null,
+		primitive: null,
+		proposal: null,
+	},
+	{
+		id: "agent-manager",
+		label: "Agent manager panel",
+		dir: null,
+		panelView: null,
+		primitive: null,
+		proposal: null,
+	},
+]
+
+const PANEL_VIEW_KEYS = ["settings", "profile", "indexing"]
+
+function countFiles(dir) {
+	if (!dir || !exists(dir)) return 0
+	return walk(dir).length
+}
+
+const rows = []
+
+for (const surface of SURFACES) {
+	const files = countFiles(surface.dir)
+	if (surface.primitive === null) {
+		rows.push({ ...surface, files, state: "panel-only" })
+		continue
+	}
+
+	// A surface counts as migrated when its webview component directory is gone
+	// AND, for panel-backed surfaces, the panel view is no longer reachable.
+	let migrated = files === 0
+	if (!migrated && surface.panelView && PANEL_VIEW_KEYS.includes(surface.panelView)) {
+		// Still routed through the settings panel -> not migrated.
+		migrated = false
+	}
+
+	if (surface.proposal) {
+		assert(
+			proposals.has(surface.proposal),
+			`surface '${surface.id}' targets ${surface.primitive} but enabledApiProposals is missing '${surface.proposal}'`,
+		)
+	}
+
+	// A surface backed by a native module counts as native even while its legacy
+	// webview components linger, provided the module exists and is actually wired
+	// into the extension. Without the wiring check the native path would be dead
+	// code while the gate reported success.
+	if (!migrated && surface.nativeModule) {
+		const modulePath = join(root, surface.nativeModule)
+		// The registration call must appear in a file OTHER than the module itself,
+		// otherwise the module merely existing proves nothing: an unwired module
+		// would still be reported as native.
+		const call = `${surface.nativeRegistration}(`
+		const wired =
+			exists(modulePath) &&
+			extensionSrc.some((f) => f !== modulePath && readFileSync(f, "utf8").includes(call))
+		if (wired) {
+			migrated = true
+			notes.push(`${surface.id}: native via ${surface.nativeModule} (${surface.nativeRegistration})`)
+		} else {
+			// Distinguish "module absent" from "module present but never wired",
+			// since they need different fixes.
+			failures.push(
+				exists(modulePath)
+					? `${surface.id}: nativeModule '${surface.nativeModule}' exists but '${call}' is not called from any other module — the surface still depends on the webview`
+					: `${surface.id}: declares nativeModule '${surface.nativeModule}' but the file is missing`,
+			)
+		}
+	}
+
+	rows.push({ ...surface, files, state: migrated ? "native" : "webview" })
+}
+
+// Regression guard: the native chat surface must stay native.
+assert(
+	!(contributes.views && Object.keys(contributes.views).length > 0),
+	"contributes.views must stay removed (chat shell is native)",
+)
+assert(
+	!(contributes.viewsContainers && Object.keys(contributes.viewsContainers).length > 0),
+	"contributes.viewsContainers must stay removed (chat shell is native)",
+)
+
+for (const token of ["registerWebviewViewProvider", "SidebarProvider.focus"]) {
+	assert(!extensionText.includes(token), `forbidden webview-chat token '${token}' reappeared`)
+}
+
+const width = Math.max(...rows.map((r) => r.label.length))
+console.log("webview panel surfaces\n")
+for (const row of rows) {
+	const target = row.primitive ? `-> ${row.primitive}` : "-> (no primitive)"
+	console.log(
+		`  ${row.state.padEnd(10)} ${row.label.padEnd(width)}  ${String(row.files).padStart(4)} files  ${target}`,
+	)
+}
+
+for (const n of notes) console.log(`  note: ${n}`)
+
+const remaining = rows.filter((r) => r.state === "webview")
+console.log(
+	`\n  ${rows.length - remaining.length - rows.filter((r) => r.state === "panel-only").length} native, ` +
+		`${rows.filter((r) => r.state === "panel-only").length} panel-only, ${remaining.length} still webview`,
+)
+if (remaining.length) {
+	console.log(`  still webview: ${remaining.map((r) => r.id).join(", ")}`)
+}
+
+if (failures.length) {
+	for (const failure of failures) console.error(`FAIL ${failure}`)
+	console.error(`check-surfaces: ${failures.length} regression(s)`)
+	process.exit(1)
+}
+
+if (strict && remaining.length) {
+	console.error(`check-surfaces: ${remaining.length} migratable surface(s) still webview (--strict)`)
+	process.exit(1)
+}
+
+console.log(`\ncheck-surfaces: ok${strict ? " (strict)" : ""}`)

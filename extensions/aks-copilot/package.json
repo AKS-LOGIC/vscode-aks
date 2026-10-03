@@ -64,7 +64,9 @@
     "build:cua-driver": "node script/cua-driver/build.mjs",
     "check:loc": "node script/check-loc.mjs",
     "check:refactor": "node script/check-refactor.mjs",
-    "check:native": "node script/check-native-chat.mjs"
+    "check:native": "node script/check-native-chat.mjs",
+    "check:surfaces": "node script/check-native-surfaces.mjs",
+    "check:session-types": "node script/check-session-types.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

@@ -8,12 +8,24 @@
 import * as vscode from "vscode"
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
+import type { Session } from "@aks-copilot/sdk/v2/client"
 import type { Host } from "./host"
 import { repoName, validateCloneUrl } from "./project/clone"
 import { samePath } from "./project/paths"
 import { VscodeHostPanels } from "./vscode-host/panels"
 
 export class VscodeHost extends VscodeHostPanels implements Host {
+  /**
+   * Public accessor for root-level sessions in a directory.
+   *
+   * Surfaces outside the agent-manager panel (e.g. the native chat session list
+   * in `chat/aks-copilot-sessions.ts`) need the same listing the panel uses, so
+   * this delegates rather than introducing a second session source that could
+   * drift from it.
+   */
+  listSessions(dir: string): Promise<Session[]> {
+    return this.listProjectSessions(dir)
+  }
   private async git() {
     if (!vscode.workspace.isTrusted) {
       throw new Error(vscode.l10n.t("Trust this workspace before cloning a repository."))

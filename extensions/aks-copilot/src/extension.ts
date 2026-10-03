@@ -24,6 +24,7 @@ import { bootstrapServices } from "./extension/services"
 import { setupAgentManager } from "./extension/agent-manager"
 import { registerSerializers } from "./extension/serializers"
 import { registerCommands } from "./extension/commands"
+import { registerAksCopilotSessions } from "./chat/aks-copilot-sessions"
 
 let agentManager: AgentManagerProvider | undefined
 let caffeination: CaffeinationService | undefined
@@ -100,6 +101,28 @@ export async function activate(context: vscode.ExtensionContext) {
   })
   agentManager = agentManagerProvider
   caffeination = awake
+
+  // Native chat session list, replacing the webview `history` surface. Sessions
+  // come from the same per-directory source the agent manager uses, so the two
+  // views cannot drift. See src/chat/aks-copilot-sessions.ts.
+  const sessionDirectories = (): string[] => {
+    const roots = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath)
+    return roots.length > 0 ? roots : [process.cwd()]
+  }
+  context.subscriptions.push(
+    registerAksCopilotSessions(
+      {
+        directories: sessionDirectories,
+        listSessions: (dir) => agentManagerHost.listSessions(dir),
+      },
+      async (sessionId) => {
+        // Reuse the existing deep-link path so a native list selection and a
+        // vscode:// link restore a session identically.
+        await vscode.commands.executeCommand(`${aks_copilot_provider.viewType}.focus`)
+        provider.openCloudSession(sessionId)
+      },
+    ),
+  )
 
   // Register toggle auto-approve shortcut (Ctrl+Alt+A / Cmd+Alt+A)
   const defaultDir = () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
