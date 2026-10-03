@@ -13,7 +13,7 @@
  * an external accessibility consumer can never observe.
  */
 
-import { activeWebviewElements } from '../../webview/browser/webviewElement.js';
+import { activeAksWebviews } from './webviewTargets.js';
 
 const NON_EDITABLE_INPUT_TYPES = new Set([
 	'button', 'checkbox', 'file', 'hidden', 'image', 'radio', 'reset', 'submit'
@@ -70,7 +70,7 @@ export function isEditableActive(eventTarget?: EventTarget | null): boolean {
 		if (eventTarget instanceof HTMLElement && eventTarget.isContentEditable) {
 			return true;
 		}
-		for (const webview of activeWebviewElements) {
+		for (const webview of activeAksWebviews) {
 			if (webview.element === eventTarget || (eventTarget instanceof Node && webview.element?.contains(eventTarget))) {
 				if (webview.hasAksInputFocus) {
 					return true;
@@ -81,7 +81,7 @@ export function isEditableActive(eventTarget?: EventTarget | null): boolean {
 
 	const active = document.activeElement;
 	if (!active || active === document.body) {
-		for (const webview of activeWebviewElements) {
+		for (const webview of activeAksWebviews) {
 			if (webview.hasAksInputFocus && (webview.isActiveElement() || (active && webview.element === active))) {
 				return true;
 			}
@@ -90,7 +90,7 @@ export function isEditableActive(eventTarget?: EventTarget | null): boolean {
 	}
 	if (isWebviewElement(active)) {
 		let matchedWebview = false;
-		for (const webview of activeWebviewElements) {
+		for (const webview of activeAksWebviews) {
 			if (webview.element === active || (active instanceof Node && webview.element?.contains(active)) || webview.isActiveElement()) {
 				matchedWebview = true;
 				if (webview.hasAksInputFocus) {

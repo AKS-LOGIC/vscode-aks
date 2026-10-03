@@ -24,16 +24,16 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { isEditableActive, isWebviewElement } from './focus.js';
 import { collectTargets, overlayRoots } from './hints.js';
-import { activeWebviewElements } from '../../webview/browser/webviewElement.js';
+import { activeAksWebviews } from './webviewTargets.js';
 
 export function scrollWebview(target: Element | null, deltaY: number): void {
-	for (const webview of activeWebviewElements) {
+	for (const webview of activeAksWebviews) {
 		if (webview.element === target || (target instanceof Node && webview.element?.contains(target)) || webview.isActiveElement()) {
 			webview.scrollAksWebview(deltaY);
 			return;
 		}
 	}
-	for (const webview of activeWebviewElements) {
+	for (const webview of activeAksWebviews) {
 		webview.scrollAksWebview(deltaY);
 		return;
 	}
@@ -211,7 +211,7 @@ export class aks_navigation_controller extends Disposable {
 		} else {
 			const active = document.activeElement as HTMLElement | null;
 			active?.blur?.();
-			for (const webview of activeWebviewElements) {
+			for (const webview of activeAksWebviews) {
 				webview.blurAksWebview();
 			}
 			const sink = document.querySelector<HTMLElement>('.monaco-workbench');
@@ -225,7 +225,7 @@ export class aks_navigation_controller extends Disposable {
 	private enterHints(): void {
 		this.typedLabel = '';
 		this.pressedCharFind = null;
-		for (const webview of activeWebviewElements) {
+		for (const webview of activeAksWebviews) {
 			webview.requestAksTargets();
 		}
 		const targets = collectTargets();

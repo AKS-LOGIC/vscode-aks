@@ -13,7 +13,7 @@
  * can never provide.
  */
 
-import { activeWebviewElements } from '../../webview/browser/webviewElement.js';
+import { activeAksWebviews } from './webviewTargets.js';
 
 export type HintAction = 'click' | 'focus' | 'open-to-side';
 
@@ -365,7 +365,7 @@ export function collectTargets(root: ParentNode = document): HintTarget[] {
 	}
 	const list = [...found.values()];
 	// Collect interactive elements from inside active webview panels (e.g. Kilo Code)
-	for (const webview of activeWebviewElements) {
+	for (const webview of activeAksWebviews) {
 		const webviewTargets = webview.getAksTargets();
 		if (webviewTargets.length > 0 && webview.element) {
 			const idx = list.findIndex(t => t.element === webview.element);

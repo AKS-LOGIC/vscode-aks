@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { isPopupTrigger, chipOrigin, chipFontSize, CHIP_FONT_MAX, CHIP_FONT_MIN, activate, overlayRoots, collectTargets, isOnScreen, getElementBoundingRect } from '../../browser/hints.js';
 import { isWebviewElement, isEditableActive } from '../../browser/focus.js';
-import { activeWebviewElements } from '../../../webview/browser/webviewElement.js';
+import { activeAksWebviews } from '../../browser/webviewTargets.js';
 import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
@@ -407,8 +407,8 @@ suite('aks-navigation Hints & Dropdown Detection', () => {
 			hasAksInputFocus: false
 		};
 		mockWebview.element.className = 'webview';
-		activeWebviewElements.add(mockWebview);
-		disposables.add(toDisposable(() => activeWebviewElements.delete(mockWebview)));
+		activeAksWebviews.add(mockWebview);
+		disposables.add(toDisposable(() => activeAksWebviews.delete(mockWebview)));
 
 		const targets = collectTargets();
 		const webviewTarget = targets.find(t => t.name === 'New Task');

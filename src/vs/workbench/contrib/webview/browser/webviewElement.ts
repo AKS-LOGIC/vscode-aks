@@ -72,9 +72,9 @@ interface WebviewActionContext {
 	readonly [key: string]: unknown;
 }
 
-const webviewIdContext = 'webviewId';
+import { activeAksWebviews, IAksRawTarget, IAksWebviewTarget, resolveAksTargets } from '../../aks-navigation/browser/webviewTargets.js';
 
-export const activeWebviewElements = new Set<WebviewElement>();
+const webviewIdContext = 'webviewId';
 
 export class WebviewElement extends Disposable implements IWebviewElement, WebviewFindDelegate {
 
@@ -274,8 +274,8 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 			this._hasAksInputFocus = data.isInput;
 		}));
 
-		activeWebviewElements.add(this);
-		this._register(toDisposable(() => activeWebviewElements.delete(this)));
+		activeAksWebviews.add(this);
+		this._register(toDisposable(() => activeAksWebviews.delete(this)));
 
 		this._register(this.on('did-context-menu', (data) => {
 			if (!this.element) {
@@ -1067,59 +1067,16 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 		this._webviewFindWidget?.find(previous);
 	}
 
-	private _cachedAksTargets: Array<{ id: string; rect: { left: number; top: number; right: number; bottom: number; width: number; height: number }; action: 'click' | 'focus'; name: string }> = [];
+	private _cachedAksTargets: IAksRawTarget[] = [];
 	private _hasAksInputFocus: boolean = false;
 
 	public get hasAksInputFocus(): boolean {
 		return this._hasAksInputFocus;
 	}
 
-	public getAksTargets(): Array<{ id: string; rect: DOMRect; action: 'click' | 'focus'; name: string; activate: () => void }> {
-		if (!this.element) {
-			return [];
-		}
-		const webviewRect = this.element.getBoundingClientRect();
-		if (webviewRect.width < 2 || webviewRect.height < 2 || webviewRect.bottom <= 0 || webviewRect.right <= 0) {
-			return [];
-		}
-		const vw = (this.element.ownerDocument?.defaultView || window).innerWidth || 0;
-		const vh = (this.element.ownerDocument?.defaultView || window).innerHeight || 0;
-		if (webviewRect.left >= vw || webviewRect.top >= vh) {
-			return [];
-		}
-		const results: Array<{ id: string; rect: DOMRect; action: 'click' | 'focus'; name: string; activate: () => void }> = [];
-		for (const t of this._cachedAksTargets) {
-			const left = webviewRect.left + t.rect.left;
-			const top = webviewRect.top + t.rect.top;
-			const width = t.rect.width;
-			const height = t.rect.height;
-			const right = left + width;
-			const bottom = top + height;
-			if (right <= webviewRect.left || bottom <= webviewRect.top || left >= webviewRect.right || top >= webviewRect.bottom) {
-				continue;
-			}
-			const screenRect = {
-				left,
-				top,
-				right,
-				bottom,
-				width,
-				height,
-				x: left,
-				y: top,
-				toJSON: () => ({})
-			} as DOMRect;
-			results.push({
-				id: t.id,
-				rect: screenRect,
-				action: t.action,
-				name: t.name,
-				activate: () => {
-					this._send('aks-activate-target', { id: t.id, action: t.action });
-				}
-			});
-		}
-		return results;
+	public getAksTargets(): IAksWebviewTarget[] {
+		return resolveAksTargets(this.element, this._cachedAksTargets,
+			target => this._send('aks-activate-target', { id: target.id, action: target.action }));
 	}
 
 	public scrollAksWebview(deltaY: number): void {
@@ -1133,8 +1090,6 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 	public blurAksWebview(): void {
 		this._hasAksInputFocus = false;
 		this._send('aks-blur', undefined);
-		if (this.element) {
-			this.element.blur();
-		}
+		this.element?.blur();
 	}
 }
