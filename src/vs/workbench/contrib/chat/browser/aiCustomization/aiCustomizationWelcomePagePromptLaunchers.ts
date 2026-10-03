@@ -57,6 +57,14 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 
 	private readonly categoryDescriptions: IPromptLaunchersCategoryDescription[] = [
 		{
+			// AKS: upstream's "Agents" category is intentionally omitted — this fork hides
+			// AICustomizationManagementSection.Agents (see aiCustomizationManagementEditor).
+			id: AICustomizationManagementSection.Marketplace,
+			label: localize('customizationMarketplace', "Marketplace"),
+			icon: Codicon.search,
+			description: localize('customizationMarketplaceDesc', "Discover skills, MCP servers, and plugins for your agents. Review their sources before installing."),
+		},
+		{
 			id: AICustomizationManagementSection.Skills,
 			label: localize('skills', "Skills"),
 			icon: skillIcon,

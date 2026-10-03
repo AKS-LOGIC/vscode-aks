@@ -24,6 +24,28 @@ suite('AgentHostLanguageModelProvider', () => {
 		return store.add(new AgentHostLanguageModelProvider('agent-host-copilotcli', 'copilotcli'));
 	}
 
+	test('groups native autoTier without inventing a default or losing fast', async () => {
+		const provider = createProvider();
+		provider.updateModels([{
+			...makeModel('auto'),
+			configSchema: {
+				type: 'object', properties: {
+					autoTier: { type: 'string', title: 'Auto tier', enum: ['default', 'efficiency', 'balance', 'intelligence', 'fast'] },
+					contextTier: { type: 'string', title: 'Context', enum: ['default', 'long_context'] },
+				}
+			},
+		}]);
+		const [model] = await provider.provideLanguageModelChatInfo(undefined, CancellationToken.None);
+		const properties = model.metadata.configurationSchema!.properties!;
+		assert.deepStrictEqual({
+			tier: { group: properties.autoTier.group, values: properties.autoTier.enum, default: properties.autoTier.default },
+			context: properties.contextTier.group,
+		}, {
+			tier: { group: 'navigation', values: ['default', 'efficiency', 'balance', 'intelligence', 'fast'], default: undefined },
+			context: 'tokens',
+		});
+	});
+
 	test('groups the Auto routing-profile picker where thinking level renders for other models', async () => {
 		const provider = createProvider();
 		provider.updateModels([
@@ -169,6 +191,17 @@ suite('AgentHostLanguageModelProvider', () => {
 		provider.updateModels([makeModel('auto', { discountPercent: 0 })]);
 		auto = (await provider.provideLanguageModelChatInfo(undefined, CancellationToken.None)).find(m => m.metadata.id === 'auto');
 		assert.strictEqual(auto?.metadata.detail, undefined, 'discountPercent 0 → no detail');
+	});
+
+	test('tags HydraFusion as a research preview and describes its routing', async () => {
+		const provider = createProvider();
+		provider.updateModels([makeModel('hydrafusion'), makeModel('gpt-5')]);
+
+		const infos = await provider.provideLanguageModelChatInfo(undefined, CancellationToken.None);
+		assert.deepStrictEqual(infos.map(m => [m.metadata.id, m.metadata.detail, m.metadata.tooltip]), [
+			['hydrafusion', 'Research preview', 'HydraFusion routes the first eligible turn and may use multiple models. Premium usage varies with the selected route.'],
+			['gpt-5', undefined, undefined],
+		]);
 	});
 
 	test('carries picker category, price category, and promo from model metadata', async () => {
