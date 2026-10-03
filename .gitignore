@@ -57,6 +57,10 @@ dist
 # Local agent validation evidence
 .agent-validation/
 
+# Vendored third-party reference extensions: not part of this fork and unrelated
+# to upstream. Several are embedded git repos of their own.
+reference-extensions/
+
 # AKS packaging artifacts (never upload build outputs)
 VSCode-linux-x64-*.tar.gz
 vscode-aks-*.tar.gz
