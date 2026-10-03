@@ -1,0 +1,361 @@
+import * as vscode from "vscode"
+import type { aks_copilot_connection_service } from "./services/cli-backend/connection-service"
+import { aks_copilot_resolve_engine_mode } from "./chat/aks-copilot-engine-modes"
+import { aks_copilot_is_known_engine_mode } from "./chat/aks-copilot-mode-registry"
+import {
+	aks_copilot_permission_confirmation,
+	aks_copilot_permission_message,
+	aks_copilot_reply_to_confirmations,
+	type aks_copilot_confirmation,
+} from "./chat/aks-copilot-approvals"
+import {
+	aks_copilot_create_pending_edits,
+	aks_copilot_edits_begin,
+	aks_copilot_edits_end,
+} from "./chat/aks-copilot-edits"
+import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
+import { aks_copilot_error_message } from "./chat/aks-copilot-error"
+
+/**
+ * Native chat participant for aks-copilot.
+ *
+ * The workbench draws the chat UI; aks-copilot streams content from its agent
+ * engine into a `ChatResponseStream`. This participant is the default agent
+ * (`product.json.defaultChatAgent`), replacing GitHub Copilot.
+ *
+ * The participant id here MUST match `contributes.chatParticipants[].id` in
+ * package.json.
+ */
+
+export const aks_copilot_participant_id = "aks-copilot"
+const aks_copilot_session_metadata_key = "aks_copilot_session_id"
+const aks_copilot_conversation_state_key = "aks-copilot.chat.sessions"
+
+interface AksCopilotPart {
+	readonly id?: string
+	readonly type?: string
+	readonly text?: string
+	readonly tool?: string
+	readonly callID?: string
+	readonly state?: {
+		readonly status?: string
+		readonly input?: Record<string, unknown>
+		readonly metadata?: Record<string, unknown>
+	}
+}
+
+interface AksCopilotEvent {
+	readonly type?: string
+	readonly properties?: {
+		readonly sessionID?: string
+		readonly part?: AksCopilotPart
+		readonly reason?: string
+		readonly status?: { readonly type?: string; readonly attempt?: number; readonly message?: string }
+		readonly error?: { readonly message?: string; readonly name?: string; readonly data?: { readonly message?: string } }
+	}
+	readonly data?: { readonly sessionID?: string; readonly part?: AksCopilotPart }
+}
+
+/** The workspace directory the engine should run against. */
+function aks_copilot_workspace_directory(): string {
+	return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+}
+
+/**
+ * Resolve the engine session for an event. `resolveEventSessionId` handles
+ * events that only carry a messageID; direct `properties.sessionID` covers
+ * turn/status/error events (notably `session.turn.close`, which the naive
+ * part-only filter would otherwise drop and hang the turn).
+ */
+function aks_copilot_event_session_id(event: AksCopilotEvent, connection_service: aks_copilot_connection_service): string | undefined {
+	// The private chat proposal exposes a durable conversation key per request.
+	return (
+		event.properties?.sessionID ??
+		event.data?.sessionID ??
+		connection_service.resolveEventSessionId(event as never)
+	)
+}
+
+function aks_copilot_part_of(event: AksCopilotEvent): AksCopilotPart | undefined {
+	if (event.type === "message.part.updated") {
+		return event.properties?.part
+	}
+	if (event.type === "message.part.updated.1") {
+		return event.data?.part
+	}
+	return undefined
+}
+
+/** Durable per-conversation key, when the private proposal is active. */
+function aks_copilot_conversation_key(request: vscode.ChatRequest): string | undefined {
+	const extended = request as unknown as { sessionResource?: vscode.Uri; sessionId?: string }
+	return extended.sessionResource?.toString() ?? extended.sessionId
+}
+
+function aks_copilot_history_session(history: readonly unknown[]): string | undefined {
+	for (let index = history.length - 1; index >= 0; index--) {
+		const turn = history[index] as { result?: { metadata?: Record<string, unknown> } }
+		const value = turn?.result?.metadata?.[aks_copilot_session_metadata_key]
+		if (typeof value === "string" && value) {
+			return value
+		}
+	}
+	return undefined
+}
+
+/**
+ * Engine agent for the selected native chat mode, or `undefined` for the engine
+ * default. Unknown custom agents are dropped so a workspace `.agent.md` cannot
+ * select a non-existent engine agent.
+ */
+function aks_copilot_engine_mode_for(request: vscode.ChatRequest): string | undefined {
+	const resolved = aks_copilot_resolve_engine_mode(request as never)
+	return resolved && aks_copilot_is_known_engine_mode(resolved) ? resolved : undefined
+}
+
+function aks_copilot_reference_parts(request: vscode.ChatRequest): Array<Record<string, unknown>> {
+	const parts: Array<Record<string, unknown>> = []
+	for (const reference of request.references ?? []) {
+		const value = reference.value
+		const uri =
+			value instanceof vscode.Uri
+				? value
+				: value && typeof value === "object" && "uri" in value
+					? (value as vscode.Location).uri
+					: undefined
+		if (!uri || uri.scheme !== "file") {
+			continue
+		}
+		// Containment: never forward paths outside the workspace, matching the
+		// webview's file-mention rules.
+		const workspace = vscode.workspace.getWorkspaceFolder(uri)
+		if (!workspace) {
+			continue
+		}
+		parts.push({
+			type: "file",
+			mime: "text/plain",
+			url: uri.toString(),
+			filename: uri.path.split("/").pop(),
+			source: { type: "file", path: uri.fsPath },
+		})
+	}
+	return parts
+}
+
+interface AksCopilotSessionStore {
+	get(key: string): string | undefined
+	set(key: string, value: string): void
+}
+
+async function aks_copilot_resolve_session(
+	client: { session: { create: (input: unknown, options: unknown) => Promise<{ data?: { id?: string } }> } },
+	request: vscode.ChatRequest,
+	chat_context: vscode.ChatContext,
+	store: AksCopilotSessionStore,
+	directory: string,
+): Promise<string> {
+	const conversation = aks_copilot_conversation_key(request)
+	const stored = conversation ? store.get(conversation) : undefined
+	const session_id = stored ?? aks_copilot_history_session(chat_context.history)
+	if (session_id) {
+		if (conversation) store.set(conversation, session_id)
+		return session_id
+	}
+	const { data } = await client.session.create({ directory }, { throwOnError: true })
+	const created = data?.id
+	if (!created) {
+		throw new Error("The aks agent engine did not return a session id.")
+	}
+	if (conversation) store.set(conversation, created)
+	return created
+}
+
+async function aks_copilot_handle_request(
+	connection_service: aks_copilot_connection_service,
+	store: AksCopilotSessionStore,
+	request: vscode.ChatRequest,
+	chat_context: vscode.ChatContext,
+	stream: vscode.ChatResponseStream,
+	token: vscode.CancellationToken,
+): Promise<vscode.ChatResult> {
+	const directory = aks_copilot_workspace_directory()
+
+	let client: Awaited<ReturnType<aks_copilot_connection_service["getClientAsync"]>>
+	try {
+		client = await connection_service.getClientAsync(directory)
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		stream.markdown(`aks-copilot could not connect to its agent engine: ${message}`)
+		return { errorDetails: { message } }
+	}
+
+	// Confirmation-only request: the user answered a native permission prompt.
+	// Reply to the engine and stop; the original turn's handler streams on.
+	const extended_request = request as unknown as {
+		acceptedConfirmationData?: aks_copilot_confirmation[]
+		rejectedConfirmationData?: aks_copilot_confirmation[]
+	}
+	if (await aks_copilot_reply_to_confirmations(client as never, {
+		accepted: extended_request.acceptedConfirmationData,
+		rejected: extended_request.rejectedConfirmationData,
+	})) {
+		return {}
+	}
+
+	let session_id: string
+	try {
+		session_id = await aks_copilot_resolve_session(client as never, request, chat_context, store, directory)
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		stream.markdown(`aks-copilot could not start a session: ${message}`)
+		return { errorDetails: { message } }
+	}
+
+	// `markdown` appends, so track the emitted offset per part and forward only
+	// the delta from each growing snapshot.
+	const emitted = new Map<string, number>()
+	const completion = Promise.withResolvers<void>()
+	// Proposed API: native tool-invocation UI.
+	const extended_stream = stream as unknown as {
+		beginToolInvocation?(id: string, name: string, partialInput?: unknown): void
+		updateToolInvocation?(id: string, partialInput?: unknown): void
+	}
+	const started_tools = new Set<string>()
+	const pending_edits = aks_copilot_create_pending_edits()
+
+	const unsubscribe = connection_service.onEventFiltered(
+		(event) => aks_copilot_event_session_id(event as AksCopilotEvent, connection_service) === session_id,
+		(event) => {
+			const typed = event as AksCopilotEvent
+			if (typed.type === "permission.asked") {
+				const data = aks_copilot_permission_confirmation(typed as never, directory)
+				if (data) {
+					const confirmable = stream as unknown as {
+						confirmation?: (title: string, message: string, data: unknown) => void
+					}
+					confirmable.confirmation?.(
+						"aks-copilot permission",
+						aks_copilot_permission_message(typed as never),
+						data,
+					)
+				}
+				return
+			}
+			if (typed.type === "session.error") {
+				stream.markdown(`\n\n**aks-copilot error:** ${aks_copilot_error_message(typed.properties?.error)}`)
+				completion.resolve()
+				return
+			}
+			if (typed.type === "session.turn.close") {
+				if (typed.properties?.reason && typed.properties.reason !== "completed") {
+					stream.progress(`aks-copilot turn ended: ${typed.properties.reason}`)
+				}
+				completion.resolve()
+				return
+			}
+			if (typed.type === "session.status") {
+				const status = typed.properties?.status
+				if (status?.type && status.type !== "idle") {
+					stream.progress(
+						status.type === "retry"
+							? `Retrying (attempt ${status.attempt ?? 1}): ${status.message ?? ""}`.trim()
+							: `aks-copilot is ${status.type}`,
+					)
+				}
+				return
+			}
+			const part = aks_copilot_part_of(typed)
+			if (!part) {
+				return
+			}
+			if (part.type === "text" && typeof part.text === "string" && part.id) {
+				const previous = emitted.get(part.id) ?? 0
+				if (part.text.length > previous) {
+					stream.markdown(part.text.slice(previous))
+					emitted.set(part.id, part.text.length)
+				}
+			} else if (part.type === "reasoning" && typeof part.text === "string" && part.id) {
+				const previous = emitted.get(`reasoning:${part.id}`) ?? 0
+				if (part.text.length > previous) {
+					stream.progress(part.text.slice(previous, previous + 160))
+					emitted.set(`reasoning:${part.id}`, part.text.length)
+				}
+			} else if (part.type === "tool" && part.tool) {
+				if (part.state?.status === "running" || part.state?.status === "pending") {
+					aks_copilot_edits_begin(stream, part, pending_edits, directory)
+					const id = part.callID ?? part.id ?? part.tool
+					if (!started_tools.has(id)) {
+						started_tools.add(id)
+						extended_stream.beginToolInvocation?.(id, part.tool)
+					}
+				} else if (part.state?.status === "completed" || part.state?.status === "error") {
+					aks_copilot_edits_end(part, pending_edits)
+					const id = part.callID ?? part.id ?? part.tool
+					extended_stream.updateToolInvocation?.(id, { completed: true })
+				}
+			}
+		},
+	)
+
+	const cancellation = token.onCancellationRequested(() => {
+		void client.session.abort({ sessionID: session_id }, { throwOnError: true }).catch(() => undefined)
+		completion.resolve()
+	})
+
+	try {
+		await client.session.promptAsync({
+			sessionID: session_id,
+			directory,
+			parts: [...aks_copilot_reference_parts(request), { type: "text", text: request.prompt }],
+			agent: aks_copilot_engine_mode_for(request),
+			model: aks_copilot_model_selection(request as never),
+		} as never)
+		await completion.promise
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		stream.markdown(`\n\n**aks-copilot error:** ${message}`)
+		return { errorDetails: { message } }
+	} finally {
+		cancellation.dispose()
+		unsubscribe()
+	}
+
+	return { metadata: { [aks_copilot_session_metadata_key]: session_id } }
+}
+
+/**
+ * Register the aks-copilot chat participant. Returns a disposable the caller
+ * pushes onto the extension context.
+ */
+export function register_aks_copilot_chat_participant(
+	connection_service: aks_copilot_connection_service,
+	context: vscode.ExtensionContext,
+): vscode.Disposable {
+	// Durable conversation -> engine session map. The in-memory Map is the hot
+	// path; globalState survives reloads.
+	const persisted = context.globalState.get<Record<string, string>>(aks_copilot_conversation_state_key) ?? {}
+	const sessions = new Map<string, string>(Object.entries(persisted))
+	const store: AksCopilotSessionStore = {
+		get: (key) => sessions.get(key),
+		set: (key, value) => {
+			sessions.set(key, value)
+			void context.globalState.update(aks_copilot_conversation_state_key, Object.fromEntries(sessions))
+		},
+	}
+
+	const participant = vscode.chat.createChatParticipant(aks_copilot_participant_id, (request, chat_context, stream, token) =>
+		aks_copilot_handle_request(connection_service, store, request, chat_context, stream, token),
+	)
+	try {
+		participant.iconPath = new vscode.ThemeIcon("aks-logo")
+	} catch {
+		// Cosmetic only; a missing icon id must not break registration.
+	}
+	participant.followupProvider = {
+		provideFollowups(): vscode.ChatFollowup[] {
+			return []
+		},
+	}
+	return participant
+}

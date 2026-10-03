@@ -1,0 +1,1541 @@
+{
+  "name": "aks-copilot",
+  "displayName": "aks-copilot: AI Coding Agent, Copilot, and Autocomplete",
+  "description": "aks-copilot: AI coding agent for VS Code with chat, inline completions, terminal Ctrl+I, editor diffs and file drag-and-drop, powered by the aks agent engine.",
+  "version": "7.7.12",
+  "icon": "assets/icons/logo-outline-black.png",
+  "galleryBanner": {
+    "color": "#FFFFFF",
+    "theme": "light"
+  },
+  "publisher": "aks",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aks_copilot-Org/aks-copilot.git",
+    "directory": "packages/aks-copilot-vscode"
+  },
+  "engines": {
+    "vscode": "^1.105.1"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "aks-copilot"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages",
+    "Education",
+    "Snippets",
+    "Testing"
+  ],
+  "keywords": [
+    "kilo",
+    "aks-copilot",
+    "aks-copilot",
+    "ai",
+    "agent",
+    "agentic",
+    "coding",
+    "coding agent",
+    "coding assistant",
+    "autocomplete",
+    "code completion",
+    "pair programming",
+    "chat",
+    "terminal",
+    "chatgpt",
+    "claude",
+    "sonnet",
+    "anthropic",
+    "openai",
+    "zoo code",
+    "opencode",
+    "open code"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "build:cua-driver": "node script/cua-driver/build.mjs",
+    "check:loc": "node script/check-loc.mjs",
+    "check:refactor": "node script/check-refactor.mjs",
+    "check:native": "node script/check-native-chat.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@aks-copilot/gateway": "workspace:*",
+    "@playwright/mcp": "0.0.82",
+    "@aks-copilot/i18n": "workspace:*",
+    "@aks-copilot/indexing": "workspace:*",
+    "@aks-copilot/memory": "workspace:*",
+    "@aks-copilot/ui": "workspace:*",
+    "@aks-copilot/plugin": "workspace:*",
+    "@aks-copilot/sdk": "workspace:*",
+    "@lottiefiles/dotlottie-web": "0.63.0",
+    "@opencode-ai/core": "workspace:*",
+    "@opencode-ai/ui": "workspace:*",
+    "@pierre/diffs": "catalog:",
+    "@thisbeyond/solid-dnd": "0.7.5",
+    "@vscode/codicons": "^0.0.44",
+    "@xterm/addon-clipboard": "0.2.0",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/addon-unicode-graphemes": "0.4.0",
+    "@xterm/addon-web-links": "0.12.0",
+    "@xterm/xterm": "6.0.0",
+    "diff": "8.0.4",
+    "fastest-levenshtein": "^1.0.16",
+    "friendly-words": "1.3.1",
+    "fuzzysort": "3.1.0",
+    "ignore": "^7.0.3",
+    "js-tiktoken": "^1.0.18",
+    "lru-cache": "^11.0.2",
+    "marked": "catalog:",
+    "openai": "^4.85.4",
+    "patchright-core": "1.63.0",
+    "quick-lru": "^7.0.0",
+    "sherpa-onnx-node": "1.13.8",
+    "simple-git": "3.36.0",
+    "solid-js": "^1.9.11",
+    "uri-js": "^4.4.1",
+    "virtua": "catalog:",
+    "web-tree-sitter": "^0.24.7",
+    "ws": "8.21.0",
+    "yaml": "2.8.3",
+    "zod": "^3.24.2"
+  },
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "aks-copilot",
+        "name": "aks",
+        "fullName": "aks-copilot",
+        "description": "aks-copilot agent for the aks fork.",
+        "isDefault": true,
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "ask",
+          "edit",
+          "agent"
+        ],
+        "commands": [
+          {
+            "name": "explain",
+            "description": "Explain the selected code or file."
+          },
+          {
+            "name": "fix",
+            "description": "Fix the current problem.",
+            "sampleRequest": "Fix the problems in this file."
+          },
+          {
+            "name": "tests",
+            "description": "Generate tests for the selection."
+          },
+          {
+            "name": "new",
+            "description": "Create something new.",
+            "isSticky": true
+          }
+        ]
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "aks-copilot",
+        "displayName": "aks-copilot",
+        "managementCommand": "aks-copilot.new.manageModels"
+      }
+    ],
+    "configurationDefaults": {
+      "files.watcherExclude": {
+        "**/.kilo/worktrees/**": true,
+        "**/.aks-copilot/worktrees/**": true
+      }
+    },
+    "taskDefinitions": [
+      {
+        "type": "aks-copilot-worktree-setup",
+        "properties": {
+          "script": {
+            "type": "string",
+            "description": "The setup script command to execute"
+          }
+        }
+      }
+    ],
+    "icons": {
+      "aks-logo": {
+        "description": "aks-copilot logo",
+        "default": {
+          "fontPath": "assets/icons/aks-icon-font.woff2",
+          "fontCharacter": "\\F101"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "aks-copilot.new.manageModels",
+        "title": "aks-copilot: Manage Models & Providers",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.loginProvider",
+        "title": "aks-copilot: Sign in to a Provider",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.debug.agentModes",
+        "title": "aks-copilot: Inspect Native Agent Modes",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.debug.extensionState",
+        "title": "aks-copilot: Debug Extension State",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.plusButtonClicked",
+        "title": "New Task",
+        "category": "aks-copilot",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aks-copilot.new.agentManagerOpen",
+        "title": "Agent Manager",
+        "category": "aks-copilot",
+        "icon": "$(organization)"
+      },
+      {
+        "command": "aks-copilot.new.marketplaceButtonClicked",
+        "title": "Marketplace",
+        "category": "aks-copilot",
+        "icon": "$(extensions)"
+      },
+      {
+        "command": "aks-copilot.new.historyButtonClicked",
+        "title": "History",
+        "category": "aks-copilot",
+        "icon": "$(history)"
+      },
+      {
+        "command": "aks-copilot.new.profileButtonClicked",
+        "title": "Profile",
+        "category": "aks-copilot",
+        "icon": "$(account)"
+      },
+      {
+        "command": "aks-copilot.new.settingsButtonClicked",
+        "title": "Settings",
+        "category": "aks-copilot",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "aks-copilot.new.sidebarTitle.plusButtonClicked",
+        "title": "New Task",
+        "icon": "$(add)"
+      },
+      {
+        "command": "aks-copilot.new.sidebarTitle.agentManagerOpen",
+        "title": "Agent Manager",
+        "icon": "$(organization)"
+      },
+      {
+        "command": "aks-copilot.new.sidebarTitle.marketplaceButtonClicked",
+        "title": "Marketplace",
+        "icon": "$(extensions)"
+      },
+      {
+        "command": "aks-copilot.new.sidebarTitle.historyButtonClicked",
+        "title": "History",
+        "icon": "$(history)"
+      },
+      {
+        "command": "aks-copilot.new.sidebarTitle.profileButtonClicked",
+        "title": "Profile",
+        "icon": "$(account)"
+      },
+      {
+        "command": "aks-copilot.new.sidebarTitle.settingsButtonClicked",
+        "title": "Settings",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "aks-copilot.new.openInTab",
+        "title": "Open in Tab",
+        "category": "aks-copilot",
+        "icon": {
+          "light": "assets/icons/aks-light.svg",
+          "dark": "assets/icons/aks-dark.svg"
+        }
+      },
+      {
+        "command": "aks-copilot.new.showChanges",
+        "title": "Show Changes",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.showMemory",
+        "title": "Show Project Memory",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.toggleMemory",
+        "title": "Toggle Project Memory",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.toggleCaffeination",
+        "title": "Toggle Keep Awake",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.generateSuggestions",
+        "title": "Generate Suggested Edits",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.cancelSuggestions",
+        "title": "Cancel Suggested Edits",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.nextEdit.acceptOrJump",
+        "title": "Next Edit: Accept or Jump to Suggested Edit",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.nextEdit.dismiss",
+        "title": "Next Edit: Dismiss Pending Suggestion",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.previousSession",
+        "title": "Agent Manager: Previous Session",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.nextSession",
+        "title": "Agent Manager: Next Session",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.previousTab",
+        "title": "Agent Manager: Previous Tab",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.nextTab",
+        "title": "Agent Manager: Next Tab",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.previousTerminal",
+        "title": "Agent Manager: Previous Terminal",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.nextTerminal",
+        "title": "Agent Manager: Next Terminal",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.diagnostics",
+        "title": "Agent Manager: Show Worktree Diagnostics",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.search",
+        "title": "Agent Manager: Search Worktrees and Sessions",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.showTerminal",
+        "title": "Agent Manager: Focus Terminal",
+        "category": "aks-copilot",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.runScript",
+        "title": "Agent Manager: Run Script",
+        "category": "aks-copilot",
+        "icon": "$(play)"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.toggleDiff",
+        "title": "Agent Manager: Toggle Diff Panel",
+        "category": "aks-copilot",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.showShortcuts",
+        "title": "Agent Manager: Show Keyboard Shortcuts",
+        "category": "aks-copilot",
+        "icon": "$(keyboard)"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newTab",
+        "title": "Agent Manager: New Tab",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newTerminalTab",
+        "title": "Agent Manager: New Terminal Tab",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newSideTerminal",
+        "title": "Agent Manager: New Sidebar Terminal Tab",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.closeTab",
+        "title": "Agent Manager: Close Tab",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newWorktree",
+        "title": "Agent Manager: Configure New Worktree",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.quickWorktree",
+        "title": "Agent Manager: New Worktree",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.openWorktree",
+        "title": "Agent Manager: Open Worktree",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.updateFromBase",
+        "title": "Agent Manager: Update from base",
+        "category": "aks-copilot",
+        "enablement": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.openPR",
+        "title": "Agent Manager: Open Pull Request",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.closeWorktree",
+        "title": "Agent Manager: Close Worktree",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.advancedWorktree",
+        "title": "Agent Manager: Configure New Worktree",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo1",
+        "title": "Agent Manager: Jump to Item 1",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo2",
+        "title": "Agent Manager: Jump to Item 2",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo3",
+        "title": "Agent Manager: Jump to Item 3",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo4",
+        "title": "Agent Manager: Jump to Item 4",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo5",
+        "title": "Agent Manager: Jump to Item 5",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo6",
+        "title": "Agent Manager: Jump to Item 6",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo7",
+        "title": "Agent Manager: Jump to Item 7",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo8",
+        "title": "Agent Manager: Jump to Item 8",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo9",
+        "title": "Agent Manager: Jump to Item 9",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.generateCommitMessage",
+        "title": "Generate Commit Message",
+        "category": "aks-copilot",
+        "icon": {
+          "light": "assets/icons/aks-light.svg",
+          "dark": "assets/icons/aks-dark.svg"
+        }
+      },
+      {
+        "command": "aks-copilot.new.explainCode",
+        "title": "Explain Code",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.fixCode",
+        "title": "Fix Code",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.improveCode",
+        "title": "Improve Code",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.addToContext",
+        "title": "Add to Context",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.terminalAddToContext",
+        "title": "Add Terminal Content to Context",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.terminalFixCommand",
+        "title": "Fix This Command",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.terminalExplainCommand",
+        "title": "Explain This Command",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.focusChatInput",
+        "title": "Focus Chat Input",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.toggleChatSearch",
+        "title": "Toggle Chat Search",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.cycleAgentMode",
+        "title": "Cycle Agent Mode",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.cyclePreviousAgentMode",
+        "title": "Cycle Previous Agent Mode",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.toggleAutoApprove",
+        "title": "Toggle Auto-Approve",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.generateTerminalCommand",
+        "title": "Generate Terminal Command",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.takeHeapSnapshot",
+        "title": "Take Heap Snapshot",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.reload",
+        "title": "Reload Config and Skills",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.browserAutomation.setBridgeToken",
+        "title": "Set Browser Bridge Token",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.browserAutomation.clearBridgeToken",
+        "title": "Clear Browser Bridge Token",
+        "category": "aks-copilot"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "aks-copilot.new.editorContextMenu",
+        "label": "aks-copilot"
+      },
+      {
+        "id": "aks-copilot.new.terminalContextMenu",
+        "label": "aks-copilot"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "aks-copilot.new.sidebarTitle.plusButtonClicked",
+          "when": "false"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.historyButtonClicked",
+          "when": "false"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.agentManagerOpen",
+          "when": "false"
+        },
+        {
+          "command": "aks-copilot.new.agentManager.advancedWorktree",
+          "when": "false"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.marketplaceButtonClicked",
+          "when": "false"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.profileButtonClicked",
+          "when": "false"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.settingsButtonClicked",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "aks-copilot.new.sidebarTitle.plusButtonClicked",
+          "group": "navigation@0",
+          "when": "view == aks-copilot.SidebarProvider && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.historyButtonClicked",
+          "group": "navigation@1",
+          "when": "view == aks-copilot.SidebarProvider && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.agentManagerOpen",
+          "group": "navigation@2",
+          "when": "view == aks-copilot.SidebarProvider && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.marketplaceButtonClicked",
+          "group": "navigation@3",
+          "when": "view == aks-copilot.SidebarProvider && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.profileButtonClicked",
+          "group": "navigation@4",
+          "when": "view == aks-copilot.SidebarProvider && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.sidebarTitle.settingsButtonClicked",
+          "group": "navigation@5",
+          "when": "view == aks-copilot.SidebarProvider && !aks-copilot.new.isCursor"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "aks-copilot.new.generateCommitMessage",
+          "group": "navigation",
+          "when": "scmProvider == git"
+        }
+      ],
+      "scm/input": [
+        {
+          "command": "aks-copilot.new.generateCommitMessage",
+          "group": "navigation",
+          "when": "scmProvider == git"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "aks-copilot.new.openInTab",
+          "group": "navigation",
+          "when": "true"
+        },
+        {
+          "command": "aks-copilot.new.plusButtonClicked",
+          "group": "navigation@0",
+          "when": "activeWebviewPanelId == aks-copilot.new.TabPanel && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.historyButtonClicked",
+          "group": "navigation@1",
+          "when": "activeWebviewPanelId == aks-copilot.new.TabPanel && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.profileButtonClicked",
+          "group": "navigation@2",
+          "when": "activeWebviewPanelId == aks-copilot.new.TabPanel && !aks-copilot.new.isCursor"
+        },
+        {
+          "command": "aks-copilot.new.settingsButtonClicked",
+          "group": "navigation@3",
+          "when": "activeWebviewPanelId == aks-copilot.new.TabPanel && !aks-copilot.new.isCursor"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "aks-copilot.new.editorContextMenu",
+          "group": "1_aks-copilot"
+        }
+      ],
+      "aks-copilot.new.editorContextMenu": [
+        {
+          "command": "aks-copilot.new.explainCode",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "aks-copilot.new.fixCode",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "aks-copilot.new.improveCode",
+          "group": "1_actions@3"
+        },
+        {
+          "command": "aks-copilot.new.addToContext",
+          "group": "1_actions@4"
+        }
+      ],
+      "terminal/context": [
+        {
+          "submenu": "aks-copilot.new.terminalContextMenu",
+          "group": "2_aks-copilot"
+        }
+      ],
+      "aks-copilot.new.terminalContextMenu": [
+        {
+          "command": "aks-copilot.new.terminalAddToContext",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "aks-copilot.new.terminalFixCommand",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "aks-copilot.new.terminalExplainCommand",
+          "group": "1_actions@3"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "aks-copilot.new.focusChatInput",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      },
+      {
+        "command": "aks-copilot.new.toggleAutoApprove",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a"
+      },
+      {
+        "command": "aks-copilot.new.generateTerminalCommand",
+        "key": "ctrl+shift+g",
+        "mac": "cmd+shift+g"
+      },
+      {
+        "command": "-workbench.actions.view.problems",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m"
+      },
+      {
+        "command": "aks-copilot.new.agentManagerOpen",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m"
+      },
+      {
+        "command": "aks-copilot.new.addToContext",
+        "key": "ctrl+k ctrl+a",
+        "mac": "cmd+k cmd+a",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.previousSession",
+        "key": "ctrl+alt+up",
+        "mac": "cmd+alt+up",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.nextSession",
+        "key": "ctrl+alt+down",
+        "mac": "cmd+alt+down",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.previousTab",
+        "key": "ctrl+alt+left",
+        "mac": "cmd+alt+left",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.nextTab",
+        "key": "ctrl+alt+right",
+        "mac": "cmd+alt+right",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.previousTerminal",
+        "key": "ctrl+shift+[",
+        "mac": "cmd+shift+[",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.nextTerminal",
+        "key": "ctrl+shift+]",
+        "mac": "cmd+shift+]",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.search",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' && !terminalFocus"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.showTerminal",
+        "key": "ctrl+/",
+        "mac": "cmd+/",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' && !aks-copilot.new.sidebarFocused"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.runScript",
+        "key": "ctrl+e",
+        "mac": "cmd+e",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' && (isMac || !terminalFocus)"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.toggleDiff",
+        "key": "ctrl+d",
+        "mac": "cmd+d",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.showShortcuts",
+        "key": "ctrl+shift+/",
+        "mac": "cmd+shift+/",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newTab",
+        "key": "ctrl+t",
+        "mac": "cmd+t",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' && !aks-copilot.new.agentManagerSideTerminalFocused"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newTerminalTab",
+        "key": "ctrl+shift+t",
+        "mac": "cmd+shift+t",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' && !aks-copilot.new.agentManagerSideTerminalFocused"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newSideTerminal",
+        "key": "ctrl+t",
+        "mac": "cmd+t",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' && aks-copilot.new.agentManagerSideTerminalFocused"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.closeTab",
+        "key": "ctrl+w",
+        "mac": "cmd+w",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.newWorktree",
+        "key": "ctrl+n",
+        "mac": "cmd+n",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.quickWorktree",
+        "key": "ctrl+shift+n",
+        "mac": "cmd+shift+n",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.openWorktree",
+        "key": "ctrl+shift+o",
+        "mac": "cmd+shift+o",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.openPR",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.closeWorktree",
+        "key": "ctrl+shift+w",
+        "mac": "cmd+shift+w",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo1",
+        "key": "ctrl+1",
+        "mac": "cmd+1",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo2",
+        "key": "ctrl+2",
+        "mac": "cmd+2",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo3",
+        "key": "ctrl+3",
+        "mac": "cmd+3",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo4",
+        "key": "ctrl+4",
+        "mac": "cmd+4",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo5",
+        "key": "ctrl+5",
+        "mac": "cmd+5",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo6",
+        "key": "ctrl+6",
+        "mac": "cmd+6",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo7",
+        "key": "ctrl+7",
+        "mac": "cmd+7",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo8",
+        "key": "ctrl+8",
+        "mac": "cmd+8",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.agentManager.jumpTo9",
+        "key": "ctrl+9",
+        "mac": "cmd+9",
+        "when": "activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel'"
+      },
+      {
+        "command": "aks-copilot.new.cycleAgentMode",
+        "key": "ctrl+.",
+        "mac": "cmd+.",
+        "when": "aks-copilot.new.sidebarFocused || activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' || activeWebviewPanelId == 'aks-copilot.new.TabPanel'"
+      },
+      {
+        "command": "aks-copilot.new.cyclePreviousAgentMode",
+        "key": "ctrl+shift+.",
+        "mac": "cmd+shift+.",
+        "when": "aks-copilot.new.sidebarFocused || activeWebviewPanelId == 'aks-copilot.new.AgentManagerPanel' || activeWebviewPanelId == 'aks-copilot.new.TabPanel'"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.cancelSuggestions",
+        "key": "escape",
+        "when": "editorTextFocus && !editorTabMovesFocus && !inSnippetMode && aks-copilot.new.autocomplete.hasSuggestions"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.generateSuggestions",
+        "key": "ctrl+l",
+        "mac": "cmd+l",
+        "when": "editorTextFocus && !editorTabMovesFocus && !inSnippetMode && aks-copilot.autocomplete.enableSmartInlineTaskKeybinding && !github.copilot.completions.enabled"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.showIncompatibilityExtensionPopup",
+        "key": "ctrl+l",
+        "mac": "cmd+l",
+        "when": "editorTextFocus && !editorTabMovesFocus && !inSnippetMode && aks-copilot.autocomplete.enableSmartInlineTaskKeybinding && github.copilot.completions.enabled"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.nextEdit.acceptOrJump",
+        "key": "tab",
+        "when": "editorTextFocus && !editorTabMovesFocus && !inSnippetMode && !suggestWidgetVisible && aks-copilot.nextEdit.hasPendingSuggestion"
+      },
+      {
+        "command": "aks-copilot.new.autocomplete.nextEdit.dismiss",
+        "key": "escape",
+        "when": "editorTextFocus && !editorTabMovesFocus && !inSnippetMode && aks-copilot.nextEdit.hasPendingSuggestion"
+      }
+    ],
+    "configuration": {
+      "title": "aks-copilot",
+      "properties": {
+        "aks-copilot.new.language": {
+          "type": "string",
+          "default": "",
+          "description": "Override the UI language for aks-copilot (e.g. en, de, ja). Empty means use VS Code's display language.",
+          "enum": [
+            "",
+            "en",
+            "zh",
+            "zht",
+            "ko",
+            "de",
+            "es",
+            "fr",
+            "da",
+            "ja",
+            "pl",
+            "ru",
+            "ar",
+            "no",
+            "br",
+            "th",
+            "bs",
+            "tr",
+            "nl",
+            "uk",
+            "it",
+            "fa"
+          ],
+          "enumDescriptions": [
+            "Auto (VS Code language)",
+            "English",
+            "简体中文",
+            "繁體中文",
+            "한국어",
+            "Deutsch",
+            "Español",
+            "Français",
+            "Dansk",
+            "日本語",
+            "Polski",
+            "Русский",
+            "العربية",
+            "Norsk",
+            "Português (Brasil)",
+            "ภาษาไทย",
+            "Bosanski",
+            "Türkçe",
+            "Nederlands",
+            "Українська",
+            "Italiano",
+            "فارسی"
+          ]
+        },
+        "aks-copilot.new.languageCommitMessage": {
+          "type": "string",
+          "default": "sync",
+          "description": "Language used for AI-generated commit messages. Choose 'sync' to follow the aks-copilot UI language, or select a specific language.",
+          "enum": [
+            "sync",
+            "en",
+            "zh",
+            "zht",
+            "ko",
+            "de",
+            "es",
+            "fr",
+            "da",
+            "ja",
+            "pl",
+            "ru",
+            "ar",
+            "no",
+            "br",
+            "th",
+            "bs",
+            "tr",
+            "nl",
+            "uk",
+            "it",
+            "fa"
+          ],
+          "enumDescriptions": [
+            "跟随界面语言 (Sync with UI language)",
+            "English",
+            "简体中文",
+            "繁體中文",
+            "한국어",
+            "Deutsch",
+            "Español",
+            "Français",
+            "Dansk",
+            "日本語",
+            "Polski",
+            "Русский",
+            "العربية",
+            "Norsk",
+            "Português (Brasil)",
+            "ภาษาไทย",
+            "Bosanski",
+            "Türkçe",
+            "Nederlands",
+            "Українська",
+            "Italiano",
+            "فارسی"
+          ]
+        },
+        "aks-copilot.new.model.providerID": {
+          "type": "string",
+          "default": "kilo",
+          "description": "Default model provider ID for new sessions"
+        },
+        "aks-copilot.new.model.modelID": {
+          "type": "string",
+          "default": "aks-copilot-auto/free",
+          "description": "Default model ID for new sessions"
+        },
+        "aks-copilot.new.model.smallModel": {
+          "type": "string",
+          "description": "Lightweight model for title generation, commit message generation, branch naming, and other quick tasks, as provider/model (for example devpass/codestral). When unset, the connected provider's small or chat model is used."
+        },
+        "aks-copilot.new.autocomplete.model": {
+          "type": "string",
+          "description": "Model to use for inline autocomplete suggestions, as provider/model (for example devpass/codestral). Any connected provider is accepted. If unset, the recommended default is used."
+        },
+        "aks-copilot.new.autocomplete.provider": {
+          "type": "string",
+          "description": "Provider to use for inline autocomplete suggestions. Any connected provider is accepted. If unset, aks_copilot Gateway is used."
+        },
+        "aks-copilot.new.autocomplete.enableAutoTrigger": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic inline completion suggestions"
+        },
+        "aks-copilot.new.autocomplete.enableSmartInlineTaskKeybinding": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable smart inline task keybinding"
+        },
+        "aks-copilot.new.autocomplete.enableChatAutocomplete": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable chat textarea autocomplete"
+        },
+        "aks-copilot.new.agentManager.autoBranchNaming": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Automatically name new Agent Manager branches when the conversation describes a clear task. Explicitly named and published branches are never renamed."
+        },
+        "aks-copilot.new.agentManager.branchPrefix": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Prefix for automatically named Agent Manager branches, for example 'marius/' or 'feature/'. Explicit branch names are unchanged."
+        },
+        "aks-copilot.new.agentManager.worktreePool": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Pre-warm a ready worktree in the background so new Agent Manager sessions start faster. Uses extra disk space equal to one checkout per open project. Turn off to create worktrees only on demand."
+        },
+        "aks-copilot.new.experimental.multiProject": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Allow Agent Manager to manage sessions and worktrees across multiple repositories as projects. The current workspace repository is always the default project; additional projects can be added and persist across restarts."
+        },
+        "aks-copilot.new.experimental.browserAutomation": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Enable the experimental Integrated Browser panel and browser_open tool in Agent Manager."
+        },
+        "aks-copilot.new.experimental.claudeMigration": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Experimental one-time import of supported global Claude Code instructions, simple skills, and disabled MCP definitions into aks_copilot. The original Claude files are never changed."
+        },
+        "aks-copilot.new.agentManager.terminalButtonDestination": {
+          "type": "string",
+          "scope": "application",
+          "default": "agentManager",
+          "enum": [
+            "vscode",
+            "agentManager"
+          ],
+          "enumDescriptions": [
+            "Open or focus the VS Code integrated terminal.",
+            "Open or focus an embedded terminal in the Agent Manager side panel."
+          ],
+          "description": "Default destination for the Agent Manager terminal button and Focus Terminal keyboard shortcut. The terminal button's dropdown remembers its own choice per Agent Manager panel; this setting only applies to panels that never picked one."
+        },
+        "aks-copilot.new.indexing.showButtonWhenDisabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Show the codebase indexing button below the prompt while indexing is disabled."
+        },
+        "aks-copilot.new.claudeCodeCompat": {
+          "type": "boolean",
+          "default": false,
+          "description": "Load CLAUDE.md instructions and skills from your Claude Code configuration directory into aks_copilot sessions. Enable this if you want aks_copilot to use your Claude Code instructions and skills."
+        },
+        "aks-copilot.new.extraCaCerts": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to a PEM file containing extra CA certificates to trust when the aks_copilot backend makes HTTPS requests (sets NODE_EXTRA_CA_CERTS on the CLI process). Use this if you're behind a corporate proxy that performs SSL inspection. Leave empty to rely on the OS trust store."
+        },
+        "aks-copilot.new.autoApprove.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Start aks-copilot with the main auto-approve toggle enabled. When enabled, permission prompts are approved automatically. Sandbox escalation prompts are always excluded."
+        },
+        "aks-copilot.new.maxCost": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Show a non-blocking alert when a session exceeds this USD amount. Use whole dollars; set to 0 to disable."
+        },
+        "aks-copilot.new.fontSize": {
+          "type": "number",
+          "default": 13,
+          "minimum": 10,
+          "maximum": 24,
+          "description": "Font size in pixels for the aks-copilot webview UI."
+        },
+        "aks-copilot.new.browserAutomation.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable browser automation powered by Patchright. When enabled, the AI agent can interact with web pages in a visible Chrome window."
+        },
+        "aks-copilot.new.browserAutomation.mode": {
+          "type": "string",
+          "default": "builtin",
+          "enum": [
+            "builtin",
+            "external"
+          ],
+          "enumDescriptions": [
+            "Use the bundled Patchright browser for automation.",
+            "Connect to your own Chromium browser (Vivaldi) through the Playwright Extension bridge. Install the Playwright Extension in that browser and set its token from the command palette."
+          ],
+          "description": "Which browser browser automation and browser-backed web search should use."
+        },
+        "aks-copilot.new.browserAutomation.useSystemChrome": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use your system's installed Chrome browser instead of downloading a separate Chromium instance."
+        },
+        "aks-copilot.new.browserAutomation.headless": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run browser automation in headless mode (no visible window). When disabled, you can watch the agent interact with the browser."
+        },
+        "aks-copilot.new.browserAutomation.backend": {
+          "type": "string",
+          "default": "cua",
+          "enum": [
+            "cua",
+            "patchright",
+            "nodriver"
+          ],
+          "enumDescriptions": [
+            "CUA driver: native background delivery that does not move your pointer or steal focus. Preferred.",
+            "Bundled Patchright runtime (Playwright-compatible, Chromium only).",
+            "Vendored nodriver runtime driving your installed Chrome/Chromium through a persistent tab. Requires Python 3.10+."
+          ],
+          "description": "Runtime that powers browser automation. CUA is preferred because its background delivery is non-disruptive. There is no fallback: the selected backend is used or reports an error."
+        },
+        "aks-copilot.new.searchBackend": {
+          "type": "string",
+          "default": "cua",
+          "enum": [
+            "cua",
+            "browser",
+            "nodriver"
+          ],
+          "enumDescriptions": [
+            "CUA driver: the agent searches with CUA's background browser tools. Preferred.",
+            "Attach to your own Chromium browser (Vivaldi) over CDP via External browser mode.",
+            "Launch your installed Chrome/Chromium with nodriver and search from a scratch tab."
+          ],
+          "description": "Backend used for browser-backed web search. CUA is preferred because its background delivery is non-disruptive. There is no fallback: the selected backend is used or reports an error."
+        },
+        "aks-copilot.new.cua.driverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the cua-driver executable. Leave empty to use the binary built into bin/ (node script/cua-driver/build.mjs), then CUA_DRIVER_PATH, then PATH."
+        },
+        "aks-copilot.new.cua.permissionMode": {
+          "type": "string",
+          "default": "standard",
+          "enum": [
+            "standard",
+            "bounded",
+            "unrestricted"
+          ],
+          "enumDescriptions": [
+            "Promptless default for normal automation.",
+            "Admit only the tools and resources in a reviewed capability manifest.",
+            "No approval gates. Requires the driver's dangerous acknowledgement."
+          ],
+          "description": "CUA driver permission mode passed as CUA_DRIVER_PERMISSION_MODE."
+        },
+        "aks-copilot.new.cua.telemetry": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow the CUA driver to send its content-free product telemetry. Off by default."
+        },
+        "aks-copilot.new.nodriver.interpreter": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the Python 3.10+ interpreter used by the nodriver backend. Leave empty to use aks_nodriver_python or python3/python on PATH."
+        },
+        "aks-copilot.new.nodriver.chromePath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the Chrome/Chromium executable used by the nodriver backend. Leave empty to let nodriver autodetect your installed browser."
+        },
+        "aks-copilot.new.agentManager.browser.useSystemChrome": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Use system-installed Google Chrome for the Integrated Browser. Disable only when a compatible Playwright Chromium browser is already installed."
+        },
+        "aks-copilot.new.searchViaBrowser": {
+          "type": "boolean",
+          "default": false,
+          "description": "Search the web through your own Vivaldi browser instead of the built-in web search. Requires External browser mode."
+        },
+        "aks-copilot.new.searchEngine": {
+          "type": "string",
+          "default": "google",
+          "enum": [
+            "google",
+            "bing",
+            "duckduckgo",
+            "brave",
+            "custom"
+          ],
+          "enumDescriptions": [
+            "Google",
+            "Bing",
+            "DuckDuckGo",
+            "Brave Search",
+            "Custom search URL template"
+          ],
+          "description": "Search engine used for browser-backed web search."
+        },
+        "aks-copilot.new.searchEngineCustomUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Custom search URL template for browser-backed web search. Use %s as the query placeholder, for example https://example.com/search?q=%s."
+        },
+        "aks-copilot.new.attention.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Play sounds when sessions complete, error, or need input"
+        },
+        "aks-copilot.new.attention.notifications": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show VS Code notifications when aks_copilot completes a task or needs input. Notifications are suppressed while a aks_copilot panel is active."
+        },
+        "aks-copilot.new.attention.OSNotifications": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show native OS notification alerts when aks_copilot completes a task or needs input while VS Code is not active."
+        },
+        "aks-copilot.new.attention.sound": {
+          "type": "string",
+          "default": "default",
+          "enum": [
+            "default",
+            "system",
+            "alert-01",
+            "alert-02",
+            "alert-03",
+            "alert-04",
+            "alert-05",
+            "alert-06",
+            "alert-07",
+            "alert-08",
+            "alert-09",
+            "alert-10",
+            "bip-bop-01",
+            "bip-bop-02",
+            "bip-bop-03",
+            "bip-bop-04",
+            "bip-bop-05",
+            "bip-bop-06",
+            "bip-bop-07",
+            "bip-bop-08",
+            "bip-bop-09",
+            "bip-bop-10",
+            "staplebops-01",
+            "staplebops-02",
+            "staplebops-03",
+            "staplebops-04",
+            "staplebops-05",
+            "staplebops-06",
+            "staplebops-07",
+            "nope-01",
+            "nope-02",
+            "nope-03",
+            "nope-04",
+            "nope-05",
+            "nope-06",
+            "nope-07",
+            "nope-08",
+            "nope-09",
+            "nope-10",
+            "nope-11",
+            "nope-12",
+            "yup-01",
+            "yup-02",
+            "yup-03",
+            "yup-04",
+            "yup-05",
+            "yup-06"
+          ],
+          "description": "Use different sounds for completion, input, and errors, or choose one sound for every event"
+        },
+        "aks-copilot.new.showTaskTimeline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the task timeline graph in the chat header"
+        },
+        "aks-copilot.new.showTokenThroughput": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show tokens-per-second (prompt-processing / text-generation) badges on assistant messages and the task header"
+        },
+        "aks-copilot.new.showAutoApprovalReason": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a line on tool calls explaining why they were auto-approved (matched rule, agent default, YOLO mode, etc.)"
+        },
+        "aks-copilot.new.chat.shiftTabCyclesVariant": {
+          "type": "boolean",
+          "default": true,
+          "description": "Cycle through reasoning effort variants with Shift+Tab in prompt inputs. Disable to keep Shift+Tab for keyboard focus navigation."
+        },
+        "aks-copilot.new.agentManager.pushFixes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Agent Manager: when you send pull request CI failures or review comments to the agent, or update a worktree from its base, ask the agent to commit and push so the pull request updates. Permission prompts still apply. Disable to keep commits manual."
+        },
+        "aks-copilot.new.agentWorkStyle": {
+          "type": "string",
+          "scope": "application",
+          "default": "unset",
+          "enum": [
+            "unset",
+            "human-in-the-loop",
+            "autonomous",
+            "skipped"
+          ],
+          "enumDescriptions": [
+            "Show work style onboarding so you can choose again",
+            "Human in the Loop: review agent actions as they happen",
+            "High autonomy: let aks_copilot take most actions with fewer interruptions",
+            "Onboarding was skipped without changing work style settings"
+          ],
+          "description": "Preferred agent work style. Set to Unset to show the onboarding flow again."
+        },
+        "aks-copilot.new.diff.renderMarkdown": {
+          "type": "boolean",
+          "default": false,
+          "description": "Render Markdown files in aks_copilot diff viewers by default. Toggle this from a Markdown file header in the diff viewer."
+        },
+        "aks-copilot.new.diff.style": {
+          "type": "string",
+          "enum": [
+            "unified",
+            "split"
+          ],
+          "description": "Remembered unified/split choice for aks_copilot diff viewers. Set automatically the first time you toggle the style in a diff viewer."
+        }
+      }
+    }
+  },
+  "enabledApiProposals": [
+    "agentSessionsWorkspace",
+    "agentsWindowConfiguration",
+    "chatDebug",
+    "chatHooks",
+    "envIsConnectionMetered",
+    "extensionsAny",
+    "newSymbolNamesProvider",
+    "interactive",
+    "codeActionAI",
+    "activeComment",
+    "commentReveal",
+    "contribCommentThreadAdditionalMenu",
+    "contribCommentsViewThreadMenus",
+    "contribChatEditorInlineGutterMenu",
+    "documentFiltersExclusive",
+    "embeddings",
+    "findTextInFiles",
+    "findTextInFiles2",
+    "languageModelToolSupportsModel",
+    "findFiles2",
+    "textSearchProvider",
+    "terminalDataWriteEvent",
+    "terminalExecuteCommandEvent",
+    "terminalSelection",
+    "terminalQuickFixProvider",
+    "mappedEditsProvider",
+    "aiRelatedInformation",
+    "aiSettingsSearch",
+    "chatParticipantAdditions",
+    "defaultChatParticipant",
+    "contribSourceControlInputBoxMenu",
+    "authLearnMore",
+    "testObserver",
+    "aiTextSearchProvider",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "contribDebugCreateConfiguration",
+    "chatReferenceDiagnostic",
+    "textSearchProvider2",
+    "chatReferenceBinaryData",
+    "languageModelSystem",
+    "languageModelCapabilities",
+    "languageModelPricing",
+    "inlineCompletionsAdditions",
+    "chatStatusItem",
+    "chatInputNotification",
+    "taskProblemMatcherStatus",
+    "contribLanguageModelToolSets",
+    "textDocumentChangeReason",
+    "resolvers",
+    "taskExecutionTerminal",
+    "dataChannels",
+    "languageModelThinkingPart",
+    "chatSessionsProvider",
+    "devDeviceId",
+    "contribEditorContentMenu",
+    "chatPromptFiles",
+    "mcpServerDefinitions",
+    "tabInputMultiDiff",
+    "workspaceTrust",
+    "environmentPower",
+    "terminalTitle",
+    "toolInvocationApproveCombination",
+    "chatSessionCustomizationProvider"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  }
+}

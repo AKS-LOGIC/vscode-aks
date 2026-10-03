@@ -52,30 +52,8 @@ if [ -d "$TARGET_DIR" ]; then
 			}
 		" 2>/dev/null || true
 	fi
-	# Propagate AKS Agent (copilot + tokenguard)
-	COPILOT_TARGET="$TARGET_DIR/resources/app/extensions/copilot"
-	if [ -d "$COPILOT_TARGET" ]; then
-		echo "[3/3] Compiling AKS Agent..."
-		npm --prefix extensions/copilot run compile
-		echo "[3/3] Propagating AKS Agent to $COPILOT_TARGET..."
-		if [ -w "$COPILOT_TARGET" ]; then
-			cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/"
-			cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/"
-			cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/"
-			mkdir -p "$COPILOT_TARGET/out"
-			cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/"
-			cp extensions/copilot/package.json "$COPILOT_TARGET/"
-		else
-			sudo -n cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/" || sudo cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/"
-			sudo -n cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/" || sudo cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/"
-			sudo -n cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/" || sudo cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/"
-			sudo -n mkdir -p "$COPILOT_TARGET/out" || sudo mkdir -p "$COPILOT_TARGET/out"
-			sudo -n cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/" || sudo cp -r extensions/copilot/out/* "$COPILOT_TARGET/out/"
-			sudo -n cp extensions/copilot/package.json "$COPILOT_TARGET/" || sudo cp extensions/copilot/package.json "$COPILOT_TARGET/"
-			sudo -n mkdir -p "$COPILOT_TARGET/node_modules/@github/copilot" 2>/dev/null || true
-			sudo -n touch "$COPILOT_TARGET/node_modules/@github/copilot/shims.txt" 2>/dev/null || true
-		fi
-	fi
+	# Propagate the aks-copilot built-in extension (and retire GitHub Copilot).
+	"$ROOT/scripts/aks-propagate.sh" "$TARGET_DIR/resources/app" --build
 else
 	echo "[3/3] $TARGET_DIR not found, skipping direct file propagation."
 fi
@@ -85,16 +63,8 @@ PKG_SRC="$ROOT/packaging/arch/src/VSCode-linux-x64/resources/app/out"
 if [ -d "$PKG_SRC" ]; then
 	cp -r out-vscode/* "$PKG_SRC/"
 fi
-PKG_COPILOT="$ROOT/packaging/arch/src/VSCode-linux-x64/resources/app/extensions/copilot"
-if [ -d "$PKG_COPILOT" ]; then
-	cp -r extensions/copilot/dist/* "$PKG_COPILOT/dist/"
-	cp -r extensions/copilot/tokenguard "$PKG_COPILOT/"
-	cp -r extensions/copilot/assets/* "$PKG_COPILOT/assets/"
-	mkdir -p "$PKG_COPILOT/out"
-	cp -r extensions/copilot/out/* "$PKG_COPILOT/out/"
-	cp extensions/copilot/package.json "$PKG_COPILOT/"
-fi
-
+# Sync the aks-copilot extension into the packaging source tree too.
+"$ROOT/scripts/aks-propagate.sh" "$ROOT/packaging/arch/src/VSCode-linux-x64/resources/app"
 echo ""
 echo "========================================================"
 echo " ✓ Done! Changes hot-reloaded into $TARGET_DIR."

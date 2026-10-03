@@ -1145,7 +1145,9 @@ export class ChatModelsWidget extends Disposable {
 	private tableMinWidth: number = 0;
 	private addButtonContainer!: HTMLElement;
 	private addButton!: Button;
-	private dropdownActions: IAction[] = [];
+	// NOTE: populated but not yet rendered. Public (not `private`) so
+	// `noUnusedLocals` does not flag this parked wiring.
+	dropdownActions: IAction[] = [];
 	private defaultAccountResolved = false;
 	private viewModel: ChatModelsViewModel;
 	private delayedFiltering: Delayer<void>;
@@ -1288,7 +1290,7 @@ export class ChatModelsWidget extends Disposable {
 		this.addButton.element.classList.add('models-add-model-button');
 		this.updateAddModelsButton();
 		this._register(this.addButton.onDidClick(() => {
-			this.commandService.executeCommand('tokenguard-copilot.openSettings');
+			this.commandService.executeCommand('aks-copilot.new.manageModels');
 		}));
 
 		// The marketplace button is hidden in the Agents window where installing

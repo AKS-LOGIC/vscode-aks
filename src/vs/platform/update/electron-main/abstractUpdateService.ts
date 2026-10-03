@@ -468,6 +468,13 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 	async checkForUpdates(explicit: boolean): Promise<void> {
 		this.logService.trace('update#checkForUpdates, state = ', this.state.type);
 
+		// AKS fork: never contact the update server. Updates are disabled when no
+		// `updateUrl` is configured (product.json intentionally omits it).
+		if (this._disabledPermanently || !this.productService.updateUrl) {
+			this.logService.info('update#checkForUpdates - updates are disabled');
+			return;
+		}
+
 		if (this.state.type !== StateType.Idle) {
 			return;
 		}
@@ -638,6 +645,12 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 	}
 
 	async isLatestVersion(commit?: string, token: CancellationToken = CancellationToken.None): Promise<boolean | undefined> {
+		// AKS fork: no update server is contacted when no `updateUrl` is configured.
+		if (this._disabledPermanently || !this.productService.updateUrl) {
+			this.logService.info('update#isLatestVersion - updates are disabled');
+			return undefined;
+		}
+
 		if (this.meteredConnectionService.isConnectionMetered) {
 			this.logService.info('update#isLatestVersion - skipping automatic check because connection is metered');
 			return undefined;

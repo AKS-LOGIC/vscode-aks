@@ -199,7 +199,7 @@ export interface IProductConfiguration {
 	};
 
 	readonly removeTelemetryMachineId?: boolean;
-	readonly enabledTelemetryLevels?: { error: boolean; usage: boolean };
+	readonly enabledTelemetryLevels?: { error: boolean; usage: boolean; crash?: boolean };
 	readonly enableTelemetry?: boolean;
 	readonly openToWelcomeMainPage?: boolean;
 	readonly aiConfig?: {

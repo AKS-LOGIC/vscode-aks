@@ -1,0 +1,55 @@
+// aks-copilot i18n chunk for ko (5).
+
+export const part04 = {
+  "settings.aboutaks-copilot.status.connected": "연결됨",
+  "settings.aboutaks-copilot.status.connecting": "연결 중...",
+  "settings.aboutaks-copilot.status.disconnected": "연결 끊김",
+  "settings.aboutaks-copilot.status.error": "오류",
+  "settings.aboutaks-copilot.cliServer": "CLI 서버",
+  "settings.aboutaks-copilot.status.label": "상태:",
+  "settings.aboutaks-copilot.port.label": "포트:",
+  "settings.aboutaks-copilot.versionInfo": "버전 정보",
+  "settings.aboutaks-copilot.version.label": "버전:",
+  "settings.aboutaks-copilot.community": "커뮤니티 및 지원",
+  "settings.aboutaks-copilot.feedback.prefix": "질문이나 피드백이 있으시면 다음에서 이슈를 열어주세요",
+  "settings.aboutaks-copilot.feedback.or": "또는",
+  "settings.aboutaks-copilot.support.prefix": "결제 또는 계정 관련 문의는 고객 지원팀에 문의하세요",
+  "settings.aboutaks-copilot.resetSettings.title": "설정 초기화",
+  "settings.aboutaks-copilot.resetSettings.description":
+    "이 기능은 VS Code 확장 프로그램 전용 설정만 기본값으로 초기화합니다. 모드 및 자동 승인 규칙과 같이 CLI와 공유되는 설정은 CLI 구성에 저장되며 초기화되지 않습니다.",
+  "settings.aboutaks-copilot.resetSettings.button": "모든 설정 초기화",
+  "settings.aboutaks-copilot.resetSettings.notificationsButton": "Reset Read Notifications",
+  "settings.aboutaks-copilot.settingsTransfer.title": "설정 이전",
+  "settings.aboutaks-copilot.settingsTransfer.description":
+    "VS Code 인스턴스 간에 설정을 전송하려면 내보내기 또는 가져오기하세요.",
+  "settings.aboutaks-copilot.exportSettings": "내보내기",
+  "settings.aboutaks-copilot.importSettings": "가져오기",
+  "settings.aboutaks-copilot.importSettings.invalidJson":
+    "유효하지 않은 JSON 파일입니다. 올바른 설정 파일을 선택해 주세요.",
+  "settings.aboutaks-copilot.importSettings.invalidConfig": "파일에 유효한 aks_copilot 설정이 포함되어 있지 않습니다.",
+  "settings.aboutaks-copilot.importSettings.tooLarge": "파일이 너무 큽니다. 설정 파일은 1 MB 이하여야 합니다.",
+  "settings.aboutaks-copilot.importSettings.newerVersion":
+    "이 파일은 더 최신 버전의 aks_copilot에서 내보낸 것입니다. 일부 설정이 무시될 수 있습니다.",
+  "settings.aboutaks-copilot.importSettings.success": "설정을 가져왔습니다. 위의 변경 사항을 확인한 후 저장을 클릭하세요.",
+  "settings.aboutaks-copilot.telemetry.title": "원격 측정",
+  "settings.aboutaks-copilot.telemetry.description":
+    '원격 측정은 VS Code에 내장된 원격 측정 설정으로 제어됩니다. 비활성화하려면 설정 > 원격 측정 > 원격 측정 수준으로 이동하여 "off"로 설정하세요. 변경 사항을 적용하려면 VS Code를 다시 시작하세요.',
+  "settings.aboutaks-copilot.telemetry.openSettings": "원격 측정 설정 열기",
+  "settings.agentBehaviour.subtab.agents": "에이전트",
+  "settings.agentBehaviour.subtab.mcpServers": "MCP 서버",
+  "settings.agentBehaviour.subtab.rules": "규칙",
+  "settings.agentBehaviour.subtab.workflows": "워크플로",
+  "settings.agentBehaviour.subtab.skills": "스킬",
+  "settings.browser.description":
+    "Playwright 기반의 내장 브라우저 자동화를 구성합니다. aks_copilot는 세션에서 웹 페이지를 탐색하고 상호 작용하며 스크린샷을 찍을 수 있습니다.",
+  "settings.browser.enable.title": "브라우저 자동화 활성화",
+  "settings.browser.enable.description": "Playwright MCP 서버를 CLI 백엔드에 등록합니다.",
+  "settings.browser.systemChrome.title": "시스템 Chrome 사용",
+  "settings.browser.systemChrome.description": "별도의 Chromium 인스턴스 대신 설치된 Chrome 브라우저를 사용합니다.",
+  "settings.browser.headless.title": "헤드리스 모드",
+  "settings.browser.headless.description": "헤드리스 모드로 실행합니다 (브라우저 창이 표시되지 않음).",
+  "settings.language.description": 'aks-copilot UI의 언어를 선택하세요. "자동"은 VS Code 표시 언어를 사용합니다.',
+  "settings.language.auto": "자동 (VS Code 언어)",
+  "settings.language.current": "현재:",
+  "common.add": "추가",
+}

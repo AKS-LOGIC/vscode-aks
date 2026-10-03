@@ -15,10 +15,8 @@ export class OneDataSystemWebAppender extends AbstractOneDataSystemAppender {
 	) {
 		super(isInternalTelemetry, eventPrefix, defaultData, iKeyOrClientFactory);
 
-		// If we cannot fetch the endpoint it means it is down and we should not send any telemetry.
-		// This is most likely due to ad blockers
-		fetch(this.endPointHealthUrl, { method: 'GET' }).catch(err => {
-			this._aiCoreOrKey = undefined;
-		});
+		// AKS fork: the health probe to `mobile.events.data.microsoft.com` was removed.
+		// The shipped appender never creates a sender (see AbstractOneDataSystemAppender),
+		// so there is no endpoint to probe and no Microsoft telemetry endpoint to contact.
 	}
 }

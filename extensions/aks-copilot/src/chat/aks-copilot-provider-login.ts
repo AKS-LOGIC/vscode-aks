@@ -1,0 +1,169 @@
+/**
+ * Provider login / credential entry for aks-copilot.
+ *
+ * Presents the engine's own authentication methods for a provider and lets the
+ * user supply an API key (or OAuth inputs) from a native quick pick + input
+ * boxes, then persists the credential through the engine's auth API.
+ */
+
+import * as vscode from "vscode"
+import type { aks_copilot_connection_service } from "../services/cli-backend"
+
+interface auth_prompt {
+	readonly type?: string
+	readonly key: string
+	readonly message?: string
+	readonly placeholder?: string
+	readonly options?: ReadonlyArray<{ readonly label?: string; readonly value?: string }>
+}
+
+interface auth_method {
+	readonly type: "oauth" | "api"
+	readonly label: string
+	readonly prompts?: readonly auth_prompt[]
+}
+
+interface auth_client {
+	readonly provider: {
+		auth(input: unknown, options: unknown): Promise<{ data?: Record<string, readonly auth_method[]> }>
+		readonly oauth: {
+			authorize(input: unknown, options: unknown): Promise<{ data?: { url?: string; method?: string } }>
+			callback(input: unknown, options: unknown): Promise<{ data?: unknown }>
+		}
+	}
+	readonly auth: {
+		set(input: unknown, options: unknown): Promise<{ error?: unknown }>
+	}
+}
+
+function workspace_directory(): string {
+	return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+}
+
+/** Gather values for an auth method's prompt list. */
+async function collect_inputs(method: auth_method): Promise<Record<string, string> | undefined> {
+	const inputs: Record<string, string> = {}
+	for (const prompt of method.prompts ?? []) {
+		if (prompt.type === "select" && prompt.options?.length) {
+			const picked = await vscode.window.showQuickPick(
+				prompt.options.map((option) => ({
+					label: option.label ?? option.value ?? "",
+					value: option.value ?? option.label ?? "",
+				})),
+				{ title: prompt.message },
+			)
+			if (!picked) return undefined
+			inputs[prompt.key] = picked.value
+			continue
+		}
+		const answer = await vscode.window.showInputBox({
+			title: prompt.message,
+			placeHolder: prompt.placeholder,
+			ignoreFocusOut: true,
+		})
+		if (answer === undefined) return undefined
+		inputs[prompt.key] = answer
+	}
+	return inputs
+}
+
+async function login_api(client: auth_client, providerID: string, method: auth_method): Promise<boolean> {
+	let key: string | undefined
+	if (method.prompts?.length) {
+		const inputs = await collect_inputs(method)
+		if (inputs === undefined) return false
+		key = inputs[method.prompts[0].key] ?? Object.values(inputs)[0]
+	} else {
+		key = await vscode.window.showInputBox({
+			title: `API key for ${providerID}`,
+			prompt: method.label,
+			password: true,
+			ignoreFocusOut: true,
+		})
+	}
+	if (!key) {
+		return false
+	}
+	const { error } = await client.auth.set({ providerID, auth: { type: "api", key } })
+	if (error) {
+		throw new Error(`Could not save the key: ${String(error)}`)
+	}
+	return true
+}
+
+async function login_oauth(client: auth_client, providerID: string, method: auth_method, method_id: number): Promise<boolean> {
+	const inputs = await collect_inputs(method)
+	if (inputs === undefined) return false
+	const { data } = await client.provider.oauth.authorize({ providerID, method: method_id, inputs })
+	if (!data?.url) {
+		throw new Error("The engine did not return an authorization URL.")
+	}
+	await vscode.env.openExternal(vscode.Uri.parse(data.url))
+	if (data.method === "code") {
+		const code = await vscode.window.showInputBox({
+			title: `Finish signing in to ${providerID}`,
+			prompt: "Paste the authorization code",
+			ignoreFocusOut: true,
+		})
+		if (!code) return false
+		await client.provider.oauth.callback({ providerID, method: method_id, code })
+	}
+	return true
+}
+
+export async function aks_copilot_login_provider(
+	connection_service: aks_copilot_connection_service,
+): Promise<void> {
+	const directory = workspace_directory()
+	let client: Awaited<ReturnType<aks_copilot_connection_service["getClientAsync"]>>
+	try {
+		client = await connection_service.getClientAsync(directory)
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		void vscode.window.showErrorMessage(`aks-copilot could not reach its engine: ${message}`)
+		return
+	}
+	const engine = client as never as auth_client
+	const { data } = await engine.provider.auth({ directory }, { throwOnError: true }).catch(() => ({ data: undefined }))
+	const entries = Object.entries(data ?? {}).filter(([, methods]) => methods.length > 0)
+	if (!entries.length) {
+		void vscode.window.showInformationMessage("aks-copilot: no providers expose login methods.")
+		return
+	}
+
+	const provider_pick = await vscode.window.showQuickPick(
+		entries.map(([id, methods]) => ({
+			label: id,
+			description: methods.map((method) => method.label).join(", "),
+			id,
+			methods,
+		})),
+		{ title: "aks-copilot: sign in to a provider", placeHolder: "Select a provider" },
+	)
+	if (!provider_pick) return
+
+	let method_index = 0
+	let method = provider_pick.methods[0]
+	if (provider_pick.methods.length > 1) {
+		const method_pick = await vscode.window.showQuickPick(
+			provider_pick.methods.map((entry, index) => ({ label: entry.label, description: entry.type, index })),
+			{ title: `Sign in to ${provider_pick.id}` },
+		)
+		if (!method_pick) return
+		method_index = method_pick.index
+		method = provider_pick.methods[method_pick.index]
+	}
+
+	try {
+		const done =
+			method.type === "api"
+				? await login_api(engine, provider_pick.id, method)
+				: await login_oauth(engine, provider_pick.id, method, method_index)
+		if (done) {
+			void vscode.window.showInformationMessage(`aks-copilot: credentials saved for ${provider_pick.id}.`)
+		}
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		void vscode.window.showErrorMessage(`aks-copilot sign-in failed for ${provider_pick.id}: ${message}`)
+	}
+}

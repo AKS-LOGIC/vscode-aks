@@ -275,7 +275,7 @@ export async function createAgentHostTelemetryService(options: IAgentHostTelemet
 
 	const telemetryService = TelemetryService.createWithLevel({
 		appenders,
-		sendErrorTelemetry: true,
+		sendErrorTelemetry: false,
 		commonProperties,
 		piiPaths: getPiiPathsFromEnvironment(environmentService),
 		telemetryLevel: initialTelemetryLevel,

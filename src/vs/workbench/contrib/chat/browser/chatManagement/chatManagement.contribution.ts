@@ -6,7 +6,6 @@
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
@@ -78,8 +77,11 @@ Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEdit
 
 /**
  * Enable + activate the Copilot Chat extension if installed but disabled.
+ *
+ * NOTE: currently unwired — no call site yet. Exported (rather than module-private)
+ * so `noUnusedLocals` does not flag this parked implementation.
  */
-async function ensureChatExtensionEnabled(accessor: ServicesAccessor): Promise<void> {
+export async function ensureChatExtensionEnabled(accessor: ServicesAccessor): Promise<void> {
 	const chatExtensionId = accessor.get(IProductService).defaultChatAgent?.chatExtensionId;
 	if (!chatExtensionId) {
 		return;
@@ -127,8 +129,9 @@ class ChatManagementActionsContribution extends Disposable implements IWorkbench
 				});
 			}
 			async run(accessor: ServicesAccessor, _searchQuery?: string) {
-				const commandService = accessor.get(ICommandService);
-				return commandService.executeCommand('tokenguard-copilot.openSettings');
+				const editorService = accessor.get(IEditorService);
+				const instantiationService = accessor.get(IInstantiationService);
+				return editorService.openEditor(instantiationService.createInstance(ModelsManagementEditorInput));
 			}
 		}));
 

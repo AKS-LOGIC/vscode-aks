@@ -52,22 +52,8 @@ if [ -d "$TARGET_DIR" ]; then
 			}
 		" 2>/dev/null || true
 	fi
-	# Propagate AKS Agent (copilot + tokenguard)
-	COPILOT_TARGET="$TARGET_DIR/resources/app/extensions/copilot"
-	if [ -d "$COPILOT_TARGET" ]; then
-		echo "[3/4] Propagating AKS Agent to $COPILOT_TARGET..."
-		if [ -w "$COPILOT_TARGET" ]; then
-			cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/"
-			cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/"
-			cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/"
-			cp extensions/copilot/package.json "$COPILOT_TARGET/"
-		else
-			sudo -n cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/" || sudo cp -r extensions/copilot/dist/* "$COPILOT_TARGET/dist/"
-			sudo -n cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/" || sudo cp -r extensions/copilot/tokenguard "$COPILOT_TARGET/"
-			sudo -n cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/" || sudo cp -r extensions/copilot/assets/* "$COPILOT_TARGET/assets/"
-			sudo -n cp extensions/copilot/package.json "$COPILOT_TARGET/" || sudo cp extensions/copilot/package.json "$COPILOT_TARGET/"
-		fi
-	fi
+	# Propagate the aks-copilot built-in extension (and retire GitHub Copilot).
+	"$ROOT/scripts/aks-propagate.sh" "$TARGET_DIR/resources/app" --build
 else
 	echo "[3/4] $TARGET_DIR not found, skipping direct file propagation."
 fi
@@ -78,13 +64,8 @@ if [ -d "$PKG_SRC" ]; then
 	echo "[4/4] Updating packaging source tree at packaging/arch/src/..."
 	cp -r out-vscode/* "$PKG_SRC/"
 fi
-PKG_COPILOT="$ROOT/packaging/arch/src/VSCode-linux-x64/resources/app/extensions/copilot"
-if [ -d "$PKG_COPILOT" ]; then
-	cp -r extensions/copilot/dist/* "$PKG_COPILOT/dist/"
-	cp -r extensions/copilot/tokenguard "$PKG_COPILOT/"
-	cp -r extensions/copilot/assets/* "$PKG_COPILOT/assets/"
-	cp extensions/copilot/package.json "$PKG_COPILOT/"
-fi
+# Sync the aks-copilot extension into the packaging source tree too.
+"$ROOT/scripts/aks-propagate.sh" "$ROOT/packaging/arch/src/VSCode-linux-x64/resources/app"
 
 echo "[+] Rebuilding Arch Linux package (.pkg.tar.zst)..."
 cd "$ROOT/packaging/arch"

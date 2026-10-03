@@ -186,16 +186,13 @@ export function resolveRemotePlatform(unameS: string, unameM: string, libc = '')
  * When `commit` is undefined (dev/OSS builds), falls back to `latest`.
  */
 export function buildCLIDownloadUrl(os: string, arch: string, quality: string, commit?: string): string {
-	const base = 'https://update.code.visualstudio.com';
-	const artifact = `cli-${os}-${arch}`;
-	if (commit) {
-		// Defense-in-depth: same validation as getRemoteCLIBin so the URL
-		// can never be formed with a non-SHA commit (would 404) and stays
-		// consistent with the commit-keyed install path.
-		const c = validateCommit(commit);
-		return `${base}/commit:${c}/${artifact}/${quality}`;
-	}
-	return `${base}/latest/${artifact}/${quality}`;
+	// aks-copilot severs the Microsoft artifact CDN. The remote agent-host CLI
+	// must be built from source (or served from a self-hosted base); we never
+	// reach `update.code.visualstudio.com`.
+	throw new Error(
+		'aks-copilot does not download prebuilt agent-host CLIs from Microsoft servers. ' +
+			'Build the agent-host CLI from source, or provide your own download base.',
+	);
 }
 
 /**

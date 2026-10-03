@@ -59,7 +59,6 @@ export const TABBED_MODEL_PICKER_SETTING_ID = 'chat.experimentalModelPicker';
 const MODEL_PICKER_MINIMUM_LABEL_WIDTH = 60;
 const MODEL_PICKER_NAME_CHROME_WIDTH = 30;
 const MODEL_PICKER_MINIMUM_NAME_WIDTH = MODEL_PICKER_MINIMUM_LABEL_WIDTH + MODEL_PICKER_NAME_CHROME_WIDTH;
-const MODEL_PICKER_AUTO_NAME_WIDTH = 50;
 const MODEL_PICKER_COMPACT_NAME_WIDTH = 22;
 type ChatModelChangeClassification = {
 	owner: 'lramos15';
@@ -748,7 +747,6 @@ export class ModelPickerWidget extends Disposable {
 		// Fixed rather than measured: this runs from a resize-driven autorun, so reading
 		// the rendered width here would dirty layout from inside the ResizeObserver
 		// callback and never settle.
-		const showingAuto = false;
 		const nameMinimumWidth = compact && !showModelLabel
 			? MODEL_PICKER_COMPACT_NAME_WIDTH
 			: MODEL_PICKER_MINIMUM_NAME_WIDTH;

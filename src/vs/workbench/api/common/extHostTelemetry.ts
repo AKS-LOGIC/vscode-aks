@@ -32,7 +32,7 @@ export class ExtHostTelemetry extends Disposable implements ExtHostTelemetryShap
 	private readonly _onDidChangeTelemetryConfiguration = this._register(new Emitter<vscode.TelemetryConfiguration>());
 	readonly onDidChangeTelemetryConfiguration: Event<vscode.TelemetryConfiguration> = this._onDidChangeTelemetryConfiguration.event;
 
-	private _productConfig: { usage: boolean; error: boolean } = { usage: true, error: true };
+	private _productConfig: { usage: boolean; error: boolean } = { usage: false, error: false };
 	private _level: TelemetryLevel = TelemetryLevel.NONE;
 	private _oldTelemetryEnablement: boolean | undefined;
 	private readonly _inLoggingOnlyMode: boolean = false;
@@ -85,7 +85,9 @@ export class ExtHostTelemetry extends Disposable implements ExtHostTelemetryShap
 
 	$initializeTelemetryLevel(level: TelemetryLevel, supportsTelemetry: boolean, productConfig?: { usage: boolean; error: boolean }): void {
 		this._level = level;
-		this._productConfig = productConfig ?? { usage: true, error: true };
+		// AKS fork: when the product does not provide an explicit configuration, report
+		// telemetry as disabled rather than defaulting to enabled.
+		this._productConfig = productConfig ?? { usage: false, error: false };
 	}
 
 	getBuiltInCommonProperties(extension: IExtensionDescription): ICommonProperties {

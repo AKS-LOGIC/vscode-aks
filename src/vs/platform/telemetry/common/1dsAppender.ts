@@ -19,8 +19,9 @@ export interface IAppInsightsCore {
 	unload(isAsync: boolean, unloadComplete: (unloadState: ITelemetryUnloadState) => void): void;
 }
 
-const endpointUrl = 'https://mobile.events.data.microsoft.com/OneCollector/1.0';
-const endpointHealthUrl = 'https://mobile.events.data.microsoft.com/ping';
+// AKS fork: telemetry is permanently disabled. This placeholder is never contacted because
+// the appender refuses to create a real 1DS client (see `AbstractOneDataSystemAppender`).
+const endpointUrl = 'http://127.0.0.1:9/telemetry-disabled';
 
 /** Fills in the envelope fields every event needs, including the internal-only routing flag. */
 export function applyEnvelopeDefaults(envelope: ITelemetryItem, isInternalMachine: boolean | undefined): void {
@@ -85,7 +86,6 @@ export abstract class AbstractOneDataSystemAppender implements ITelemetryAppende
 	protected _aiCoreOrKey: IAppInsightsCore | string | undefined;
 	private _asyncAiCore: Promise<IAppInsightsCore> | null;
 	protected readonly endPointUrl = endpointUrl;
-	protected readonly endPointHealthUrl = endpointHealthUrl;
 
 	constructor(
 		private readonly _isInternalTelemetry: boolean,
@@ -101,7 +101,10 @@ export abstract class AbstractOneDataSystemAppender implements ITelemetryAppende
 		if (typeof iKeyOrClientFactory === 'function') {
 			this._aiCoreOrKey = iKeyOrClientFactory();
 		} else {
-			this._aiCoreOrKey = iKeyOrClientFactory;
+			// AKS fork: do not accept a real instrumentation key from the product. The shipped
+			// appender must never create a 1DS sender. Tests inject a factory function and are
+			// therefore unaffected (they still exercise the appender's logging logic).
+			this._aiCoreOrKey = undefined;
 		}
 		this._asyncAiCore = null;
 	}

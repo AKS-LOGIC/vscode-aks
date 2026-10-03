@@ -66,3 +66,8 @@ packaging/arch/*.tar.gz
 packaging/arch/pkg/
 packaging/arch/src/
 plugins/tokenguard-copilot/
+
+# AKS-copilot ships a prebuilt agent bundle (dist/) and native CLI (bin/)
+# in-tree; keep it despite the global `dist` / `extensions/**/dist/` rules.
+!extensions/aks-copilot/dist/
+!extensions/aks-copilot/dist/**

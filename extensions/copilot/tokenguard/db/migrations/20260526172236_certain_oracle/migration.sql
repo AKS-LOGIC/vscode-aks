@@ -1,1 +1,0 @@
-ALTER TABLE `models` DROP COLUMN `supported_reasoning_efforts`;

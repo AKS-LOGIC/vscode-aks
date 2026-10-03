@@ -28,7 +28,7 @@ export class TelemetryService extends Disposable implements ITelemetryService {
 	declare readonly _serviceBrand: undefined;
 
 	private impl: ITelemetryService = NullTelemetryService;
-	public readonly sendErrorTelemetry = true;
+	public readonly sendErrorTelemetry = false;
 
 	get sessionId(): string { return this.impl.sessionId; }
 	get machineId(): string { return this.impl.machineId; }

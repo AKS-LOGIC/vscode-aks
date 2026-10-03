@@ -1,0 +1,7 @@
+export { BrowserSearchService } from "./service"
+export { buildSearchUrl, ENGINE_URLS, quotePlus, SEARCH_ENGINES, type SearchEngine } from "./engines"
+export { extractSerp, looksDecoy, type SerpResult } from "./extract"
+export { planConnection, MISSING_ERROR, PORTLESS_ERROR, type LadderDeps, type LadderPlan } from "./ladder"
+export { closeScratch, createLock, openScratch, scratchBudget, SCRATCH_MAX } from "./scratch"
+export { enablePatch, readPrior, restorePatch, type OverlayPrior, type OverlayPatch } from "./overlay"
+export { search, DEFAULT_COUNT, MAX_COUNT, type SearchInput, type SearchResponse } from "./search"

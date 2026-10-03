@@ -62,7 +62,7 @@ export class TelemetryService extends Disposable implements ITelemetryService {
 					process,
 				),
 				piiPaths: getPiiPathsFromEnvironment(environmentService),
-				sendErrorTelemetry: true,
+				sendErrorTelemetry: false,
 				waitForExperimentProperties: experimentsEnabled(configurationService, productService, environmentService),
 			};
 

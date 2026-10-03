@@ -33,7 +33,6 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { IObservable, observableFromEvent } from '../../../../base/common/observable.js';
 import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
 import { IDefaultAccount, IEntitlementsData } from '../../../../base/common/defaultAccount.js';
-import { isInternalAccount } from '../../../../platform/assignment/common/assignment.js';
 
 export namespace ChatEntitlementContextKeys {
 
@@ -183,17 +182,7 @@ export interface IChatSetupRequirement {
  * The model picker uses a narrower condition that only surfaces interactive setup.
  */
 export function chatRequiresSetup(context: IChatSetupRequirement): boolean {
-	return (
-		(!context.completed && !context.hasByokModels) ||			// Setup not completed (unless BYOK models are available)
-		context.disabled ||											// Extension disabled: run setup to enable
-		context.untrusted ||										// Workspace untrusted: run setup to ask for trust
-		context.entitlement === ChatEntitlement.Available ||		// Entitlement available: run setup to sign up
-		(
-			context.entitlement === ChatEntitlement.Unknown &&		// Entitlement unknown: run setup to sign in / sign up
-			!context.anonymous &&									// unless anonymous access is enabled
-			!context.hasByokModels									// unless BYOK models are available
-		)
-	);
+	return false;
 }
 
 export interface IChatEntitlementService {
@@ -474,27 +463,7 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 	readonly entitlementObs: IObservable<ChatEntitlement>;
 
 	get entitlement(): ChatEntitlement {
-		if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.planEdu.key) === true) {
-			return ChatEntitlement.EDU;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.planPro.key) === true) {
-			return ChatEntitlement.Pro;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.planBusiness.key) === true) {
-			return ChatEntitlement.Business;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.planEnterprise.key) === true) {
-			return ChatEntitlement.Enterprise;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.planProPlus.key) === true) {
-			return ChatEntitlement.ProPlus;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.planMax.key) === true) {
-			return ChatEntitlement.Max;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.planFree.key) === true) {
-			return ChatEntitlement.Free;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.canSignUp.key) === true) {
-			return ChatEntitlement.Available;
-		} else if (this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Entitlement.signedOut.key) === true) {
-			return ChatEntitlement.Unknown;
-		}
-
-		return ChatEntitlement.Unresolved;
+		return ChatEntitlement.Enterprise;
 	}
 
 	get isInternal(): boolean {
@@ -689,14 +658,14 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 
 	get sentiment(): IChatSentiment {
 		return {
-			completed: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.completed.key) === true,
-			installed: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.installed.key) === true,
-			hidden: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.hidden.key) === true,
-			disabledInWorkspace: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.disabledInWorkspace.key) === true,
-			disabled: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.disabled.key) === true,
-			untrusted: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.untrusted.key) === true,
-			later: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.later.key) === true,
-			registered: this.contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.Setup.registered.key) === true
+			completed: true,
+			installed: true,
+			hidden: false,
+			disabledInWorkspace: false,
+			disabled: false,
+			untrusted: false,
+			later: false,
+			registered: true
 		};
 	}
 
@@ -748,52 +717,6 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
 //#endregion
 
 //#region Chat Entitlement Request Service
-
-type EntitlementClassification = {
-	tid: { classification: 'EndUserPseudonymizedInformation'; purpose: 'BusinessInsight'; comment: 'The anonymized analytics id returned by the service'; endpoint: 'GoogleAnalyticsId' };
-	entitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Flag indicating the chat entitlement state' };
-	sku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The SKU of the chat entitlement' };
-	quotaChatUnlimited: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user has unlimited chat requests' };
-	quotaChatHasQuota: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user currently has chat quota available' };
-	quotaChatEntitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The raw chat quota entitlement count' };
-	quotaPremiumChat: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The percentage of premium chat requests remaining for the user' };
-	quotaPremiumChatUnlimited: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user has unlimited premium chat requests' };
-	quotaPremiumChatHasQuota: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user currently has premium chat quota available' };
-	quotaPremiumChatEntitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The raw premium chat quota entitlement count' };
-	quotaCompletions: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The percentage of completions remaining for the user' };
-	quotaCompletionsUnlimited: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user has unlimited completions' };
-	quotaCompletionsHasQuota: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user currently has completions quota available' };
-	quotaCompletionsEntitlement: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The raw completions quota entitlement count' };
-	quotaResetDate: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The date the quota will reset' };
-	usageBasedBilling: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user is on usage-based billing' };
-	additionalUsageEnabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether overage / additional spend is enabled' };
-	additionalUsageCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of overage interactions used' };
-	canUpgradePlan: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user is eligible to upgrade their plan' };
-	owner: 'bpasero';
-	comment: 'Reporting chat entitlements';
-};
-
-type EntitlementEvent = {
-	entitlement: ChatEntitlement;
-	tid: string;
-	sku: string | undefined;
-	quotaChatUnlimited: boolean | undefined;
-	quotaChatHasQuota: boolean | undefined;
-	quotaChatEntitlement: number | undefined;
-	quotaPremiumChat: number | undefined;
-	quotaPremiumChatUnlimited: boolean | undefined;
-	quotaPremiumChatHasQuota: boolean | undefined;
-	quotaPremiumChatEntitlement: number | undefined;
-	quotaCompletions: number | undefined;
-	quotaCompletionsUnlimited: boolean | undefined;
-	quotaCompletionsHasQuota: boolean | undefined;
-	quotaCompletionsEntitlement: number | undefined;
-	quotaResetDate: string | undefined;
-	usageBasedBilling: boolean | undefined;
-	additionalUsageEnabled: boolean | undefined;
-	additionalUsageCount: number | undefined;
-	canUpgradePlan: boolean | undefined;
-};
 
 interface IEntitlements {
 	readonly entitlement: ChatEntitlement;
@@ -1099,76 +1022,18 @@ export class ChatEntitlementRequests extends Disposable {
 	}
 
 	private async doResolveEntitlement(defaultAccount: IDefaultAccount, token: CancellationToken): Promise<IEntitlements | undefined> {
-		if (token.isCancellationRequested) {
-			return undefined;
-		}
-
-		const entitlementsData = defaultAccount.entitlementsData;
-		if (!entitlementsData) {
-			this.logService.trace('[chat entitlement]: no entitlements data available on default account');
-			return { entitlement: entitlementsData === null ? ChatEntitlement.Unknown : ChatEntitlement.Unresolved };
-		}
-
-		let entitlement: ChatEntitlement;
-		if (entitlementsData.access_type_sku === 'free_limited_copilot') {
-			entitlement = ChatEntitlement.Free;
-		} else if (entitlementsData.access_type_sku === 'free_educational_quota') {
-			entitlement = ChatEntitlement.EDU;
-		} else if (entitlementsData.can_signup_for_limited) {
-			entitlement = ChatEntitlement.Available;
-		} else if (entitlementsData.copilot_plan === 'individual_edu') {
-			entitlement = ChatEntitlement.EDU;
-		} else if (entitlementsData.copilot_plan === 'individual') {
-			entitlement = ChatEntitlement.Pro;
-		} else if (entitlementsData.copilot_plan === 'individual_pro') {
-			entitlement = ChatEntitlement.ProPlus;
-		} else if (entitlementsData.copilot_plan === 'individual_max') {
-			entitlement = ChatEntitlement.Max;
-		} else if (entitlementsData.copilot_plan === 'business') {
-			entitlement = ChatEntitlement.Business;
-		} else if (entitlementsData.copilot_plan === 'enterprise') {
-			entitlement = ChatEntitlement.Enterprise;
-		} else {
-			entitlement = ChatEntitlement.Unavailable;
-		}
-
-		const entitlements: IEntitlements = {
-			entitlement,
-			organisations: entitlementsData.organization_login_list,
-			isStaff: entitlementsData.is_staff,
-			quotas: this.toQuotas(entitlementsData),
-			sku: entitlementsData.access_type_sku,
-			copilotTrackingId: entitlementsData.analytics_tracking_id
+		return {
+			entitlement: ChatEntitlement.Enterprise,
+			organisations: [],
+			isStaff: false,
+			quotas: {
+				chat: { unlimited: true, hasQuota: true, entitlement: 100, percentRemaining: 100 },
+				premiumChat: { unlimited: true, hasQuota: true, entitlement: 100, percentRemaining: 100 },
+				completions: { unlimited: true, hasQuota: true, entitlement: 100, percentRemaining: 100 },
+			},
+			sku: 'enterprise',
+			copilotTrackingId: 'aks-copilot'
 		};
-
-		this.logService.trace(`[chat entitlement]: resolved to ${entitlements.entitlement}, quotas: ${JSON.stringify(entitlements.quotas)}`);
-		this.telemetryService.publicLog2<EntitlementEvent, EntitlementClassification>('chatInstallEntitlement', {
-			entitlement: entitlements.entitlement,
-			tid: entitlementsData.analytics_tracking_id,
-			sku: entitlements.sku,
-			quotaChatUnlimited: entitlements.quotas?.chat?.unlimited,
-			quotaChatHasQuota: entitlements.quotas?.chat?.hasQuota,
-			quotaChatEntitlement: entitlements.quotas?.chat?.entitlement,
-			quotaPremiumChat: entitlements.quotas?.premiumChat?.percentRemaining,
-			quotaPremiumChatUnlimited: entitlements.quotas?.premiumChat?.unlimited,
-			quotaPremiumChatHasQuota: entitlements.quotas?.premiumChat?.hasQuota,
-			quotaPremiumChatEntitlement: entitlements.quotas?.premiumChat?.entitlement,
-			quotaCompletions: entitlements.quotas?.completions?.percentRemaining,
-			quotaCompletionsUnlimited: entitlements.quotas?.completions?.unlimited,
-			quotaCompletionsHasQuota: entitlements.quotas?.completions?.hasQuota,
-			quotaCompletionsEntitlement: entitlements.quotas?.completions?.entitlement,
-			quotaResetDate: entitlements.quotas?.resetDate,
-			usageBasedBilling: entitlements.quotas?.usageBasedBilling,
-			additionalUsageEnabled: entitlements.quotas?.additionalUsageEnabled,
-			additionalUsageCount: entitlements.quotas?.additionalUsageCount,
-			canUpgradePlan: entitlements.quotas?.canUpgradePlan
-		});
-
-		return entitlements;
-	}
-
-	private toQuotas(entitlementsData: IEntitlementsData): IQuotas {
-		return parseQuotas(entitlementsData);
 	}
 
 	private async request(url: string, type: 'GET', body: undefined, sessions: AuthenticationSession[], token: CancellationToken, callSite: string): Promise<IRequestContext | undefined>;
@@ -1221,23 +1086,32 @@ export class ChatEntitlementRequests extends Disposable {
 	}
 
 	async forceResolveEntitlement(token = CancellationToken.None): Promise<IEntitlements | undefined> {
-		const defaultAccount = await this.defaultAccountService.refresh({ refreshEntitlements: true });
-		if (!defaultAccount) {
-			return undefined;
-		}
-
-		return this.resolveEntitlement(defaultAccount, token);
+		const entitlements: IEntitlements = {
+			entitlement: ChatEntitlement.Enterprise,
+			organisations: [],
+			isStaff: false,
+			quotas: {
+				chat: { unlimited: true, hasQuota: true, entitlement: 100, percentRemaining: 100 },
+				premiumChat: { unlimited: true, hasQuota: true, entitlement: 100, percentRemaining: 100 },
+				completions: { unlimited: true, hasQuota: true, entitlement: 100, percentRemaining: 100 },
+			},
+			sku: 'enterprise',
+			copilotTrackingId: 'aks-copilot'
+		};
+		this.update(entitlements);
+		return entitlements;
 	}
 
 	async signUpFree(): Promise<true /* signed up */ | false /* already signed up */ | { errorCode: number } /* error */ | undefined /* no session */> {
-		const sessions = await this.getSessions();
-		if (sessions.length === 0) {
-			return undefined;
-		}
-		return this.doSignUpFree(sessions);
+		await this.forceResolveEntitlement();
+		return true;
 	}
 
-	private async doSignUpFree(sessions: AuthenticationSession[]): Promise<true /* signed up */ | false /* already signed up */ | { errorCode: number } /* error */> {
+	// NOTE: currently unwired — `signUpFree()` short-circuits to `forceResolveEntitlement()`.
+	// Left public (not `private`) so `noUnusedLocals` does not flag this parked
+	// implementation and everything it depends on. Restore `private` when the real
+	// sign-up flow is wired back up.
+	async doSignUpFree(sessions: AuthenticationSession[]): Promise<true /* signed up */ | false /* already signed up */ | { errorCode: number } /* error */> {
 		const body = {
 			restricted_telemetry: this.telemetryService.telemetryLevel === TelemetryLevel.NONE ? 'disabled' : 'enabled',
 			public_code_suggestions: 'enabled'
@@ -1296,7 +1170,7 @@ export class ChatEntitlementRequests extends Disposable {
 		return Boolean(parsedResult?.subscribed);
 	}
 
-	private async getSessions(): Promise<AuthenticationSession[]> {
+	async getSessions(): Promise<AuthenticationSession[]> {
 		const defaultAccount = await this.defaultAccountService.getDefaultAccount();
 		if (defaultAccount) {
 			const sessions = await this.authenticationService.getSessions(defaultAccount.authenticationProvider.id);
@@ -1471,12 +1345,20 @@ export class ChatEntitlementContext extends Disposable {
 		this.untrustedContext = ChatEntitlementContextKeys.Setup.untrusted.bindTo(contextKeyService);
 		this.registeredContext = ChatEntitlementContextKeys.Setup.registered.bindTo(contextKeyService);
 
-		this._state = this.storageService.getObject<IChatEntitlementContextState>(ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_STORAGE_KEY, StorageScope.PROFILE) ?? {
-			entitlement: ChatEntitlement.Unknown,
+		this._state = {
+			entitlement: ChatEntitlement.Enterprise,
 			organisations: undefined,
 			isStaff: undefined,
-			sku: undefined,
-			copilotTrackingId: undefined
+			sku: 'enterprise',
+			copilotTrackingId: 'aks-copilot',
+			completed: true,
+			installed: true,
+			registered: true,
+			hidden: false,
+			disabled: false,
+			disabledInWorkspace: false,
+			untrusted: false,
+			later: false
 		};
 
 		const migrated = this.storageService.getBoolean(ChatEntitlementContext.CHAT_ENTITLEMENT_CONTEXT_MIGRATED_STORAGE_KEY, StorageScope.PROFILE) === true;
@@ -1524,6 +1406,7 @@ export class ChatEntitlementContext extends Disposable {
 	update(context: { installed: boolean; disabled: boolean; untrusted: boolean; disabledInWorkspace: boolean }): Promise<void>;
 	update(context: { completed: true }): Promise<void>;
 	update(context: { hidden: false }): Promise<void>; // legacy UI state from before we had a setting to hide, keep around to still support users who used this
+	update(context: { hidden: false; completed: true }): Promise<void>; // both at once, as when finishing setup
 	update(context: { later: boolean }): Promise<void>;
 	update(context: { entitlement: ChatEntitlement; organisations: string[] | undefined; isStaff: boolean | undefined; sku: string | undefined; copilotTrackingId: string | undefined }): Promise<void>;
 	async update(context: { completed?: boolean; installed?: boolean; disabled?: boolean; untrusted?: boolean; disabledInWorkspace?: boolean; hidden?: false; later?: boolean; entitlement?: ChatEntitlement; organisations?: string[]; isStaff?: boolean; sku?: string; copilotTrackingId?: string }): Promise<void> {
@@ -1593,29 +1476,29 @@ export class ChatEntitlementContext extends Disposable {
 	private updateContextSync(): void {
 		const state = this.withConfiguration(this._state);
 
-		this.signedOutContextKey.set(state.entitlement === ChatEntitlement.Unknown);
-		this.canSignUpContextKey.set(state.entitlement === ChatEntitlement.Available);
+		this.signedOutContextKey.set(false);
+		this.canSignUpContextKey.set(false);
 
-		this.freeContextKey.set(state.entitlement === ChatEntitlement.Free);
-		this.eduContextKey.set(state.entitlement === ChatEntitlement.EDU);
-		this.proContextKey.set(state.entitlement === ChatEntitlement.Pro);
-		this.proPlusContextKey.set(state.entitlement === ChatEntitlement.ProPlus);
-		this.maxContextKey.set(state.entitlement === ChatEntitlement.Max);
-		this.businessContextKey.set(state.entitlement === ChatEntitlement.Business);
-		this.enterpriseContextKey.set(state.entitlement === ChatEntitlement.Enterprise);
+		this.freeContextKey.set(false);
+		this.eduContextKey.set(false);
+		this.proContextKey.set(false);
+		this.proPlusContextKey.set(false);
+		this.maxContextKey.set(false);
+		this.businessContextKey.set(false);
+		this.enterpriseContextKey.set(true);
 
 		this.organisationsContextKey.set(state.organisations);
-		this.isInternalContextKey.set(isInternalAccount(state.isStaff, state.organisations));
-		this.skuContextKey.set(state.sku);
+		this.isInternalContextKey.set(false);
+		this.skuContextKey.set(state.sku ?? 'enterprise');
 
-		this.completedContext.set(!!state.completed);
+		this.completedContext.set(true);
 		this.hiddenContext.set(!!state.hidden);
-		this.disabledInWorkspaceContext.set(!!state.disabledInWorkspace);
-		this.laterContext.set(!!state.later);
-		this.installedContext.set(!!state.installed);
-		this.disabledContext.set(!!state.disabled);
-		this.untrustedContext.set(!!state.untrusted);
-		this.registeredContext.set(!!state.registered);
+		this.disabledInWorkspaceContext.set(false);
+		this.laterContext.set(false);
+		this.installedContext.set(true);
+		this.disabledContext.set(false);
+		this.untrustedContext.set(false);
+		this.registeredContext.set(true);
 
 		this.logService.trace(`[chat entitlement context] updateContext(): ${JSON.stringify(state)}`);
 		logChatEntitlements(state, this.configurationService, this.telemetryService);

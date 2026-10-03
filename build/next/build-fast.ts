@@ -18,7 +18,7 @@ const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpf
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['run', 'gulp', 'compile-extensions', 'compile-extension-media'];
-const COPILOT_BUILD_ARGS = ['--prefix', 'extensions/copilot', 'run', 'compile'];
+const COPILOT_BUILD_ARGS = ['--prefix', 'extensions/aks-copilot', 'run', 'compile'];
 
 type Fingerprint = string | null;
 type LaneMode = 'skip' | 'incremental' | 'full';
@@ -215,7 +215,7 @@ export function createBuildPlan(saved: StateReadResult, environment: string, cha
 			if (client === 'skip') {
 				client = 'incremental';
 			}
-		} else if (filePath.startsWith('extensions/copilot/')) {
+		} else if (filePath.startsWith('extensions/aks-copilot/')) {
 			copilot = 'full';
 		} else if (filePath.startsWith('extensions/') || filePath.startsWith('.vscode/extensions/')) {
 			extensions = 'full';
@@ -353,7 +353,7 @@ async function getOutputStatus(repoRoot: string): Promise<OutputStatus> {
 	const [client, extensions, copilot] = await Promise.all([
 		pathExists(path.join(repoRoot, 'out', 'main.js')),
 		pathExists(path.join(repoRoot, 'extensions', 'configuration-editing', 'out', 'configurationEditingMain.js')),
-		pathExists(path.join(repoRoot, 'extensions', 'copilot', 'dist', 'extension.js')),
+		pathExists(path.join(repoRoot, 'extensions', 'aks-copilot', 'dist', 'extension.js')),
 	]);
 	return { client, extensions, copilot };
 }
@@ -420,7 +420,7 @@ function logPlan(plan: BuildFastPlan): void {
 }
 
 function readEnvironment(repoRoot: string): string {
-	const copilotPackage = JSON.parse(fs.readFileSync(path.join(repoRoot, 'extensions', 'copilot', 'package.json'), 'utf8')) as {
+	const copilotPackage = JSON.parse(fs.readFileSync(path.join(repoRoot, 'extensions', 'aks-copilot', 'package.json'), 'utf8')) as {
 		readonly devDependencies?: Readonly<Record<string, string>>;
 	};
 	return [

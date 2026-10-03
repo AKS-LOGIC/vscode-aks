@@ -64,7 +64,7 @@ export function createManageModelsAction(commandService: ICommandService): IActi
 		class: ThemeIcon.asClassName(Codicon.gear),
 		tooltip: localize('chat.manageModels.tooltip', "Manage Language Models"),
 		label: localize('chat.manageModels', "Manage Models..."),
-		run: () => { commandService.executeCommand('tokenguard-copilot.openSettings'); },
+		run: () => { commandService.executeCommand(MANAGE_CHAT_COMMAND_ID); },
 	};
 }
 
