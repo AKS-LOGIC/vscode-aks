@@ -64,6 +64,15 @@ const defaultChat = {
 
 const SIGN_IN_TITLE_BAR_ACTION_ID = 'workbench.action.chat.signInIndicator';
 
+/**
+ * Upstream's condition for offering "Sign in to use GitHub Copilot..." from the
+ * accounts menu. Left intact so it stays diffable against upstream and keeps its
+ * unit test meaningful, but AKS does not gate any UI on it: this fork signs into
+ * nothing (see the emptied endpoints in product.json) and aks-copilot must never
+ * force an account. The one product-code call site uses `ContextKeyExpr.false()`.
+ *
+ * If aks-copilot later grows real auth, re-point that call site here.
+ */
 export const ChatSetupFromAccountsWhen = ContextKeyExpr.and(
 	ChatContextKeys.Setup.hidden.negate(),
 	ChatContextKeys.Setup.disabledInWorkspace.negate(),
@@ -355,8 +364,7 @@ export class ChatSetupContribution extends Disposable implements IWorkbenchContr
 					menu: {
 						id: MenuId.AccountsContext,
 						group: ACCOUNTS_SHARED_SIGN_IN_GROUP,
-						// Keep Copilot sign-in available after prior setup and alongside non-Copilot models.
-						when: ChatSetupFromAccountsWhen,
+						when: ContextKeyExpr.false()
 					}
 				});
 			}
