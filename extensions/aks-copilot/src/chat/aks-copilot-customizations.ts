@@ -54,6 +54,8 @@ interface aks_copilot_customizations_client {
 			input: { directory: string },
 			options: { throwOnError: true },
 		): Promise<{ data?: readonly aks_copilot_engine_skill[] }>
+	}
+	readonly config: {
 		rules(
 			input: { directory: string; scope: "project" },
 			options: { throwOnError: true },
@@ -173,7 +175,11 @@ export class aks_copilot_customization_provider implements vscode.Disposable {
 			this.agent_items(api, client, directory, token),
 			this.skill_items(api, client, directory, token),
 			this.instruction_items(api, client, directory),
-		])
+		].map((p) => p.catch((error: unknown) => {
+			// One failing source must not hide the others; log and continue.
+			this.log?.appendLine(`[customizations] a source failed for ${directory}: ${String(error)}`)
+			return [] as customization_item[]
+		})))
 		this.log?.appendLine(
 			`[customizations] agents=${agents.length} skills=${skills.length} instructions=${instructions.length} for ${directory}`,
 		)
@@ -272,7 +278,7 @@ export class aks_copilot_customization_provider implements vscode.Disposable {
 		client: aks_copilot_customizations_client,
 		directory: string,
 	): Promise<customization_item[]> {
-		const response = await client.app
+		const response = await client.config
 			.rules({ directory, scope: "project" }, { throwOnError: true })
 			.catch(() => ({ data: undefined }))
 		return (response.data?.files ?? [])
