@@ -11,6 +11,7 @@
  */
 
 import * as vscode from "vscode"
+import { PROVIDER_PRIORITY } from "../shared/provider-model"
 
 const KEY = "aks-copilot.enabledProviders"
 const MODELS_KEY = "aks-copilot.enabledModels"
@@ -70,10 +71,20 @@ function normalize_models_by_provider(models: Readonly<Record<string, readonly s
 
 export function aks_copilot_enabled_providers(context: vscode.ExtensionContext): readonly string[] {
 	const fromSettings = section().get<string[]>("providers.enabled")
-	if (Array.isArray(fromSettings) && fromSettings.length > 0) {
+	// Distinguish "the user chose nothing yet" from "the user turned everything
+	// off". An empty array is an explicit choice and is honoured; an absent one
+	// means first run, where shipping two providers and showing none of them is
+	// just a dead end - the picker comes up empty with nothing to enable.
+	if (Array.isArray(fromSettings)) {
 		return normalize_provider_ids(fromSettings)
 	}
-	return normalize_provider_ids(context.globalState.get<string[]>(KEY) ?? [])
+	const fromState = context.globalState.get<string[]>(KEY)
+	if (Array.isArray(fromState)) {
+		return normalize_provider_ids(fromState)
+	}
+	// First run: surface every provider this fork ships so the picker is usable
+	// before the user has expressed a preference.
+	return [...PROVIDER_PRIORITY]
 }
 
 /**
