@@ -1,4 +1,4 @@
-import { AUTOCOMPLETE_MODELS, DEFAULT_AUTOCOMPLETE_MODEL } from "@aks-copilot/gateway/autocomplete"
+import { AUTOCOMPLETE_MODELS, DEFAULT_AUTOCOMPLETE_MODEL } from "./autocomplete-catalog"
 
 /**
  * Extension-local autocomplete model resolution.
