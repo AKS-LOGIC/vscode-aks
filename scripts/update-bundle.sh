@@ -69,7 +69,13 @@ if [[ "$*" == *"--package"* ]] || [[ "$*" == *"-p"* ]]; then
 	echo "[+] Rebuilding Arch Linux package (.pkg.tar.zst)..."
 	cd "$ROOT/packaging/arch"
 	rm -f vscode-aks-*-linux-x64.tar.gz
-	tar -czf "vscode-aks-1.139.1-linux-x64.tar.gz" -C src VSCode-linux-x64
+	# Refuse to ship a disabled/legacy extension directory. VS Code scans every
+	# directory under extensions/ and only skips names starting with '.', so a
+	# name like `copilot.disabled` is still loaded as a built-in extension and
+	# shadows aks-copilot. `reference-extensions/github-copilot/` is the reference
+	# copy; nothing in the shipped tree should duplicate it.
+	find "$ROOT/packaging/arch/src/VSCode-linux-x64/resources/app/extensions" -maxdepth 1 -type d \( -name '*.disabled' -o -name 'copilot' \) -print -exec rm -rf {} + 2>/dev/null || true
+		tar -czf "vscode-aks-1.139.1-linux-x64.tar.gz" -C src VSCode-linux-x64
 	makepkg -f
 	sudo -n pacman -U --noconfirm vscode-aks-1.139.1-1-x86_64.pkg.tar.zst || sudo pacman -U --noconfirm vscode-aks-1.139.1-1-x86_64.pkg.tar.zst
 	cd "$ROOT"

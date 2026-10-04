@@ -12,7 +12,7 @@
 //       npm run check:surfaces -- --strict  (fail while migratable surfaces remain)
 
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { join, dirname, relative } from "node:path"
+import { join, dirname, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -233,6 +233,39 @@ console.log(
 )
 if (remaining.length) {
 	console.log(`  still webview: ${remaining.map((r) => r.id).join(", ")}`)
+}
+
+// Regression guard: no second Copilot extension may be shipped.
+//
+// VS Code scans every directory under extensions/ and only skips names starting
+// with '.', so a stale `copilot.disabled` is still loaded as a built-in
+// extension and shadows aks-copilot entirely. That happened once and made every
+// native-migration change invisible at runtime.
+{
+	const repoRoot = resolve(root, "../..")
+	const extDir = join(repoRoot, "packaging/arch/src/VSCode-linux-x64/resources/app/extensions")
+	if (exists(extDir)) {
+		const dirs = readdirSync(extDir).filter((d) => statSync(join(extDir, d)).isDirectory())
+		for (const d of dirs) {
+			if (d === "aks-copilot") continue
+			if (!/copilot/i.test(d)) continue
+			assert(false, `packaging tree ships a second copilot extension '${d}' - it will shadow aks-copilot`)
+		}
+		// No extension manifest anywhere in the tree may declare the old id.
+		for (const d of dirs) {
+			const manifest = join(extDir, d, "package.json")
+			if (!exists(manifest)) continue
+			try {
+				const parsed = JSON.parse(readFileSync(manifest, "utf8"))
+				const id = `${parsed.publisher ?? ""}.${parsed.name ?? ""}`
+				if (id === "GitHub.copilot-chat" || parsed.name === "copilot-chat") {
+					assert(false, `'${d}' declares the legacy extension id ${id}`)
+				}
+			} catch {
+				/* an unparseable manifest is caught elsewhere */
+			}
+		}
+	}
 }
 
 if (failures.length) {
