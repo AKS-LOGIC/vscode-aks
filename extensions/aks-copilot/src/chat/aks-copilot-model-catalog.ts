@@ -51,6 +51,7 @@ function max_input_tokens(model: aks_copilot_engine_model): number {
 export function aks_copilot_model_info(
 	model: aks_copilot_engine_model,
 	provider: aks_copilot_engine_provider,
+	selectable = true,
 ): aks_copilot_model_info {
 	return {
 		id: `${provider.id}/${model.id}`,
@@ -64,18 +65,23 @@ export function aks_copilot_model_info(
 			toolCalling: model.capabilities?.toolcall ?? true,
 			imageInput: model.capabilities?.input?.image ?? false,
 		},
-		isUserSelectable: true,
+		isUserSelectable: selectable,
 	}
 }
 
 /** Every model of every engine provider, as native model-picker entries. */
 export function aks_copilot_model_catalog(
 	providers: readonly aks_copilot_engine_provider[],
+	enabledModels: Readonly<Record<string, readonly string[]>> = {},
 ): aks_copilot_model_info[] {
 	const models: aks_copilot_model_info[] = []
 	for (const provider of providers) {
+		// A provider must expose its models or VS Code shows no provider at all.
+		// Models the user has not enabled are exposed with isUserSelectable:false,
+		// which keeps them out of the picker without making the provider vanish.
+		const allowed = new Set(enabledModels[provider.id] ?? [])
 		for (const model of Object.values(provider.models ?? {})) {
-			models.push(aks_copilot_model_info(model, provider))
+			models.push(aks_copilot_model_info(model, provider, allowed.has(model.id)))
 		}
 	}
 	return models

@@ -14,7 +14,6 @@ import { aks_copilot_model_catalog, type aks_copilot_engine_provider } from "./a
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_enabled_models,
-	aks_copilot_filter_models,
 	aks_copilot_filter_providers,
 	aks_copilot_onDidChangeEnabledProviders,
 } from "./aks-copilot-provider-settings"
@@ -64,16 +63,11 @@ export function aks_copilot_register_model_provider(
 		return engine_providers(connection_service, directory).then((all) => {
 			const enabled = aks_copilot_enabled_providers(context)
 			const enabledModels = aks_copilot_enabled_models(context)
-			return [...aks_copilot_filter_providers(all, enabled)]
-				.filter((p) => p.id === id)
-				.map((p) => ({
-					...p,
-					// A model is only exposed once explicitly enabled: enabling a
-					// provider never bulk-enables its models.
-					models: Object.fromEntries(
-						aks_copilot_filter_models(id, Object.values(p.models ?? {}), enabledModels).map((m) => [m.id, m]),
-					),
-				}))
+			void enabledModels
+			// Keep every model on the provider: filtering them to zero makes the
+			// provider invisible to VS Code entirely. Whether a model reaches the
+			// picker is expressed by isUserSelectable in the catalog instead.
+			return [...aks_copilot_filter_providers(all, enabled)].filter((p) => p.id === id)
 		})
 	}
 
@@ -82,7 +76,7 @@ export function aks_copilot_register_model_provider(
 		const provider = {
 			onDidChangeLanguageModelChatInformation: change.event,
 			async provideLanguageModelChatInformation(): Promise<vscode.LanguageModelChatInformation[]> {
-				return aks_copilot_model_catalog(await provider_info(id))
+				return aks_copilot_model_catalog(await provider_info(id), aks_copilot_enabled_models(context))
 			},
 			async provideLanguageModelChatResponse(
 				_model: unknown,
