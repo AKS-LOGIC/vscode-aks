@@ -119,11 +119,21 @@ export function aks_copilot_register_model_provider(
 		change.fire()
 		void sync()
 	})
+	// Event subscriptions come in two shapes: `connection_service.onStateChange`
+	// returns a bare unsubscribe function, while the vscode EventEmitter `.event`
+	// returns a Disposable. Handle both.
+	const unsubscribe = (s: unknown) => {
+		if (typeof s === "function") {
+			;(s as () => void)()
+		} else if (s && typeof (s as { dispose?: unknown }).dispose === "function") {
+			;(s as { dispose(): void }).dispose()
+		}
+	}
 	return new vscode.Disposable(() => {
 		for (const d of registrations.values()) d.dispose()
 		registrations.clear()
-		state.dispose()
-		enabled.dispose()
+		unsubscribe(state)
+		unsubscribe(enabled)
 		// `change` is a local EventEmitter with no subscribers left once the
 		// registrations are disposed; nothing references it after teardown.
 	})
