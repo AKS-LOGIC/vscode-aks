@@ -453,10 +453,18 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	/**
 	 * Resolves the model a chat request or tool invocation runs on. An explicit selection that cannot be resolved
 	 * fails rather than silently running on (and billing) the default model.
+	 *
+	 * The wait matters: language-model providers publish their catalog
+	 * asynchronously, after the extension has connected to whatever backs it. A
+	 * request that arrives before that - a "hi" typed the moment the window opens,
+	 * or an inline edit right after startup - sees an empty vendor and would fail
+	 * on a model that is about to appear. So an unresolved selection is retried
+	 * for a bounded time before it is called unavailable. This only ever waits for
+	 * the *same* identifier; it never substitutes another model.
 	 */
 	async getLanguageModelForRequest(extension: IExtensionDescription, userSelectedModelId: string | undefined): Promise<vscode.LanguageModelChat> {
 		if (userSelectedModelId) {
-			const model = await this.getLanguageModelByIdentifier(extension, userSelectedModelId);
+			const model = await this.waitForLanguageModelByIdentifier(extension, userSelectedModelId);
 			if (!model) {
 				throw extHostTypes.LanguageModelError.NotFound(localize('selectedModelUnavailable', "The selected model '{0}' is not available. Select a different model and try again.", userSelectedModelId));
 			}
@@ -468,6 +476,30 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		}
 		return model;
 	}
+
+	/**
+	 * Resolve a model identifier, giving a still-publishing catalog time to
+	 * arrive. Returns `undefined` only once the wait is spent, so callers can
+	 * report a genuinely missing model.
+	 */
+	private async waitForLanguageModelByIdentifier(extension: IExtensionDescription, modelId: string): Promise<vscode.LanguageModelChat | undefined> {
+		const found = await this.getLanguageModelByIdentifier(extension, modelId);
+		if (found) {
+			return found;
+		}
+		const deadline = Date.now() + ExtHostLanguageModels.MODEL_RESOLVE_WAIT_MS;
+		while (Date.now() < deadline) {
+			await new Promise(resolve => setTimeout(resolve, ExtHostLanguageModels.MODEL_RESOLVE_POLL_MS));
+			const retried = await this.getLanguageModelByIdentifier(extension, modelId);
+			if (retried) {
+				return retried;
+			}
+		}
+		return undefined;
+	}
+
+	private static readonly MODEL_RESOLVE_WAIT_MS = 15_000;
+	private static readonly MODEL_RESOLVE_POLL_MS = 250;
 
 	private async _createLanguageModelChatApi(extension: IExtensionDescription, modelId: string): Promise<vscode.LanguageModelChat | undefined> {
 		const model = this._localModels.get(modelId);
