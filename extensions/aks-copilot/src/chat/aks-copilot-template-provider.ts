@@ -17,9 +17,24 @@ import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { fetchOpenAIModels } from "../shared/fetch-models"
 import { PROVIDER_TEMPLATES, type ProviderTemplate } from "../shared/provider-templates"
+import { aks_copilot_catalog_cache } from "../shared/catalog-cache"
 import type { aks_copilot_engine_provider } from "./aks-copilot-model-catalog"
 
+const template_provider_cache = new aks_copilot_catalog_cache<aks_copilot_engine_provider>()
+
 export async function aks_copilot_template_provider(
+	connection_service: aks_copilot_connection_service,
+	template: ProviderTemplate,
+): Promise<aks_copilot_engine_provider> {
+	// The /models discovery call is a network round trip to a remote API, and the
+	// picker asks for the list repeatedly. Cache per provider id like the engine
+	// catalog above; the key is the template id because its base URL is fixed.
+	return template_provider_cache.get(`template:${template.id}`, () =>
+		aks_copilot_template_provider_uncached(connection_service, template),
+	)
+}
+
+async function aks_copilot_template_provider_uncached(
 	connection_service: aks_copilot_connection_service,
 	template: ProviderTemplate,
 ): Promise<aks_copilot_engine_provider> {

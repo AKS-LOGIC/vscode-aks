@@ -17,7 +17,12 @@ import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
 import { emit_aks_copilot_reasoning } from "./chat/aks-copilot-reasoning"
 import { registerAksCopilotSessionContent } from "./chat/aks-copilot-session-content"
-import { aks_copilot_reference_parts, aks_copilot_tool_reference_parts } from "./chat/aks-copilot-prompt-parts"
+import { aks_copilot_reference_parts, aks_copilot_tool_reference_parts, aks_copilot_editor_context, aks_copilot_editor_parts } from "./chat/aks-copilot-prompt-parts"
+import {
+	aks_copilot_create_tool_invocations,
+	aks_copilot_tool_update,
+	aks_copilot_tool_finish_all,
+} from "./chat/aks-copilot-tool-invocations"
 
 /**
  * Native chat participant for aks-copilot.
@@ -189,12 +194,10 @@ export async function aks_copilot_handle_request(
 	// the delta from each growing snapshot.
 	const emitted = new Map<string, number>()
 	const completion = Promise.withResolvers<void>()
-	// Proposed API: native tool-invocation UI.
-	const extended_stream = stream as unknown as {
-		beginToolInvocation?(id: string, name: string, partialInput?: unknown): void
-		updateToolInvocation?(id: string, partialInput?: unknown): void
-	}
-	const started_tools = new Set<string>()
+	// Proposed API: native tool-invocation UI. The invocation lifecycle (start →
+	// complete) is what clears the chat's working indicator, so tools are tracked
+	// by call id and completed from the engine's tool-part status.
+	const tool_invocations = aks_copilot_create_tool_invocations()
 	const pending_edits = aks_copilot_create_pending_edits()
 
 	const unsubscribe = connection_service.onEventFiltered(
@@ -221,6 +224,9 @@ export async function aks_copilot_handle_request(
 				return
 			}
 			if (typed.type === "session.turn.close") {
+				// Nothing can arrive after this, so any invocation the engine never
+				// finished is closed here rather than left spinning.
+				aks_copilot_tool_finish_all(stream, tool_invocations)
 				if (typed.properties?.reason && typed.properties.reason !== "completed") {
 					stream.progress(`aks-copilot turn ended: ${typed.properties.reason}`)
 				}
@@ -229,12 +235,14 @@ export async function aks_copilot_handle_request(
 			}
 			if (typed.type === "session.status") {
 				const status = typed.properties?.status
-				if (status?.type && status.type !== "idle") {
-					stream.progress(
-						status.type === "retry"
-							? `Retrying (attempt ${status.attempt ?? 1}): ${status.message ?? ""}`.trim()
-							: `aks-copilot is ${status.type}`,
-					)
+				// `busy` is the engine's normal working state, not something to tell the
+				// user: `progress` messages persist, so announcing it here left "busy"
+				// on screen after the answer had already finished. Surface only the
+				// states that are actually worth reporting.
+				if (status?.type === "retry") {
+					stream.progress(`Retrying (attempt ${status.attempt ?? 1}): ${status.message ?? ""}`.trim())
+				} else if (status?.type === "pending" || status?.type === "connecting") {
+					stream.progress(`aks-copilot is ${status.type}`)
 				}
 				return
 			}
@@ -251,18 +259,15 @@ export async function aks_copilot_handle_request(
 			} else if (part.type === "reasoning" && typeof part.text === "string" && part.id) {
 				emit_aks_copilot_reasoning(stream, part.id, part.text, emitted)
 			} else if (part.type === "tool" && part.tool) {
-				if (part.state?.status === "running" || part.state?.status === "pending") {
+				if (part.state?.status === "running") {
 					aks_copilot_edits_begin(stream, part, pending_edits, directory)
-					const id = part.callID ?? part.id ?? part.tool
-					if (!started_tools.has(id)) {
-						started_tools.add(id)
-						extended_stream.beginToolInvocation?.(id, part.tool)
-					}
 				} else if (part.state?.status === "completed" || part.state?.status === "error") {
 					aks_copilot_edits_end(part, pending_edits)
-					const id = part.callID ?? part.id ?? part.tool
-					extended_stream.updateToolInvocation?.(id, { completed: true })
 				}
+				// Drives the native invocation UI: starts on pending/running, completes
+				// on completed/error. Never finishing a started call is what leaves the
+				// chat showing its working indicator forever.
+				aks_copilot_tool_update(stream, part, tool_invocations)
 			}
 		},
 	)
@@ -274,12 +279,15 @@ export async function aks_copilot_handle_request(
 
 	try {
 		const selection = aks_copilot_model_selection(request as never)
+		const editor_context = aks_copilot_editor_context(request, directory)
 		await client.session.promptAsync({
 			sessionID: session_id,
 			directory,
 			parts: [
 				...aks_copilot_reference_parts(request),
 				...aks_copilot_tool_reference_parts(request),
+				// Inline requests carry their code on `location2`, not in `prompt`.
+				...aks_copilot_editor_parts(request),
 				{ type: "text", text: request.prompt },
 			],
 			agent: aks_copilot_engine_mode_for(request),
@@ -288,6 +296,7 @@ export async function aks_copilot_handle_request(
 			// in play, so the engine falls back to the model default.
 			...(selection ? { model: { providerID: selection.providerID, modelID: selection.modelID } } : {}),
 			...(selection?.variant ? { variant: selection.variant } : {}),
+			...(editor_context ? { editorContext: editor_context } : {}),
 		} as never)
 		await completion.promise
 	} catch (error) {

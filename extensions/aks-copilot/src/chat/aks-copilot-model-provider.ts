@@ -14,6 +14,7 @@ import { aks_copilot_model_catalog, type aks_copilot_engine_provider } from "./a
 import { aks_copilot_template_provider, aks_copilot_template_providers } from "./aks-copilot-template-provider"
 import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
 import { MANAGED_ENGINE_PROVIDERS } from "../shared/provider-model"
+import { aks_copilot_catalog_cache } from "../shared/catalog-cache"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_enabled_models,
@@ -31,8 +32,16 @@ interface engine_provider_list {
 
 /**
  * Every provider the engine reports. Only the managed ids are surfaced.
+ *
+ * Cached: the engine's `provider.list` returns every provider with every model
+ * (6+ MB for the gateway), and this runs on every connection-state change and
+ * every `provideLanguageModelChatInformation`. The cache is the same
+ * merge-on-update approach github-copilot's BYOK provider uses for its
+ * `knownModels`, with stale-while-revalidate so the picker never waits on it.
  */
-async function engine_providers(
+const engine_provider_cache = new aks_copilot_catalog_cache<readonly aks_copilot_engine_provider[]>()
+
+async function engine_providers_uncached(
 	connection_service: aks_copilot_connection_service,
 	directory: string,
 ): Promise<readonly aks_copilot_engine_provider[]> {
@@ -47,6 +56,20 @@ async function engine_providers(
 	} catch {
 		return []
 	}
+}
+
+async function engine_providers(
+	connection_service: aks_copilot_connection_service,
+	directory: string,
+): Promise<readonly aks_copilot_engine_provider[]> {
+	// Keyed per directory: a worktree sees a different provider set than the root.
+	const key = `providers:${directory}`
+	return engine_provider_cache.get(key, () => engine_providers_uncached(connection_service, directory))
+}
+
+/** Drop cached catalogs. Called when the connection is reset or a provider is (un)installed. */
+function reset_engine_provider_cache(): void {
+	engine_provider_cache.clear()
 }
 
 /** Provider ids the engine considers authenticated. */
@@ -216,6 +239,10 @@ export function aks_copilot_register_model_provider(
 	void sync()
 
 	const state = connection_service.onStateChange(() => {
+		// A reconnect can mean a different engine with a different catalog, so the
+		// cached providers/models must not survive it. Within one connection the
+		// cache is what keeps the picker from refetching on every poll.
+		reset_engine_provider_cache()
 		change.fire()
 		void sync()
 	})
