@@ -113,16 +113,20 @@ interface customization_api {
 		readonly Skill: customization_type
 		readonly Instructions: customization_type
 	}
-	registerChatSessionCustomizationProvider(
-		chatSessionType: string,
-		metadata: { readonly label: string; readonly iconId?: string; readonly supportedTypes?: readonly customization_type[] },
-		provider: customization_provider,
-	): vscode.Disposable
+	readonly chat: {
+		registerChatSessionCustomizationProvider(
+			chatSessionType: string,
+			metadata: { readonly label: string; readonly iconId?: string; readonly supportedTypes?: readonly customization_type[] },
+			provider: customization_provider,
+		): vscode.Disposable
+	}
 }
 
 function aks_copilot_customization_api(): customization_api | undefined {
 	const api = vscode as unknown as Partial<customization_api>
-	return api.ChatSessionCustomizationType && typeof api.registerChatSessionCustomizationProvider === "function"
+	// registerChatSessionCustomizationProvider is on the `chat` namespace, not
+	// the module root; checking the root always reported it as unavailable.
+	return api.ChatSessionCustomizationType && typeof api.chat?.registerChatSessionCustomizationProvider === "function"
 		? (api as customization_api)
 		: undefined
 }
@@ -299,11 +303,16 @@ export function aks_copilot_register_customization_provider(
 	const api = aks_copilot_customization_api()
 	const log = vscode.window.createOutputChannel("aks_copilot Customizations", { log: true })
 	if (!api) {
-		log.appendLine("[customizations] chatSessionCustomizationProvider proposal unavailable; skipping registration")
+		const probe = vscode as unknown as { ChatSessionCustomizationType?: unknown; chat?: { registerChatSessionCustomizationProvider?: unknown } }
+		log.appendLine(
+			`[customizations] chatSessionCustomizationProvider proposal unavailable ` +
+				`(ChatSessionCustomizationType=${typeof probe.ChatSessionCustomizationType}, ` +
+				`chat.registerChatSessionCustomizationProvider=${typeof probe.chat?.registerChatSessionCustomizationProvider}); skipping registration`,
+		)
 		return new vscode.Disposable(() => log.dispose())
 	}
 	const provider = new aks_copilot_customization_provider(context, connection_service, log)
-	const registration = api.registerChatSessionCustomizationProvider(
+	const registration = api.chat.registerChatSessionCustomizationProvider(
 		AKS_CHAT_SESSION_TYPE,
 		{
 			label: "aks-copilot",
