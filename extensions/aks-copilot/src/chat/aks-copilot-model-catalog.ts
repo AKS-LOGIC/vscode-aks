@@ -84,9 +84,12 @@ export function aks_copilot_model_catalog(
 		// isUserSelectable, so the models stay listed and choosable there.
 		// An empty enabled set means "nothing chosen yet", not "hide everything
 		// forever".
-		const allowed = new Set(enabledModels[provider.id] ?? [])
+		void enabledModels
 		for (const model of Object.values(provider.models ?? {})) {
-			models.push(aks_copilot_model_info(model, provider, allowed.has(model.id)))
+			// Always selectable so models reach the picker. Hiding is owned by the
+			// native eye / hiddenModels list, which is a separate mechanism - an
+			// open eye showed an empty picker while this flag was false.
+			models.push(aks_copilot_model_info(model, provider, true))
 		}
 	}
 	return models
