@@ -1,12 +1,7 @@
 /**
  * Untrusted model-selection validation and default-selection resolution.
  */
-import {
-  connectedDefaultSelection,
-  KILO_AUTO,
-  KILO_PROVIDER_ID,
-  parseModelString,
-} from "../shared/provider-model"
+import { connectedDefaultSelection, parseModelString } from "../shared/provider-model"
 import { isModelSelection } from "./helpers"
 
 /** Validate and sanitize recent model selections from untrusted sources. */
@@ -45,10 +40,6 @@ export function computeDefaultSelection(
 ): { providerID: string; modelID: string } | null {
   const configured = parseModelString(cachedConfig?.config?.model)
   if (configured) return configured
-  // The VS Code settings carry schema defaults of kilo/aks-copilot-auto/free. Treat
-  // that pair as "not chosen" so a connected provider's default wins instead
-  // of silently selecting aks_copilot Auto.
-  const isAuto = vscodePID === KILO_PROVIDER_ID && vscodeMID === KILO_AUTO.modelID
-  if (vscodePID && vscodeMID && !isAuto) return { providerID: vscodePID, modelID: vscodeMID }
+  if (vscodePID && vscodeMID) return { providerID: vscodePID, modelID: vscodeMID }
   return connectedDefaultSelection(connected, defaults)
 }

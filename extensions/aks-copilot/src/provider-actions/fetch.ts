@@ -11,22 +11,17 @@ export async function fetchProviderData(client: aks_copilot_client, dir: string)
     typeof client.provider.auth === "function"
       ? client.provider
           .auth({ directory: dir }, { throwOnError: true })
-          .then((r) => r.data ?? {})
+          .then((r: { data?: unknown }) => r.data ?? {})
           .catch(() => ({}))
       : Promise.resolve({})
-  const kiloRequest = client.kilo
-    .authStatus({ directory: dir }, { throwOnError: true })
-    .then((r) => r.data)
-    .catch(() => undefined)
 
-  const [{ data: response }, authMethods, kiloAuth] = await Promise.all([
+  const [{ data: response }, authMethods] = await Promise.all([
     client.provider.list({ directory: dir }, { throwOnError: true }),
     authRequest,
-    kiloRequest,
   ])
   const authStates: Record<string, AuthState> = {}
   const storedKeys: Record<string, StoredProviderKey> = {}
-  const all = response.all.map((item) => {
+  const all = response.all.map((item: unknown) => {
     const raw = item as Record<string, unknown>
     if (typeof raw.id === "string" && typeof raw.key === "string" && raw.key) {
       authStates[raw.id] = "api"
@@ -43,30 +38,13 @@ export async function fetchProviderData(client: aks_copilot_client, dir: string)
     delete next.key
     return next as (typeof response.all)[number]
   })
-  delete authStates[KILO_PROVIDER_ID]
-  if (kiloAuth?.authenticated && kiloAuth.type) authStates[KILO_PROVIDER_ID] = kiloAuth.type
-  const organizationId = kiloAuth ? (kiloAuth.organizationId ?? null) : undefined
-  const defaults = { ...response.default }
-  if (organizationId) {
-    const models = all.find((item) => item.id === KILO_PROVIDER_ID)?.models ?? {}
-    const recommended = response.default[KILO_PROVIDER_ID]
-    const model = recommended && Object.hasOwn(models, recommended) ? recommended : Object.keys(models).at(0)
-    if (model) defaults[KILO_PROVIDER_ID] = model
-    if (!model) delete defaults[KILO_PROVIDER_ID]
-  }
-  if (!kiloAuth) delete defaults[KILO_PROVIDER_ID]
   return {
-    response: {
-      ...response,
-      all: kiloAuth ? all : all.filter((item) => item.id !== KILO_PROVIDER_ID),
-      connected: kiloAuth ? response.connected : response.connected.filter((id) => id !== KILO_PROVIDER_ID),
-      default: defaults,
-    },
+    response: { ...response, all },
     authMethods,
     authStates,
     storedKeys,
-    organizationId,
-    ready: !!kiloAuth,
+    organizationId: undefined,
+    ready: true,
   }
 }
 
