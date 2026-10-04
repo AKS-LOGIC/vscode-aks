@@ -21,7 +21,7 @@ import { WorktreeSectionActions } from "./WorktreeSectionActions"
 import { StatsSkeleton, WorktreeSkeleton } from "./Skeleton"
 import type { SidebarSearchMenuRef } from "./SidebarSearchMenu"
 import { LocalActivity } from "../src/components/shared/ActivityIcon"
-import { label, type Activity } from "../src/utils/session-activity"
+import { label, type Activity } from "../../src/shared/session-activity"
 import { WorktreeList } from "./SidebarBody/worktree-list"
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent)

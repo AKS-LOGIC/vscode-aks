@@ -2,7 +2,7 @@
 import { Show } from "solid-js"
 import { Icon } from "@aks-copilot/ui/icon"
 import { useLanguage } from "../../src/context/language"
-import { description, label } from "../../src/utils/session-activity"
+import { description, label } from "../../../src/shared/session-activity"
 import { formatRelativeDate } from "../../src/utils/date"
 import { createWorktreeVisuals, hasStats } from "./state"
 import { HealthSection } from "./health"

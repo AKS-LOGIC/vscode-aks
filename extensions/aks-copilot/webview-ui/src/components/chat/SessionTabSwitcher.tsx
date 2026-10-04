@@ -5,7 +5,7 @@ import { Popover } from "@aks-copilot/ui/popover"
 import { Tooltip } from "@aks-copilot/ui/tooltip"
 import { Show, createEffect, createMemo, createSignal, type Component, type JSX } from "solid-js"
 import { ActivityIcon } from "../shared/ActivityIcon"
-import type { Activity } from "../../utils/session-activity"
+import type { Activity } from "../../../../src/shared/session-activity"
 
 interface SessionTabSwitcherItem {
   id: string

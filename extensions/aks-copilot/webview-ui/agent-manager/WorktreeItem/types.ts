@@ -1,5 +1,5 @@
 import type { WorktreeState, WorktreeGitStats, SectionState, RunStatus, PRStatus } from "../../src/types/messages"
-import type { Activity } from "../../src/utils/session-activity"
+import type { Activity } from "../../../src/shared/session-activity"
 
 export type WorktreeHealth = "absent-restorable" | "absent-gone" | "unregistered" | "unavailable"
 export type Translate = (key: string, params?: Record<string, string | number>) => string

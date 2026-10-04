@@ -7,7 +7,7 @@ import type {
   WorktreeGitStats,
 } from "../../src/types/messages"
 import type { LanguageContextValue } from "../../src/context/language"
-import type { Activity } from "../../src/utils/session-activity"
+import type { Activity } from "../../../src/shared/session-activity"
 import type { ProjectStore } from "../project/store"
 
 export interface Props {

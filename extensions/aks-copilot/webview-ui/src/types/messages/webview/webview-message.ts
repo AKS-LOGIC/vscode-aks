@@ -1,6 +1,6 @@
 import type { AnacondaDesktopWebviewMessage } from "../../../../../src/shared/anaconda-desktop-messages"
 import type { PRMergeRequest } from "../../../../../src/shared/pr-comment-actions"
-import type { Activity } from "../../../utils/session-activity"
+import type { Activity } from "../../../../../src/shared/session-activity"
 import type { RequestSessionBoardMessage, ResetSessionBoardMessage } from "../board"
 import type { MemoryOperationMessage, MemoryShowMessage, RequestMemoryMessage } from "../memory"
 import type { RequestMigrationDataMessage, StartMigrationMessage } from "../migration"

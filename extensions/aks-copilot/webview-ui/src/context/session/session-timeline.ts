@@ -4,7 +4,7 @@
  */
 import { createComputed, createEffect, createMemo, untrack } from "solid-js"
 import { createStore, reconcile } from "solid-js/store"
-import { activities, blockedSessionIds, type Activity } from "../../utils/session-activity"
+import { activities, blockedSessionIds, type Activity } from "../../../../src/shared/session-activity"
 import { ancestry, childID, inUse } from "../session-utils"
 import { isSameSessionTree } from "../model-usage"
 import { hold, type Timing } from "../session-timing"

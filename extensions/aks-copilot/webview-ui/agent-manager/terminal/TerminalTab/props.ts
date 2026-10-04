@@ -1,5 +1,5 @@
 import type { ScriptTerminalStatus, TerminalFont } from "../state"
-import type { Activity } from "../../../src/utils/session-activity"
+import type { Activity } from "../../../../src/shared/session-activity"
 
 export interface TerminalTabProps {
   terminalId: string

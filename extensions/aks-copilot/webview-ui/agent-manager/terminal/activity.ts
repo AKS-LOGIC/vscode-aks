@@ -1,5 +1,5 @@
 import type { IParser } from "@xterm/xterm"
-import { isActivity, type Activity } from "../../src/utils/session-activity"
+import { isActivity, type Activity } from "../../../src/shared/session-activity"
 
 export function registerActivity(parser: Pick<IParser, "registerOscHandler">, report: (state: Activity) => void) {
   let timer: ReturnType<typeof setTimeout> | undefined

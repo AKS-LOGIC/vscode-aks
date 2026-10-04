@@ -2,7 +2,7 @@ import { Show } from "solid-js"
 import type { LocalGitStats } from "../../src/types/messages"
 import type { LanguageContextValue } from "../../src/context/language"
 import { LocalActivity } from "../../src/components/shared/ActivityIcon"
-import { label, type Activity } from "../../src/utils/session-activity"
+import { label, type Activity } from "../../../src/shared/session-activity"
 import { StatsSkeleton } from "../Skeleton"
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent)

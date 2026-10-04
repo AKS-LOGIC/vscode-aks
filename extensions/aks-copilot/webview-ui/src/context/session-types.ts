@@ -23,7 +23,7 @@ import type {
   TodoItem,
   ToolPart,
 } from "../types/messages"
-import type { Activity } from "../utils/session-activity"
+import type { Activity } from "../../../src/shared/session-activity"
 import type { Timing } from "./session-timing"
 import type { MessageMutation } from "./session-utils"
 

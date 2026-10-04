@@ -1,4 +1,4 @@
-import { strongest, type Activity } from "../../../src/utils/session-activity"
+import { strongest, type Activity } from "../../../../src/shared/session-activity"
 import { contextFor, isScript } from "./selectors"
 import type { TerminalStateCore } from "./types"
 

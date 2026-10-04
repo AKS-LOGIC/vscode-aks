@@ -1,7 +1,7 @@
 import { Icon } from "@aks-copilot/ui/icon"
 import { Spinner } from "@aks-copilot/ui/spinner"
 import { Match, Switch, type Component, type JSX } from "solid-js"
-import { running, type Activity } from "../../utils/session-activity"
+import { running, type Activity } from "../../../../src/shared/session-activity"
 
 export const ActivityIcon: Component<{
   state: Activity

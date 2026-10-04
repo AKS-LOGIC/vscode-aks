@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite"
 import { For } from "solid-js"
 import { SessionTab } from "../components/chat/SessionTab"
 import { SessionTabSwitcher } from "../components/chat/SessionTabSwitcher"
-import type { Activity } from "../utils/session-activity"
+import type { Activity } from "../../../src/shared/session-activity"
 import { StoryProviders } from "./StoryProviders"
 
 const rows = [

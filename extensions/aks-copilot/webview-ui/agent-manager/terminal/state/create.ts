@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js"
 import type { Accessor } from "solid-js"
-import type { Activity } from "../../../src/utils/session-activity"
+import type { Activity } from "../../../../src/shared/session-activity"
 import { activity, activityFor, setActivity } from "./activity"
 import { add, attach, remove } from "./mutations"
 import { reorder, reorderDrag, reorderSideDrag } from "./ordering"

@@ -5,7 +5,7 @@ import { GitOps } from "../agent-manager/GitOps"
 import { GitStatsPoller, type LocalStats } from "../agent-manager/GitStatsPoller"
 import { retry } from "../services/cli-backend/retry"
 import { hasGit } from "./git-status"
-import { type Activity } from "../../webview-ui/src/utils/session-activity"
+import { type Activity } from "../shared/session-activity"
 
 export class aks_copilot_provider_start_stats_polling extends aks_copilot_provider_multi_project_setting {
   protected startStatsPolling(): void {

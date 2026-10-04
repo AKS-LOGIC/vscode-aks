@@ -14,7 +14,7 @@ import { SortableClosableTab, type ClosableTabProps } from "../ClosableTab"
 import { terminalChrome, terminalClosable, terminalStoppable } from "./chrome"
 import type { ScriptTerminalStatus } from "./state"
 import { ActivityIcon } from "../../src/components/shared/ActivityIcon"
-import { label } from "../../src/utils/session-activity"
+import { label } from "../../../src/shared/session-activity"
 
 interface Props extends Omit<ClosableTabProps, "icon" | "onClose" | "trailing"> {
   label: string

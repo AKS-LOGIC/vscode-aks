@@ -1,4 +1,4 @@
-import { running, strongest } from "../../src/utils/session-activity"
+import { running, strongest } from "../../../src/shared/session-activity"
 import type { WorktreeGitStats } from "../../src/types/messages"
 import type { WorktreeItemProps } from "./types"
 

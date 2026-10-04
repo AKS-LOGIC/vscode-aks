@@ -8,7 +8,7 @@ import { WorktreeCreate, type WorktreeCreateProps } from "./ProjectActions"
 import { SidebarSearchMenu, type SidebarSearchMenuRef } from "./SidebarSearchMenu"
 import type { SidebarSearchItem } from "./sidebar-search"
 import { CaffeinationButton } from "./CaffeinationButton"
-import { label } from "../src/utils/session-activity"
+import { label } from "../../src/shared/session-activity"
 
 interface WorktreeSectionActionsProps extends WorktreeCreateProps {
   items: Accessor<SidebarSearchItem[]>

@@ -1,7 +1,7 @@
 import { createMemo } from "solid-js"
 import type { Accessor } from "solid-js"
 import type { SectionState, SessionInfo, WorktreeState } from "../src/types/messages"
-import { score, strongest, type Activity } from "../src/utils/session-activity"
+import { score, strongest, type Activity } from "../../src/shared/session-activity"
 import { LOCAL } from "./navigate"
 
 export type SidebarSearchState = Activity

@@ -2,7 +2,7 @@
 import { LOCAL, adjacentHint } from "../navigate"
 import { REVIEW_TAB_ID } from "../tab-ids"
 import { SidePanel } from "../side-panel-layout"
-import { label } from "../../src/utils/session-activity"
+import { label } from "../../../src/shared/session-activity"
 import { renderNewTabButton, renderTab } from "../tab-rendering"
 import type { Ctx } from "./context"
 

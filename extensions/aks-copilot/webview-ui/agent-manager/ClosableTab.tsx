@@ -7,7 +7,7 @@ import { Show, type Component, type JSX } from "solid-js"
 import { SessionTabMenu } from "../src/components/chat/SessionTabMenu"
 import { SortableTabContainer } from "../src/components/chat/TabDnd"
 import { useLanguage } from "../src/context/language"
-import type { Activity } from "../src/utils/session-activity"
+import type { Activity } from "../../src/shared/session-activity"
 import { parseBindingTokens } from "./keybind-tokens"
 
 type TabIcon = IconProps["name"] | "spinner"

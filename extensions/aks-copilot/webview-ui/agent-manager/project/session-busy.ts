@@ -1,6 +1,6 @@
 import { createMemo, createSignal, onCleanup } from "solid-js"
 import type { ExtensionMessage } from "../../src/types/messages"
-import { strongest, type Activity } from "../../src/utils/session-activity"
+import { strongest, type Activity } from "../../../src/shared/session-activity"
 
 interface Item {
   id: string

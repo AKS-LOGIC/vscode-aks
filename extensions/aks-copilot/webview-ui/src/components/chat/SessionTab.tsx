@@ -3,7 +3,7 @@ import { Icon } from "@aks-copilot/ui/icon"
 import { TooltipKeybind } from "@aks-copilot/ui/tooltip"
 import { Show, type Component, type JSX } from "solid-js"
 import { ActivityIcon } from "../shared/ActivityIcon"
-import { description, type Activity } from "../../utils/session-activity"
+import { description, type Activity } from "../../../../src/shared/session-activity"
 import { useLanguage } from "../../context/language"
 
 export const SessionTab: Component<{
