@@ -201,10 +201,6 @@ export class aks_copilot_provider_handle_model_selector_expanded_message extends
   }
 
 
-  protected async handleMemoryMessage(message: Record<string, unknown>): Promise<boolean> {
-    return this.memory.handle(message)
-  }
-
   /**
    * Fetch backend config and send to webview.
    */

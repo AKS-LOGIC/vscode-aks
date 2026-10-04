@@ -53,8 +53,6 @@ export interface SessionProvider {
   onFollowupAdopted(cb: (session: Session, directory: string) => void): void
   acknowledgeDraft(draftID: string, sessionID: string): void
   abortSessions(ids: readonly string[]): Promise<void>
-  showMemory(sessionID?: string): Promise<void>
-  toggleMemory(sessionID?: string): Promise<void>
   /** Register a project root with the shared route service. */
   registerProjectRoute?(ref: ProjectRef, root: string, generation: number): void
   /** Drop a project and all its session/worktree routes. */

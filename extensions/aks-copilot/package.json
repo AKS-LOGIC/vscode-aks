@@ -320,16 +320,6 @@
         "category": "aks-copilot"
       },
       {
-        "command": "aks-copilot.new.showMemory",
-        "title": "Show Project Memory",
-        "category": "aks-copilot"
-      },
-      {
-        "command": "aks-copilot.new.toggleMemory",
-        "title": "Toggle Project Memory",
-        "category": "aks-copilot"
-      },
-      {
         "command": "aks-copilot.new.toggleCaffeination",
         "title": "Toggle Keep Awake",
         "category": "aks-copilot"

@@ -7,7 +7,6 @@ import { removeAgent } from "../services/agent-removal"
 import { recordFollowup } from "./followup-session"
 import * as McpOAuth from "./mcp-oauth"
 import { indexingConsentStore, registeredProjects } from "../indexing-consent"
-import { fetchKiloEmbeddingModelCatalog } from "./provider-external-types"
 import { fetchImageModels } from "../image-generation/models"
 import { type ConfigProject } from "./config-bindings"
 import { canonicalizePath, samePath } from "../agent-manager/project/paths"
@@ -165,7 +164,14 @@ export class aks_copilot_provider_dispatch_providers_message extends aks_copilot
 
 
   protected async fetchAndSendKiloEmbeddingModels(): Promise<void> {
-    const catalog = await fetchKiloEmbeddingModelCatalog()
+    const dir = this.getWorkspaceDirectory()
+    const empty = { defaultModel: "", models: [], aliases: {} }
+    const catalog = this.client
+      ? await this.client.indexing
+          .models({ directory: dir }, { throwOnError: true })
+          .then((response) => response.data)
+          .catch(() => empty)
+      : empty
     const message = { type: "kiloEmbeddingModelsLoaded", catalog }
     this.cachedKiloEmbeddingModelsMessage = message
     this.postMessage(message)

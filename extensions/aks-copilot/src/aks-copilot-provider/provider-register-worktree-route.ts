@@ -165,22 +165,7 @@ export class aks_copilot_provider_register_worktree_route extends aks_copilot_pr
   }
 
 
-  public async showMemory(sessionID?: string): Promise<void> {
-    await this.memory.show(sessionID ?? this.currentSession?.id)
-  }
 
-
-  public async toggleMemory(sessionID?: string): Promise<void> {
-    try {
-      const operation = await this.memory.toggle(sessionID ?? this.currentSession?.id)
-      if (operation) {
-        void vscode.window.showInformationMessage(`Project memory ${operation === "enable" ? "enabled" : "disabled"}.`)
-      }
-    } catch (error) {
-      console.error("[aks-copilot New] aks_copilot_provider: Failed to toggle memory:", error)
-      void vscode.window.showErrorMessage(getErrorMessage(error) || "Failed to toggle memory")
-    }
-  }
 
 
   dispose(): void {

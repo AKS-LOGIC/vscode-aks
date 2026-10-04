@@ -143,20 +143,6 @@ export function registerCommands(deps: CommandDeps): void {
       await browserAutomationService.reregisterIfEnabled()
       void vscode.window.showInformationMessage("Browser bridge token cleared.")
     }),
-    vscode.commands.registerCommand("aks-copilot.new.showMemory", async () => {
-      if (agentManagerProvider.isActive()) {
-        await agentManagerProvider.showMemory()
-        return
-      }
-      await vscode.commands.executeCommand("workbench.action.openChat")
-    }),
-    vscode.commands.registerCommand("aks-copilot.new.toggleMemory", async () => {
-      if (agentManagerProvider.isActive()) {
-        await agentManagerProvider.toggleMemory()
-        return
-      }
-      await vscode.commands.executeCommand("workbench.action.openChat")
-    }),
     vscode.commands.registerCommand("aks-copilot.new.toggleCaffeination", (enabled?: boolean) => {
       const state = awake.getState()
       const next = typeof enabled === "boolean" ? enabled : !(state.enabled || state.active)

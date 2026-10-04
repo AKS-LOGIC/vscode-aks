@@ -1,5 +1,4 @@
 import { aks_copilot_provider_fetch_and_send_indexing_status } from "./provider-fetch-and-send-indexing-status"
-import { MEMORY_TRANSIENT } from "./provider-external-types"
 import type { Config } from "./provider-external-types"
 import { mapSSEEventToWebviewMessage, sameDirectory } from "../aks-copilot-provider-utils"
 import { slimInfo, slimPart } from "./slim-metadata"
@@ -48,10 +47,8 @@ export class aks_copilot_provider_handle_event extends aks_copilot_provider_fetc
       for (const sid of trackedByDir) targets.add(sid)
       if (local && active) targets.add(active)
       if (targets.size === 0 && local) targets.add(undefined)
-      const transient = event.type === "memory.error" && props.reason === MEMORY_TRANSIENT
-      const detail = transient
-        ? undefined
-        : props.detail && typeof props.detail === "object"
+      const detail =
+        props.detail && typeof props.detail === "object"
           ? props.detail
           : event.type === "memory.error" && typeof props.reason === "string"
             ? { type: "error", message: props.reason, reason: props.reason }
@@ -64,7 +61,6 @@ export class aks_copilot_provider_handle_event extends aks_copilot_provider_fetc
             detail,
           })
         }
-        void this.memory.fetch(sessionID)
       }
       return
     }

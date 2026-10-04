@@ -208,7 +208,6 @@ export class aks_copilot_provider_do_initialize_connection extends aks_copilot_p
         this.fetchAndSendConfig(),
         this.fetchAndSendIndexingStatus(),
         this.fetchAndSendNotifications(),
-        this.memory.fetch(),
         this.seedSessionStatusMap(),
       ])
       await this.refreshGitStatus(this.getWorkspaceDirectory())

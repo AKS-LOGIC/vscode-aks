@@ -137,8 +137,6 @@ export abstract class VscodeHostPanels extends VscodeHostBase {
       onFollowupAdopted: (cb) => provider.onFollowupAdopted(cb),
       acknowledgeDraft: (draftID, sessionID) => provider.acknowledgeDraft(draftID, sessionID),
       abortSessions: (ids) => provider.abortSessions(ids),
-      showMemory: (id) => provider.showMemory(id),
-      toggleMemory: (id) => provider.toggleMemory(id),
       registerProjectRoute: (ref, root, generation) => provider.registerProjectRoute(ref, root, generation),
       unregisterProjectRoute: (projectId) => provider.unregisterProjectRoute(projectId),
       registerWorktreeRoute: (ref, directory, generation) => provider.registerWorktreeRoute(ref, directory, generation),

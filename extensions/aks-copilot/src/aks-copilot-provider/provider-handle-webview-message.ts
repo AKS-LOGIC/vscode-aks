@@ -95,7 +95,6 @@ export class aks_copilot_provider_handle_webview_message extends aks_copilot_pro
     this.visibleTaskStreams.handle(message)
     this.handleStreamVisibilityMessage(message)
     if (this.handleChildSyncMessage(message)) return
-    if (await this.handleMemoryMessage(message)) return
     if (await this.handleProfileDataMessage(message)) return
     if (this.handleMigrationMessage(message)) return
     if (this.handleNotificationSettingsMessage(message)) return

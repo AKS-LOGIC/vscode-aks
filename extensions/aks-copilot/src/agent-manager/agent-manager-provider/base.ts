@@ -293,8 +293,6 @@ export abstract class AgentManagerProviderBase {
   protected abstract openWorktreeFile(id: string, filePath: string, line?: number, column?: number): void
   public abstract focusPanel(): void
   public abstract isActive(): boolean
-  public abstract showMemory(): Promise<void>
-  public abstract toggleMemory(): Promise<void>
   public abstract getSessionDirectories(): ReadonlyMap<string, string>
   public abstract revealSession(sessionId: string): Promise<boolean>
   public abstract getWorktreeDirectories(): string[]

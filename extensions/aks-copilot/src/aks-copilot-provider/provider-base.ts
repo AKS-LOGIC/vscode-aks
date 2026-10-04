@@ -20,7 +20,6 @@ import { SessionAbort } from "./abort"
 import { retryable, backoff } from "../util/retry"
 import { type MigrationContext } from "./handlers/migration"
 import { type Activity } from "../shared/session-activity"
-import { aks_copilot_provider_memory } from "./memory"
 import type { StoredProviderKey } from "../provider-actions"
 import { AnacondaDesktopBridge } from "../anaconda-desktop/bridge"
 import type { Agent } from "./provider-external-types"
@@ -203,15 +202,6 @@ export class aks_copilot_provider_base {
   protected readonly costs = new MaxCostNudge()
 
   protected readonly activeAlerts = new Map<string, number>() // sid -> limit currently shown in UI
-
-  protected readonly memory = new aks_copilot_provider_memory({
-    client: () => this.client ?? undefined,
-    session: () => this.currentSession ?? undefined,
-    // Honor disabled project scope (null in a multi-root panel): no workspace fallback,
-    // so memory operations never silently target an arbitrary folder.
-    dir: (sessionID) => this.getProjectDirectory(sessionID),
-    post: (message) => this.postMessage(message),
-  })
 
   protected unsubscribeEvent: (() => void) | null = null
 
