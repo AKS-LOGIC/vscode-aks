@@ -7,7 +7,7 @@ import { startSession } from "./mcp-warmup"
 import { PLATFORM } from "./constants"
 import { injectedMetadata } from "../shared/injected-prompt"
 
-import type { BaseUpdateRequest } from "../../webview-ui/src/types/messages/agent-manager"
+import type { BaseUpdateRequest } from "../webview-shared/agent-manager.ts"
 
 type Host = Pick<LifecycleHost, "client" | "metadata" | "register" | "sessions" | "push" | "notify" | "log">
 const pending = new WeakSet<Worktree>()

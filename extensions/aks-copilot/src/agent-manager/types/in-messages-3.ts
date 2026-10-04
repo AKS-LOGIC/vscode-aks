@@ -1,4 +1,4 @@
-import type { PRReactionContent } from "../../../webview-ui/agent-manager/pr/pr-types"
+import type { PRReactionContent } from "../../webview-shared/pr-types.ts"
 
 
 

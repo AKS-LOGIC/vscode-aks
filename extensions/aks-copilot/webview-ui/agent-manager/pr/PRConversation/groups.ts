@@ -1,6 +1,6 @@
 // Timeline item grouping: consecutive commits by the same author collapse into
 // one expandable group.
-import type { PRCommitItem, PRConversationComment, PREventItem, PRTimelineItem } from "../pr-types"
+import type { PRCommitItem, PRConversationComment, PREventItem, PRTimelineItem } from "../../../../src/webview-shared/pr-types.ts"
 
 export interface Group {
   id: string

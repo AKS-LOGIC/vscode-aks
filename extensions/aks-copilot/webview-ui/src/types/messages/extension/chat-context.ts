@@ -1,6 +1,6 @@
 import type { BrowserReference } from "../../../../../src/shared/browser-feedback"
 import type { CodeContext } from "../../../../../src/shared/code-context"
-import type { ReviewCommentEntry } from "../agent-manager"
+import type { ReviewCommentEntry } from "../../../../../src/webview-shared/agent-manager.ts"
 import type { ProfileData } from "../profile"
 import type { SessionSearchItem } from "./settings"
 

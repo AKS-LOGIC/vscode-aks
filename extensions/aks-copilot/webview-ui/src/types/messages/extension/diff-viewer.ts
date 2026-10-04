@@ -1,6 +1,6 @@
 import type { DiffSourceCapabilities, DiffSourceDescriptor } from "../../../../../src/diff/sources/types"
-import type { PRComment } from "../../../../agent-manager/pr/pr-types"
-import type { BranchInfo, WorktreeFileDiff } from "../agent-manager"
+import type { PRComment } from "../../../../../src/webview-shared/pr-types.ts"
+import type { BranchInfo, WorktreeFileDiff } from "../../../../../src/webview-shared/agent-manager.ts"
 
 // Enhance prompt result (extension → webview)
 export interface EnhancePromptResultMessage {

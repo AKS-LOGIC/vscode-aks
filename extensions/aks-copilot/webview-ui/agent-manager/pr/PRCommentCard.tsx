@@ -12,7 +12,7 @@ import { CopyButton } from "./CopyButton"
 import { PRAvatar } from "./PRAvatar"
 import { prMarkdown, preview, githubUrl } from "./pr-comment-payload"
 import { PRCommentTime } from "./PRCommentTime"
-import type { PRComment, PRReaction, PRReactionContent } from "./pr-types"
+import type { PRComment, PRReaction, PRReactionContent } from "../../../src/webview-shared/pr-types.ts"
 import { PRReactions } from "./PRReactions"
 import { PRCommentForm } from "./PRCommentForm"
 

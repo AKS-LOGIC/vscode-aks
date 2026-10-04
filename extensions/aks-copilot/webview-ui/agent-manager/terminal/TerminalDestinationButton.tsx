@@ -14,7 +14,7 @@ import { Icon } from "@aks-copilot/ui/icon"
 import { IconButton } from "@aks-copilot/ui/icon-button"
 import { Tooltip, TooltipKeybind } from "@aks-copilot/ui/tooltip"
 import { useLanguage } from "../../src/context/language"
-import type { TerminalDestination } from "../../src/types/messages/agent-manager"
+import type { TerminalDestination } from "../../../src/webview-shared/agent-manager.ts"
 
 interface Props {
   destination: Accessor<TerminalDestination>

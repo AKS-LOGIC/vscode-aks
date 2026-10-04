@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal, on, type Accessor } from "solid
 import type { DiffLineAnnotation } from "@pierre/diffs"
 import type { DiffHandle } from "@aks-copilot/ui/pierre"
 import type { VirtualizerHandle } from "virtua/solid"
-import type { PRComment } from "../../agent-manager/pr/pr-types"
+import type { PRComment } from "../../../src/webview-shared/pr-types.ts"
 import { useLanguage } from "../../src/context/language"
 import { useVSCode } from "../../src/context/vscode"
 import type { WorktreeFileDiff } from "../../src/types/messages"

@@ -1,7 +1,7 @@
 import type { JSXElement } from "solid-js"
 import type { AnnotationSide, DiffLineAnnotation } from "@pierre/diffs"
 import type { ReactionController } from "../../agent-manager/pr/pr-comment-state"
-import type { PRComment } from "../../agent-manager/pr/pr-types"
+import type { PRComment } from "../../../src/webview-shared/pr-types.ts"
 import type { PRTarget } from "../../../src/shared/pr-comment-actions"
 import type { WorktreeFileDiff } from "../../src/types/messages"
 import type { RemoteCommentMap } from "../remote-comments"

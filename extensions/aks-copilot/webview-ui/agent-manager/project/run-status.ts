@@ -1,4 +1,4 @@
-import type { RunStatus } from "../../src/types/messages/agent-manager"
+import type { RunStatus } from "../../../src/webview-shared/agent-manager.ts"
 import type { ProjectStore } from "./store"
 
 /**

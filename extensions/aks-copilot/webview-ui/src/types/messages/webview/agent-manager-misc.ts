@@ -1,5 +1,5 @@
-import type { PRReactionContent } from "../../../../agent-manager/pr/pr-types"
-import type { ModelAllocation, ReviewCommentEntry } from "../agent-manager"
+import type { PRReactionContent } from "../../../../../src/webview-shared/pr-types.ts"
+import type { ModelAllocation, ReviewCommentEntry } from "../../../../../src/webview-shared/agent-manager.ts"
 import type { FileAttachment } from "../parts"
 
 export interface DocumentRequestMessage {

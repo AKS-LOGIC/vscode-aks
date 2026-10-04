@@ -1,5 +1,5 @@
 import type { PRReviewCommentData } from "../../../../../src/shared/review-comments"
-import type { ReviewCommentEntry } from "../agent-manager"
+import type { ReviewCommentEntry } from "../../../../../src/webview-shared/agent-manager.ts"
 import type { PermissionFileDiff } from "../permissions"
 
 // Enhance prompt request (webview → extension)

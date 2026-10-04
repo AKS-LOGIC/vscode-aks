@@ -1,5 +1,5 @@
 import type { SpeechToTextModelDef } from "../../../../../src/speech-to-text/models"
-import type { BranchInfo } from "../agent-manager"
+import type { BranchInfo } from "../../../../../src/webview-shared/agent-manager.ts"
 import type { AgentInfo, SkillInfo, SlashCommandInfo } from "../agents"
 import type { BrowserSettings, IndexingStatus, aks_copilot_embedding_model_catalog } from "../config"
 import type { ModelSelection, Provider, ProviderAuthState } from "../providers"

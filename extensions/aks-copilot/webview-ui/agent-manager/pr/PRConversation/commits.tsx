@@ -4,7 +4,7 @@ import { Icon } from "@aks-copilot/ui/icon"
 import { useLanguage } from "../../../src/context/language"
 import { PRCommentTime } from "../PRCommentTime"
 import { githubUrl } from "../pr-comment-payload"
-import type { PRCommitItem } from "../pr-types"
+import type { PRCommitItem } from "../../../../src/webview-shared/pr-types.ts"
 
 export function CommitRow(props: { commit: PRCommitItem; onOpenUrl?: (url: string) => void }) {
   const href = () => githubUrl(props.commit.url)

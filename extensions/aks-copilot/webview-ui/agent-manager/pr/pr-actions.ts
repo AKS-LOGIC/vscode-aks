@@ -9,7 +9,7 @@ import { sendReviewComments } from "../../diff-viewer/review-annotations"
 import type { PRReviewCommentData } from "../../../src/shared/review-comments"
 import { SEND_LIMIT, prConversationPayload, prPayload } from "./pr-comment-payload"
 import { type CommentState, patchCommentState } from "./pr-comment-state"
-import { isConversationComment, type PRComment, type PRTimelineItem } from "./pr-types"
+import { isConversationComment, type PRComment, type PRTimelineItem } from "../../../src/webview-shared/pr-types.ts"
 
 export type JumpTarget = "checks" | "comments" | "conversation"
 

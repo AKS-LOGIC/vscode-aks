@@ -1,4 +1,4 @@
-import type { TerminalDestination, TerminalPlacement } from "../agent-manager"
+import type { TerminalDestination, TerminalPlacement } from "../../../../../src/webview-shared/agent-manager.ts"
 
 // Create a new worktree (with auto-created first session)
 export interface CreateWorktreeRequest {

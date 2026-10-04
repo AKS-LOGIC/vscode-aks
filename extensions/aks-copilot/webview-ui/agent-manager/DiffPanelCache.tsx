@@ -2,7 +2,7 @@ import { For, createEffect, createMemo, createSignal, type Accessor, type Compon
 import type { WorktreeFileDiff } from "../src/types/messages"
 import type { ReviewComment } from "../diff-viewer/review-comments"
 import type { ReviewComposer } from "../diff-viewer/review-annotations"
-import type { PRComment } from "./pr/pr-types"
+import type { PRComment } from "../../src/webview-shared/pr-types.ts"
 import type { PRDiffSnapshot, PRTarget } from "../../src/shared/pr-comment-actions"
 import { DiffPanel } from "./DiffPanel"
 import { diffDataKey } from "./worktree-diffs"

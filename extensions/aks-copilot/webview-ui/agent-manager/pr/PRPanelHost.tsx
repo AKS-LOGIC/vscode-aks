@@ -3,7 +3,7 @@ import { Show, batch, createEffect, createSignal, untrack } from "solid-js"
 import type { PRStatus, WorktreeState } from "../../src/types/messages"
 import { useVSCode } from "../../src/context/vscode"
 import { PRPanel } from "./PRPanel"
-import type { PRComment } from "./pr-types"
+import type { PRComment } from "../../../src/webview-shared/pr-types.ts"
 import { openFile, openUrl } from "./pr-panel-actions"
 
 interface Props {

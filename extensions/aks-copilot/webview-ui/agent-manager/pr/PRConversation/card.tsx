@@ -10,7 +10,7 @@ import { CopyButton } from "../CopyButton"
 import { PRCommentTime } from "../PRCommentTime"
 import { PRReactions } from "../PRReactions"
 import { githubUrl, prConversationMarkdown, preview } from "../pr-comment-payload"
-import type { PRConversationComment, PRReaction, PRReactionContent } from "../pr-types"
+import type { PRConversationComment, PRReaction, PRReactionContent } from "../../../../src/webview-shared/pr-types.ts"
 import { REVIEWER_ICON, REVIEWER_LABEL } from "./constants"
 
 interface CardProps {

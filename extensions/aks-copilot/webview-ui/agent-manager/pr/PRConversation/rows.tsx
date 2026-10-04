@@ -1,7 +1,7 @@
 /** @jsxImportSource solid-js */
 import { useLanguage } from "../../../src/context/language"
 import { PRTimelineRow } from "../PRTimelineRow"
-import type { PRConversationComment, PREventItem } from "../pr-types"
+import type { PRConversationComment, PREventItem } from "../../../../src/webview-shared/pr-types.ts"
 import { EVENT_ICON, REVIEWER_ICON } from "./constants"
 
 export function EventRow(props: { item: PREventItem }) {

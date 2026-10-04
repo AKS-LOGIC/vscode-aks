@@ -1,4 +1,4 @@
-import type { TerminalFont, TerminalPlacement } from "../../../src/types/messages/agent-manager"
+import type { TerminalFont, TerminalPlacement } from "../../../../src/webview-shared/agent-manager.ts"
 import { TERMINAL_PREFIX, isTerminalTabId } from "../../../src/utils/terminal-tab-id"
 import type { TerminalHandlerDeps } from "./types"
 

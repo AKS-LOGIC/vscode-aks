@@ -1,5 +1,5 @@
 import { formatReviewCommentMarkdown, isHttpsUrl, type PRReviewCommentData } from "../../../src/shared/review-comments"
-import type { PRComment, PRConversationComment } from "./pr-types"
+import type { PRComment, PRConversationComment } from "../../../src/webview-shared/pr-types.ts"
 
 /** Caps so one talkative PR cannot blow up a prompt. */
 const BODY = 4_000

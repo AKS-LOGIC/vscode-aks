@@ -4,7 +4,7 @@ import type { PRTarget } from "../../../src/shared/pr-comment-actions"
 import type { PRReviewCommentData } from "../../../src/shared/review-comments"
 import type { PRStatus } from "../../src/types/messages"
 import { sessionTreeContains, sessionWorktree } from "../edit-preview"
-import type { PRComment } from "./pr-types"
+import type { PRComment } from "../../../src/webview-shared/pr-types.ts"
 
 interface Options {
   context: Accessor<string | undefined>

@@ -21,7 +21,7 @@
 
 import { createSignal } from "solid-js"
 import type { Accessor } from "solid-js"
-import type { TerminalDestination } from "../../src/types/messages/agent-manager"
+import type { TerminalDestination } from "../../../src/webview-shared/agent-manager.ts"
 import { LOCAL } from "../navigate"
 
 /** Read the panel-local destination choice from raw webview state. */

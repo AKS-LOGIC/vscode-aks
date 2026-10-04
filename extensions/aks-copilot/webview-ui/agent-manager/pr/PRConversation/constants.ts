@@ -1,5 +1,5 @@
 // Icon/label maps shared by the conversation cards and timeline rows.
-import type { PREventKind, ReviewerState } from "../pr-types"
+import type { PREventKind, ReviewerState } from "../../../../src/webview-shared/pr-types.ts"
 
 export const REVIEWER_ICON: Record<ReviewerState, string> = {
   approved: "circle-check",

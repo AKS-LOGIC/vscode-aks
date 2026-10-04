@@ -11,7 +11,7 @@ import {
 } from "solid-js"
 import { render as mount } from "solid-js/web"
 import type { DiffLineAnnotation } from "@pierre/diffs"
-import type { PRComment } from "../../agent-manager/pr/pr-types"
+import type { PRComment } from "../../../src/webview-shared/pr-types.ts"
 import type { PRTarget } from "../../../src/shared/pr-comment-actions"
 import { useVSCode } from "../../src/context/vscode"
 import { useLanguage } from "../../src/context/language"

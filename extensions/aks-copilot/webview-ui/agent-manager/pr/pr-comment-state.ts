@@ -9,7 +9,7 @@
  */
 import { createSignal, onCleanup } from "solid-js"
 import type { ExtensionMessage, WebviewMessage } from "../../src/types/messages"
-import { PR_REACTION_CONTENT, type PRReaction, type PRReactionContent } from "./pr-types"
+import { PR_REACTION_CONTENT, type PRReaction, type PRReactionContent } from "../../../src/webview-shared/pr-types.ts"
 
 export interface CommentState {
   /** threadId -> expansion override; the default follows resolved/outdated. */

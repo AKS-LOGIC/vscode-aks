@@ -2,7 +2,7 @@ import type { Accessor, Setter } from "solid-js"
 import { LOCAL } from "../../navigate"
 import type { Activity } from "../../../../src/shared/session-activity"
 import type { ScriptTerminalKind, ScriptTerminalView } from "../../../src/types/messages/extension-messages"
-import type { TerminalDestination, TerminalFont, TerminalPlacement } from "../../../src/types/messages/agent-manager"
+import type { TerminalDestination, TerminalFont, TerminalPlacement } from "../../../../src/webview-shared/agent-manager.ts"
 
 export type { TerminalDestination }
 

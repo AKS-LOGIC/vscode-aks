@@ -84,7 +84,7 @@ import type {
   PRMergeability,
   PRMergeState,
   PRMergeStatus,
-} from "../../webview-ui/agent-manager/pr/pr-types"
+} from "../webview-shared/pr-types.ts"
 
 export type {
   PRState,
@@ -162,7 +162,7 @@ export type AgentManagerOutMessage =
 /** All messages the Agent Manager expects from the webview (onMessage input). */
 export type AgentManagerInMessage =
   | import("../shared/pr-comment-actions").PRCommentRequest
-  | import("../../webview-ui/src/types/messages/agent-manager").BaseUpdateRequest
+  | import("../webview-shared/agent-manager").BaseUpdateRequest
   | CreateWorktreeIn
   | RequestProjectsIn
   | AddProjectIn

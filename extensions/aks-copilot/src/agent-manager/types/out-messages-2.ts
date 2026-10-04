@@ -1,7 +1,7 @@
 import type { BrowserFeedbackData } from "../../shared/browser-feedback"
 import type { BranchListItem, WorktreeSetupErrorCode } from "../git-import"
 import type { ApplyConflict } from "../GitOps"
-import type { PRStatus, PRReactionContent } from "../../../webview-ui/agent-manager/pr/pr-types"
+import type { PRStatus, PRReactionContent } from "../../webview-shared/pr-types.ts"
 import type { BrowserElement } from "../../services/browser-automation"
 import type { RunStatus } from "../run/manager"
 import type { ApplyDiffStatus, WorktreeDiffEntry } from "../types"

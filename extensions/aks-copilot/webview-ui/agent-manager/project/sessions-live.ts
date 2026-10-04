@@ -1,5 +1,5 @@
 import { createMemo } from "solid-js"
-import type { ManagedSessionState } from "../../src/types/messages/agent-manager"
+import type { ManagedSessionState } from "../../../src/webview-shared/agent-manager.ts"
 import type { ProjectSessionInfo, SessionInfo } from "../../src/types/messages/sessions"
 import { isKnownRootSession } from "../navigate"
 

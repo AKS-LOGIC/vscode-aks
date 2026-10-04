@@ -14,7 +14,7 @@ import { PRMerge } from "./PRMerge"
 import { checkFeedback } from "./pr-check-feedback"
 import { SEND_LIMIT } from "./pr-comment-payload"
 import { commentState } from "./pr-comment-state"
-import { isConversationComment } from "./pr-types"
+import { isConversationComment } from "../../../src/webview-shared/pr-types.ts"
 import { type JumpTarget, actionableConversation, sendConversation, sendThreads, unsentThreads } from "./pr-actions"
 
 interface PRSummaryProps {

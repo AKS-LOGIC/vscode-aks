@@ -1,6 +1,6 @@
 import type { PRStatus } from "../types"
-import type { PRConversationComment } from "../../../webview-ui/agent-manager/pr/pr-types"
-import { isConversationComment } from "../../../webview-ui/agent-manager/pr/pr-types"
+import type { PRConversationComment } from "../../webview-shared/pr-types.ts"
+import { isConversationComment } from "../../webview-shared/pr-types.ts"
 import { execGhInput } from "./PRActions"
 import { GH_MUTATION_TIMEOUT } from "./pr-constants"
 

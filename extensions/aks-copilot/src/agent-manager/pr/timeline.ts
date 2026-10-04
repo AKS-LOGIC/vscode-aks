@@ -9,7 +9,7 @@ import type {
   PREventItem,
   PREventKind,
   PRTimelineItem,
-} from "../../../webview-ui/agent-manager/pr/pr-types"
+} from "../../webview-shared/pr-types.ts"
 import type { GhCommit, GhConversationComment, GhReviewWithBody, GhTimelineItem } from "./am-pr-types"
 import { commentItem, reviewItem } from "./am-pr-utils"
 

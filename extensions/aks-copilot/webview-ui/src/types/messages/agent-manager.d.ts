@@ -49,7 +49,7 @@ export interface SectionState {
     order: number;
     collapsed: boolean;
 }
-export type { PRState, ReviewDecision, CheckStatus, AggregateCheckStatus, PRCheck, PRComment, PRCommentReply, PRReviewer, PRStatus, PRConversationComment, PRCommitItem, PREventItem, PREventKind, PRTimelineItem, PRReaction, PRReactionContent, PRMergeMethod, PRMergeability, PRMergeState, PRMergeStatus, } from "../../../agent-manager/pr/pr-types";
+export type { PRState, ReviewDecision, CheckStatus, AggregateCheckStatus, PRCheck, PRComment, PRCommentReply, PRReviewer, PRStatus, PRConversationComment, PRCommitItem, PREventItem, PREventKind, PRTimelineItem, PRReaction, PRReactionContent, PRMergeMethod, PRMergeability, PRMergeState, PRMergeStatus, } from "../../../../src/webview-shared/pr-types.ts";
 export type RunState = "idle" | "running" | "stopping";
 export interface RunStatus {
     worktreeId: string;

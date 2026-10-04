@@ -7,7 +7,7 @@
  */
 
 export { isTerminalTabId, SCRIPT_TERMINAL_PREFIX, TERMINAL_PREFIX } from "../../src/utils/terminal-tab-id"
-export type { TerminalFont } from "../../src/types/messages/agent-manager"
+export type { TerminalFont } from "../../../src/webview-shared/agent-manager.ts"
 export type {
   ScriptTerminalStatus,
   SideRequest,

@@ -74,7 +74,7 @@ import type {
   PRReviewer,
   PRTimelineItem,
   PRMergeStatus,
-} from "../../../agent-manager/pr/pr-types"
+} from "../../../../src/webview-shared/pr-types.ts"
 export type {
   PRState,
   ReviewDecision,
@@ -96,7 +96,7 @@ export type {
   PRMergeability,
   PRMergeState,
   PRMergeStatus,
-} from "../../../agent-manager/pr/pr-types"
+} from "../../../../src/webview-shared/pr-types.ts"
 
 export type RunState = "idle" | "running" | "stopping"
 
@@ -200,7 +200,7 @@ export type {
   ReviewCommentData as ReviewComment,
   ReviewCommentEntry,
   PRReviewCommentData,
-} from "../../../../src/shared/review-comments"
+} from "../shared/review-comments"
 
 /**
  * Maximum number of parallel worktree versions for multi-version mode.

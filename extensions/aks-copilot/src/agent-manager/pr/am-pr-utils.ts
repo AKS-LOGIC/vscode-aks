@@ -15,7 +15,7 @@ import type {
   ReviewDecision,
   ReviewerState,
 } from "../types"
-import { isConversationComment } from "../../../webview-ui/agent-manager/pr/pr-types"
+import { isConversationComment } from "../../webview-shared/pr-types.ts"
 import { isPRReactionContent } from "./PRActions"
 import type {
   PRResult,

@@ -6,7 +6,7 @@ import { ConstrainDragYAxis } from "../src/components/chat/TabDnd"
 import type { tracker } from "./telemetry"
 import { SidebarToggleButton } from "./SidebarToggleButton"
 import type { DiffScope } from "./diff-scope-state"
-import type { TerminalDestination } from "../src/types/messages/agent-manager"
+import type { TerminalDestination } from "../../src/webview-shared/agent-manager.ts"
 import { TabActions } from "./TabBar/tab-actions"
 
 /** Everything the tab bar reads from the app. */

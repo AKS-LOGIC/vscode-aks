@@ -1,6 +1,6 @@
 import type { BrowserFeedbackData } from "../../../../../src/shared/browser-feedback"
-import type { PRReactionContent } from "../../../../agent-manager/pr/pr-types"
-import type { AgentManagerApplyWorktreeDiffConflict, AgentManagerApplyWorktreeDiffStatus, BranchInfo, LocalGitStats, PRStatus, WorktreeErrorCode, WorktreeFileDiff, WorktreeGitStats } from "../agent-manager"
+import type { PRReactionContent } from "../../../../../src/webview-shared/pr-types.ts"
+import type { AgentManagerApplyWorktreeDiffConflict, AgentManagerApplyWorktreeDiffStatus, BranchInfo, LocalGitStats, PRStatus, WorktreeErrorCode, WorktreeFileDiff, WorktreeGitStats } from "../../../../../src/webview-shared/agent-manager.ts"
 import type { ModelSelection, ModelUsageMap } from "../providers"
 import type { DiffViewerNotice } from "./diff-viewer"
 

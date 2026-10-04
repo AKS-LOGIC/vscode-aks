@@ -5,7 +5,7 @@ import { IconButton } from "@aks-copilot/ui/icon-button"
 import { Popover } from "@aks-copilot/ui/popover"
 import { Spinner } from "@aks-copilot/ui/spinner"
 import { useLanguage } from "../../src/context/language"
-import { PR_REACTION_CONTENT, type PRReaction, type PRReactionContent } from "./pr-types"
+import { PR_REACTION_CONTENT, type PRReaction, type PRReactionContent } from "../../../src/webview-shared/pr-types.ts"
 
 const EMOJI: Record<PRReactionContent, string> = {
   THUMBS_UP: "👍",

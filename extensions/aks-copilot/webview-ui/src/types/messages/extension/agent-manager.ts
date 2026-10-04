@@ -1,4 +1,4 @@
-import type { ManagedSessionState, RunStatus, SectionState, TerminalDestination, TerminalFont, TerminalPlacement, WorktreeErrorCode, WorktreeState } from "../agent-manager"
+import type { ManagedSessionState, RunStatus, SectionState, TerminalDestination, TerminalFont, TerminalPlacement, WorktreeErrorCode, WorktreeState } from "../../../../../src/webview-shared/agent-manager.ts"
 import type { ProjectSessionInfo } from "../sessions"
 import type { AgentManagerSidebarTarget } from "../webview-messages"
 

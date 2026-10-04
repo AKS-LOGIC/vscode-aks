@@ -1,5 +1,5 @@
 import type { MarketplaceInstalledMetadata, MarketplaceItem, MarketplaceRelevanceMetadata } from "../../marketplace"
-import type { ContinueInWorktreeStatus } from "../agent-manager"
+import type { ContinueInWorktreeStatus } from "../../../../../src/webview-shared/agent-manager.ts"
 import type { ProviderAuthAuthorization } from "@aks-copilot/sdk/v2/client"
 
 // ============================================

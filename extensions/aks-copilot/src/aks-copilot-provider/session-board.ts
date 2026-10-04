@@ -5,7 +5,7 @@ import type {
   RequestSessionBoardMessage,
   ResetSessionBoardMessage,
   SessionBoardLoadedMessage,
-} from "../../webview-ui/src/types/messages/board"
+} from "../webview-shared/board.ts"
 
 type Request = RequestSessionBoardMessage | ResetSessionBoardMessage
 

@@ -1,4 +1,4 @@
-import type { PRMergeMethod } from "../../webview-ui/agent-manager/pr/pr-types"
+import type { PRMergeMethod } from "../webview-shared/pr-types.ts"
 
 export interface PRTarget {
   projectId?: string

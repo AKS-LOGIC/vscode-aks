@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { execGhRead } from "../gh"
 import { GH_MUTATION_TIMEOUT } from "./pr-constants"
-import { PR_REACTION_CONTENT, type PRReactionContent } from "../../../webview-ui/agent-manager/pr/pr-types"
+import { PR_REACTION_CONTENT, type PRReactionContent } from "../../webview-shared/pr-types.ts"
 
 export async function execGhInput(
   args: string[],

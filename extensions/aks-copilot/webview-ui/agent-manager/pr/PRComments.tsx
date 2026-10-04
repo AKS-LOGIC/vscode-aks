@@ -8,7 +8,7 @@ import { PRCommentCard } from "./PRCommentCard"
 import { resolvedFor, sendThreads, unsentThreads } from "./pr-actions"
 import { SEND_LIMIT, githubUrl } from "./pr-comment-payload"
 import { commentState, createReactionController, omit, patchCommentState } from "./pr-comment-state"
-import type { PRComment } from "./pr-types"
+import type { PRComment } from "../../../src/webview-shared/pr-types.ts"
 import { SectionHeading } from "./SectionHeading"
 
 interface Props {

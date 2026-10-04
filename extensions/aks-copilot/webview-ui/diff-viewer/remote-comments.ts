@@ -1,5 +1,5 @@
 import type { AnnotationSide } from "@pierre/diffs"
-import type { PRComment } from "../agent-manager/pr/pr-types"
+import type { PRComment } from "../../src/webview-shared/pr-types.ts"
 import type { WorktreeFileDiff } from "../src/types/messages"
 
 export type RemoteSide = "additions" | "deletions"
