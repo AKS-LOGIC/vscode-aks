@@ -589,6 +589,11 @@
         "command": "aks-copilot.new.manageCredentials",
         "title": "aks-copilot: Manage Provider Credentials",
         "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.chooseDefaultModel",
+        "title": "aks-copilot: Choose Default Model",
+        "category": "aks-copilot"
       }
     ],
     "submenus": [
@@ -1491,6 +1496,11 @@
           "type": "object",
           "default": {},
           "markdownDescription": "Models to expose, keyed by provider id: `{ \"llmgateway\": [\"gpt-5.4\"] }`. Empty means every model of each enabled provider is exposed."
+        },
+        "aks-copilot.new.models.default": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Default model per provider: `{ \"llmgateway\": \"claude-sonnet-5-5\" }`. Overrides the engine default. Set interactively with **aks-copilot: Choose Default Model**."
         }
       }
     }

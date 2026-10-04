@@ -92,4 +92,57 @@ export function registerAksCopilotModelPicker(
 	return new vscode.Disposable(() => command.dispose())
 }
 
+
+const DEFAULT_COMMAND = "aks-copilot.new.chooseDefaultModel"
+
+/**
+ * Choose the default model per provider, written to
+ * aks-copilot.new.models.default. The engine suggests a default; this overrides
+ * it, and the model picker resolves through computeDefaultSelection.
+ */
+export function registerAksCopilotDefaultModelPicker(
+	context: vscode.ExtensionContext,
+	connection_service: aks_copilot_connection_service,
+): vscode.Disposable {
+	const command = vscode.commands.registerCommand(DEFAULT_COMMAND, async () => {
+		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+		const engine = await aks_copilot_engine_providers(connection_service, directory)
+		const known = new Set(engine.map((p) => p.id))
+		const templated = Object.values(PROVIDER_TEMPLATES)
+			.filter((template) => !known.has(template.id))
+			.map((template) => ({ id: template.id, name: template.name, models: {} as Record<string, { name: string }> }))
+		const providers = aks_copilot_filter_providers(
+			[...engine, ...templated],
+			aks_copilot_enabled_providers(context),
+		)
+		if (!providers.length) {
+			void vscode.window.showInformationMessage(vscode.l10n.t("No aks-copilot providers are enabled."))
+			return
+		}
+		const provider = await vscode.window.showQuickPick(
+			providers.map((p) => ({ label: p.name || p.id, providerID: p.id })),
+			{ title: vscode.l10n.t("Choose the provider for the default model") },
+		)
+		if (!provider) return
+
+		const models = Object.values(providers.find((p) => p.id === provider.providerID)?.models ?? {})
+		const model = await vscode.window.showQuickPick(
+			models.map((m) => ({ label: m.name || m.id, modelID: m.id })),
+			{ title: vscode.l10n.t("Default model for {0}", provider.providerID) },
+		)
+		if (!model) return
+
+		const config = vscode.workspace.getConfiguration("aks-copilot.new")
+		const current = { ...config.get<Record<string, string>>("models.default", {}) }
+		current[provider.providerID] = model.modelID
+		await config.update("models.default", current, vscode.ConfigurationTarget.Global)
+		void vscode.window.showInformationMessage(
+			vscode.l10n.t("aks-copilot: default model for {0} is now {1}.", provider.providerID, model.modelID),
+		)
+	})
+	return new vscode.Disposable(() => command.dispose())
+}
+
+export { DEFAULT_COMMAND as AKS_CHOOSE_DEFAULT_MODEL_COMMAND }
+
 export { COMMAND as AKS_CHOOSE_MODELS_COMMAND }

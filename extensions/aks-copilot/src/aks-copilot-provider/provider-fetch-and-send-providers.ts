@@ -56,7 +56,13 @@ export class aks_copilot_provider_fetch_and_send_providers extends aks_copilot_p
               settings.get<string>("providerID", ""),
               settings.get<string>("modelID", ""),
               response.connected,
-              response.default,
+              {
+                // User-chosen defaults win over the engine's suggestion.
+                ...response.default,
+                ...vscode.workspace
+                  .getConfiguration("aks-copilot.new")
+                  .get<Record<string, string>>("models.default", {}),
+              },
             ),
             authMethods,
             authStates,
