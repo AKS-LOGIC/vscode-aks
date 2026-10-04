@@ -23,7 +23,7 @@ import { bootstrapServices } from "./extension/services"
 import { setupAgentManager } from "./extension/agent-manager"
 import { registerSerializers } from "./extension/serializers"
 import { registerCommands } from "./extension/commands"
-import { registerAksCopilotSessions } from "./chat/aks-copilot-sessions"
+import { registerAksCopilotSessions, sessionResource } from "./chat/aks-copilot-sessions"
 import { registerAksCopilotUsageStatus } from "./chat/aks-copilot-usage-status"
 import { registerAksCopilotLegacyMigration } from "./chat/aks-copilot-legacy-migration"
 import { registerAksCopilotDefaultModelPicker, registerAksCopilotModelPicker } from "./chat/aks-copilot-model-picker"
@@ -115,11 +115,10 @@ export async function activate(context: vscode.ExtensionContext) {
         directories: sessionDirectories,
         listSessions: (dir) => agentManagerHost.listSessions(dir),
       },
-      async (sessionId) => {
-        // Reuse the existing deep-link path so a native list selection and a
-        // vscode:// link restore a session identically.
-        await vscode.commands.executeCommand(`${aks_copilot_provider.viewType}.focus`)
-        provider.openCloudSession(sessionId)
+      async (sessionId, dir) => {
+        // Open the session in native chat; the content provider registered by
+        // the participant resolves its transcript and request handler.
+        await vscode.commands.executeCommand("vscode.open", sessionResource(sessionId, dir))
       },
     ),
   )

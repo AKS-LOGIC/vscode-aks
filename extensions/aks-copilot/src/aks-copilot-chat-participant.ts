@@ -16,6 +16,7 @@ import {
 import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
 import { emit_aks_copilot_reasoning } from "./chat/aks-copilot-reasoning"
+import { registerAksCopilotSessionContent } from "./chat/aks-copilot-session-content"
 
 /**
  * Native chat participant for aks-copilot.
@@ -144,7 +145,7 @@ function aks_copilot_reference_parts(request: vscode.ChatRequest): Array<Record<
 	return parts
 }
 
-interface AksCopilotSessionStore {
+export interface AksCopilotSessionStore {
 	get(key: string): string | undefined
 	set(key: string, value: string): void
 }
@@ -172,7 +173,7 @@ async function aks_copilot_resolve_session(
 	return created
 }
 
-async function aks_copilot_handle_request(
+export async function aks_copilot_handle_request(
 	connection_service: aks_copilot_connection_service,
 	store: AksCopilotSessionStore,
 	request: vscode.ChatRequest,
@@ -354,5 +355,7 @@ export function register_aks_copilot_chat_participant(
 			return []
 		},
 	}
-	return participant
+	// Open sessions in native chat, not the legacy webview.
+	const sessionContent = registerAksCopilotSessionContent(connection_service, participant, store, aks_copilot_participant_id, (req, ctx, stream, token) => aks_copilot_handle_request(connection_service, store, req, ctx, stream, token))
+	return vscode.Disposable.from(participant, sessionContent)
 }
