@@ -17,9 +17,13 @@
  */
 
 import * as vscode from "vscode"
+import type { aks_copilot_connection_service } from "../services/cli-backend"
 
 const SECTION = "aks-copilot.new"
 export const EMBEDDINGS_MODEL = "aks-copilot/embeddings"
+
+/** Dimension for the default OpenRouter model (nvidia/nemotron-3-embed-1b). */
+const DEFAULT_DIMENSION = 2048
 
 interface embeddings_settings {
 	readonly baseURL?: string
@@ -152,4 +156,30 @@ async function semanticSearch(query: string, token: vscode.CancellationToken): P
 		.slice(0, 5)
 		.map((match) => `### ${match.relative} (score ${match.score.toFixed(3)})\n${match.text}`)
 		.join("\n\n")
+}
+
+/**
+ * Point the engine's codebase indexing at the same embedding endpoint.
+ *
+ * The engine exposes no embed/search HTTP surface, so its agent can only get
+ * embeddings through its own indexing config. Writing it here gives the coding
+ * model the same vectors the VS Code embeddings API serves.
+ */
+export async function configureEngineIndexing(connection_service: aks_copilot_connection_service): Promise<void> {
+	const { baseURL, model, apiKey } = settings()
+	if (!baseURL || !model || !apiKey) return
+	const common = { enabled: true, model, dimension: DEFAULT_DIMENSION }
+	const indexing = baseURL.includes("openrouter")
+		? { ...common, provider: "openrouter", openrouter: { apiKey } }
+		: { ...common, provider: "openai-compatible", "openai-compatible": { baseUrl: baseURL, apiKey } }
+	try {
+		const client = await connection_service.getClientAsync()
+		await (
+			client as unknown as {
+				global: { config: { update: (input: unknown, options?: unknown) => Promise<unknown> } }
+			}
+		).global.config.update({ config: { indexing } }, { throwOnError: true })
+	} catch (error) {
+		console.warn("[aks-copilot] could not configure engine indexing:", error)
+	}
 }

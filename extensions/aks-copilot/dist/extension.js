@@ -102700,6 +102700,7 @@ var VscodeToolsMcpService = class {
 var vscode124 = __toESM(require("vscode"));
 var SECTION2 = "aks-copilot.new";
 var EMBEDDINGS_MODEL = "aks-copilot/embeddings";
+var DEFAULT_DIMENSION = 2048;
 function settings() {
   const config4 = vscode124.workspace.getConfiguration(SECTION2);
   return {
@@ -102796,6 +102797,18 @@ async function semanticSearch(query4, token) {
   }
   return scored.sort((a, b3) => b3.score - a.score).slice(0, 5).map((match) => `### ${match.relative} (score ${match.score.toFixed(3)})
 ${match.text}`).join("\n\n");
+}
+async function configureEngineIndexing(connection_service) {
+  const { baseURL, model: model4, apiKey } = settings();
+  if (!baseURL || !model4 || !apiKey) return;
+  const common = { enabled: true, model: model4, dimension: DEFAULT_DIMENSION };
+  const indexing = baseURL.includes("openrouter") ? { ...common, provider: "openrouter", openrouter: { apiKey } } : { ...common, provider: "openai-compatible", "openai-compatible": { baseUrl: baseURL, apiKey } };
+  try {
+    const client2 = await connection_service.getClientAsync();
+    await client2.global.config.update({ config: { indexing } }, { throwOnError: true });
+  } catch (error48) {
+    console.warn("[aks-copilot] could not configure engine indexing:", error48);
+  }
 }
 
 // src/chat/aks-copilot-manage-models.ts
@@ -104184,6 +104197,7 @@ async function bootstrapServices(context2) {
   context2.subscriptions.push(vscodeToolsMcp);
   void vscodeToolsMcp.start();
   context2.subscriptions.push(registerAksCopilotEmbeddings());
+  void configureEngineIndexing(connectionService);
   context2.subscriptions.push(
     vscode132.commands.registerCommand(
       "aks-copilot.new.manageModels",

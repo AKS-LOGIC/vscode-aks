@@ -18,7 +18,7 @@ import { aks_copilot_register_customization_provider } from "../chat/aks-copilot
 import { aks_copilot_register_model_provider } from "../chat/aks-copilot-model-provider"
 import { registerAksCopilotMcp } from "../chat/aks-copilot-mcp"
 import { VscodeToolsMcpService } from "../services/vscode-tools-mcp/service"
-import { registerAksCopilotEmbeddings } from "../chat/aks-copilot-embeddings"
+import { registerAksCopilotEmbeddings, configureEngineIndexing } from "../chat/aks-copilot-embeddings"
 import { aks_copilot_manage_models } from "../chat/aks-copilot-manage-models"
 import { aks_copilot_login_provider, aks_copilot_manage_credentials } from "../chat/aks-copilot-provider-login"
 import { aks_copilot_inspect_agent_modes } from "../chat/aks-copilot-agent-modes-debug"
@@ -112,6 +112,8 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
   // Vector embeddings: expose the proposed lm embeddings API and a semantic
   // search tool, backed by a configured embedding endpoint.
   context.subscriptions.push(registerAksCopilotEmbeddings())
+  // Give the engine's own indexing (and so its agent) the same embeddings.
+  void configureEngineIndexing(connectionService)
   context.subscriptions.push(
     vscode.commands.registerCommand("aks-copilot.new.manageModels", () =>
       aks_copilot_manage_models(context, connectionService),
