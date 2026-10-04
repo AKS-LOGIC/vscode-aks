@@ -24,7 +24,7 @@ import { registerAksCopilotSessions, sessionResource } from "./chat/aks-copilot-
 import { registerAksCopilotUsageStatus } from "./chat/aks-copilot-usage-status"
 import { registerAksCopilotLegacyMigration } from "./chat/aks-copilot-legacy-migration"
 import { registerAksCopilotDefaultModelPicker, registerAksCopilotModelPicker } from "./chat/aks-copilot-model-picker"
-import { english as usageLabels } from "@aks-copilot/gateway/provider-usage"
+import { english as usageLabels } from "./chat/provider-usage-format"
 
 let agentManager: AgentManagerProvider | undefined
 let caffeination: CaffeinationService | undefined

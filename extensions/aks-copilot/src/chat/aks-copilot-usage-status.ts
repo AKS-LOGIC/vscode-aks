@@ -17,7 +17,7 @@
 
 import * as vscode from "vscode"
 import type { ProviderUsage, ProviderUsageSnapshot, ProviderUsageWindow } from "@aks-copilot/sdk/v2/client"
-import { formatWindow, windowLabel, windowProgress, type UsageLabels } from "@aks-copilot/gateway/provider-usage"
+import { formatWindow, windowLabel, windowProgress, type UsageLabels } from "./provider-usage-format"
 
 /** Status item ids, one per provider snapshot so rows update independently. */
 const statusId = (providerID: string) => `aks-copilot.usage.${providerID}`
