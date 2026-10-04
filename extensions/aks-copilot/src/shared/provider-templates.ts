@@ -14,18 +14,14 @@ export interface ProviderTemplate {
   models: Record<string, { name: string }>
 }
 
-export const DEVPASS_PROVIDER_ID = "devpass"
 export const COMMANDCODE_PROVIDER_ID = "commandcode"
 
+/**
+ * Extension-defined providers. `llmgateway` is NOT here: the engine implements
+ * it itself (displayed as "DevPass (LLM Gateway)"), so its rich model catalog
+ * and credential are used directly.
+ */
 export const PROVIDER_TEMPLATES = {
-  [DEVPASS_PROVIDER_ID]: {
-    id: DEVPASS_PROVIDER_ID,
-    name: "DevPass",
-    npm: "@ai-sdk/openai-compatible",
-    baseURL: "https://api.llmgateway.io/v1",
-    env: ["DEVPASS_API_KEY"],
-    models: {},
-  },
   /**
    * Command Code (https://commandcode.ai) — an agent CLI that also serves ~50
    * models through an OpenAI-compatible Provider API. Its own docs describe

@@ -11,8 +11,9 @@
 import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_model_catalog, type aks_copilot_engine_provider } from "./aks-copilot-model-catalog"
-import { aks_copilot_template_provider } from "./aks-copilot-template-provider"
+import { aks_copilot_template_provider, aks_copilot_template_providers } from "./aks-copilot-template-provider"
 import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
+import { MANAGED_ENGINE_PROVIDERS } from "../shared/provider-model"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_enabled_models,
@@ -27,6 +28,44 @@ interface engine_provider_list {
 	readonly connected?: string[]
 }
 
+
+/**
+ * Every provider the engine reports. Only the managed ids are surfaced.
+ */
+async function engine_providers(
+	connection_service: aks_copilot_connection_service,
+	directory: string,
+): Promise<readonly aks_copilot_engine_provider[]> {
+	try {
+		const client = await connection_service.getClientAsync(directory)
+		const response = await (client as never as {
+			provider: { list: (input: unknown, options: unknown) => Promise<{ data?: engine_provider_list }> }
+		}).provider
+			.list({ directory }, { throwOnError: true })
+			.catch(() => ({ data: undefined }))
+		return response.data?.all ?? []
+	} catch {
+		return []
+	}
+}
+
+/** Provider ids the engine considers authenticated. */
+async function engine_connected(
+	connection_service: aks_copilot_connection_service,
+	directory: string,
+): Promise<ReadonlySet<string>> {
+	try {
+		const client = await connection_service.getClientAsync(directory)
+		const response = await (client as never as {
+			provider: { list: (input: unknown, options: unknown) => Promise<{ data?: engine_provider_list }> }
+		}).provider
+			.list({ directory }, { throwOnError: true })
+			.catch(() => ({ data: undefined }))
+		return new Set(response.data?.connected ?? [])
+	} catch {
+		return new Set()
+	}
+}
 
 /**
  * Provider ids the engine config defines.
@@ -74,11 +113,16 @@ export function aks_copilot_register_model_provider(
 	 * does not report it at all, so its model list comes from the shared template
 	 * fetcher used by the pickers as well.
 	 */
-	const provider_info = (id: string): Promise<readonly aks_copilot_engine_provider[]> => {
+	const provider_info = async (id: string): Promise<readonly aks_copilot_engine_provider[]> => {
 		const template = PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]
-		return template
-			? aks_copilot_template_provider(connection_service, template).then((provider) => [provider])
-			: Promise.resolve([])
+		if (template) {
+			return [await aks_copilot_template_provider(connection_service, template)]
+		}
+		// Engine-provided (managed): use the engine's own catalog, which carries
+		// the model capabilities (apiType, adaptiveThinking, vision).
+		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+		const engine = await engine_providers(connection_service, directory)
+		return engine.filter((provider) => provider.id === id)
 	}
 
 	const register_one = (id: string, source: string) => {
@@ -128,19 +172,22 @@ export function aks_copilot_register_model_provider(
 
 	const sync = async () => {
 		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-		// This fork ships exactly two providers and surfaces nothing else. The
-		// engine's own catalog - including the Kilo Gateway - is never exposed.
-		const all = Object.values(PROVIDER_TEMPLATES).map((template) => ({
-			id: template.id,
-			name: template.name,
-			models: {},
-		}))
+		// Two providers only: the engine's own llmgateway ("DevPass (LLM Gateway)")
+		// and the extension-defined commandcode. Everything else the engine reports
+		// (including the Kilo Gateway) is hidden.
+		const engine = await engine_providers(connection_service, directory)
+		const managed = engine.filter((provider) =>
+			(MANAGED_ENGINE_PROVIDERS as readonly string[]).includes(provider.id),
+		)
+		const templated = await aks_copilot_template_providers(
+			connection_service,
+			new Set(managed.map((provider) => provider.id)),
+		)
+		const all = [...managed, ...templated]
 		const enabled = aks_copilot_enabled_providers(context)
-		// A custom provider is the extension's own: the engine neither lists nor
-		// connects it, so sign-in is recorded by the extension and a config entry
-		// written at an earlier sign-in counts too.
 		const authed = new Set<string>([
 			...aks_copilot_authenticated_providers(context),
+			...(await engine_connected(connection_service, directory)),
 			...(await configured_providers(connection_service, directory)),
 		])
 		log.appendLine(
@@ -197,3 +244,4 @@ export function aks_copilot_register_model_provider(
 	})
 }
 
+export { engine_providers as aks_copilot_engine_providers }

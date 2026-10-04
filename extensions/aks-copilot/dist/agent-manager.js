@@ -321244,7 +321244,7 @@ ${comment3.body}`;
   }
 
   // src/shared/provider-model.ts
-  var PROVIDER_PRIORITY = ["devpass", "commandcode"];
+  var PROVIDER_PRIORITY = ["llmgateway", "commandcode"];
   var KILO_PROVIDER_ID = "aks-copilot";
   function parseModelString(raw2) {
     if (!raw2) return null;

@@ -8,6 +8,7 @@
 
 import * as vscode from "vscode"
 import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
+import { MANAGED_ENGINE_PROVIDERS } from "../shared/provider-model"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_set_enabled_providers,
@@ -32,6 +33,10 @@ interface auth_method {
 
 interface auth_client {
 	readonly provider: {
+		list(
+			input: unknown,
+			options?: unknown,
+		): Promise<{ data?: { all?: Array<{ id: string; models?: Record<string, { api?: { url?: string } }> }> } }>
 		auth(input: unknown, options?: unknown): Promise<{ data?: Record<string, readonly auth_method[]> }>
 		readonly oauth: {
 			authorize(input: unknown, options?: unknown): Promise<{ data?: { url?: string; method?: string; instructions?: string } }>
@@ -89,6 +94,44 @@ async function register_template_provider(client: auth_client, id: string, apiKe
 		},
 		{ throwOnError: true },
 	)
+}
+
+/**
+ * Authenticate the engine provider that serves a custom provider's base URL.
+ *
+ * The engine only runs providers it implements. A custom provider (devpass) is
+ * the extension's own, so a key stored only under it leaves the engine with no
+ * usable provider and every prompt fails with `ProviderNoProvidersError`. When
+ * the custom provider shares a base URL with an engine provider (llmgateway,
+ * name "DevPass (LLM Gateway)"), store the key there too.
+ */
+async function authenticate_engine_equivalent(
+	client: auth_client,
+	provider_id: string,
+	apiKey: string | undefined,
+	directory: string,
+): Promise<void> {
+	if (!apiKey) return
+	const template = PROVIDER_TEMPLATES[provider_id as keyof typeof PROVIDER_TEMPLATES]
+	if (!template) return
+	const base = template.baseURL.replace(/\/+$/, "")
+	let engine_id: string | undefined
+	try {
+		const { data } = await client.provider.list({ directory }, { throwOnError: true })
+		for (const provider of data?.all ?? []) {
+			for (const model of Object.values(provider.models ?? {})) {
+				if ((model.api?.url ?? "").replace(/\/+$/, "") === base) {
+					engine_id = provider.id
+					break
+				}
+			}
+			if (engine_id) break
+		}
+	} catch {
+		return
+	}
+	if (!engine_id || engine_id === provider_id) return
+	await client.auth.set({ providerID: engine_id, auth: { type: "api", key: apiKey } })
 }
 
 function workspace_directory(): string {
@@ -229,6 +272,7 @@ export async function aks_copilot_manage_credentials(
 			void vscode.window.showErrorMessage(`aks-copilot: could not save the key: ${String(error)}`)
 			return
 		}
+		await authenticate_engine_equivalent(engine, provider, key, directory)
 		void vscode.window.showInformationMessage(`aks-copilot: API key replaced for ${provider}.`)
 		return
 	}
@@ -260,12 +304,19 @@ export async function aks_copilot_login_provider(
 		return
 	}
 	const engine = client as never as auth_client
-	// This fork ships exactly two providers, both extension-defined; the engine's
-	// own catalog (including the Kilo Gateway) is never offered for sign-in.
-	const entries: Array<[string, readonly auth_method[]]> = Object.values(PROVIDER_TEMPLATES).map((template) => [
+	// Two providers only: the engine's llmgateway (with its own auth methods) and
+	// the extension-defined templates. Everything else is never offered.
+	const { data: auth_methods } = await engine.provider
+		.auth({ directory }, { throwOnError: true })
+		.catch(() => ({ data: undefined }))
+	const engine_entries: Array<[string, readonly auth_method[]]> = Object.entries(auth_methods ?? {}).filter(
+		([id, methods]) => methods.length > 0 && (MANAGED_ENGINE_PROVIDERS as readonly string[]).includes(id),
+	)
+	const template_entries: Array<[string, readonly auth_method[]]> = Object.values(PROVIDER_TEMPLATES).map((template) => [
 		template.id,
 		[{ type: "api" as const, label: `${template.name} API key` }] as readonly auth_method[],
 	])
+	const entries = [...engine_entries, ...template_entries]
 	if (!entries.length) {
 		void vscode.window.showInformationMessage("aks-copilot: no providers expose login methods.")
 		return
@@ -303,6 +354,9 @@ export async function aks_copilot_login_provider(
 			// engine never instantiates, and without enabling it the provider is
 			// filtered out of everything the extension renders.
 			await register_template_provider(engine, provider_pick.id, api_key)
+			// Also authenticate the engine provider serving the same base URL, or
+			// the engine has no provider and every prompt fails.
+			await authenticate_engine_equivalent(engine, provider_pick.id, api_key, directory)
 			// The extension owns authentication for custom providers: the engine
 			// neither lists nor connects them, so record the sign-in here - the
 			// only point at which the key is in hand.

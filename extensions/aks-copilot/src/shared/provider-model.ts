@@ -3,8 +3,13 @@ export type CustomProviderPackage = (typeof CUSTOM_PROVIDER_PACKAGES)[number]
 export const CUSTOM_PROVIDER_PACKAGE: CustomProviderPackage = "@ai-sdk/openai-compatible"
 export const PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9-_]*$/
 
-// The two providers this fork ships, in display order.
-export const PROVIDER_PRIORITY = ["devpass", "commandcode"] as const
+// The two providers this fork ships, in display order. `llmgateway` is the
+// engine's own provider (displayed as "DevPass (LLM Gateway)"); `commandcode`
+// is extension-defined.
+export const PROVIDER_PRIORITY = ["llmgateway", "commandcode"] as const
+
+/** Engine providers this fork surfaces; everything else the engine reports is hidden. */
+export const MANAGED_ENGINE_PROVIDERS = ["llmgateway"] as const
 
 export function isCustomProviderPackage(value: unknown): value is CustomProviderPackage {
   return CUSTOM_PROVIDER_PACKAGES.includes(value as CustomProviderPackage)
@@ -63,4 +68,4 @@ export function providerOrderIndex(providerID: string, order = PROVIDER_PRIORITY
  * mirrored here. An undeclared vendor cannot be registered at all: the
  * workbench throws on register.
  */
-export const ALL_MODEL_VENDORS = ["aks-copilot", "devpass", "commandcode"] as const
+export const ALL_MODEL_VENDORS = ["aks-copilot", "llmgateway", "commandcode"] as const

@@ -9,7 +9,7 @@
 import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_login_provider } from "./aks-copilot-provider-login"
-import { aks_copilot_template_providers } from "./aks-copilot-template-provider"
+import { aks_copilot_managed_providers } from "./aks-copilot-managed-providers"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_set_enabled_providers,
@@ -28,7 +28,7 @@ async function configure_providers(
 ): Promise<void> {
 	// This fork ships exactly two providers; the engine's own catalog is not
 	// surfaced at all.
-	const providers = await aks_copilot_template_providers(connection_service, new Set<string>())
+	const providers = await aks_copilot_managed_providers(connection_service)
 	const enabled = new Set(aks_copilot_enabled_providers(context))
 	const choices = await vscode.window.showQuickPick(
 		providers.map((provider) => ({

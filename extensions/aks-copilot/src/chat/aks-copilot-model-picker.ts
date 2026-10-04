@@ -18,7 +18,7 @@ import {
 	aks_copilot_filter_providers,
 	aks_copilot_set_model_enabled,
 } from "./aks-copilot-provider-settings"
-import { aks_copilot_template_providers } from "./aks-copilot-template-provider"
+import { aks_copilot_managed_providers } from "./aks-copilot-managed-providers"
 
 const COMMAND = "aks-copilot.new.chooseModels"
 
@@ -35,7 +35,7 @@ export function registerAksCopilotModelPicker(
 ): vscode.Disposable {
 	const command = vscode.commands.registerCommand(COMMAND, async () => {
 		const providers = aks_copilot_filter_providers(
-			await aks_copilot_template_providers(connection_service, new Set<string>()),
+			await aks_copilot_managed_providers(connection_service),
 			aks_copilot_enabled_providers(context),
 		)
 
@@ -94,7 +94,7 @@ export function registerAksCopilotDefaultModelPicker(
 ): vscode.Disposable {
 	const command = vscode.commands.registerCommand(DEFAULT_COMMAND, async () => {
 		const providers = aks_copilot_filter_providers(
-			await aks_copilot_template_providers(connection_service, new Set<string>()),
+			await aks_copilot_managed_providers(connection_service),
 			aks_copilot_enabled_providers(context),
 		)
 		if (!providers.length) {

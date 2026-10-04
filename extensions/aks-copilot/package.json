@@ -157,8 +157,8 @@
         "managementCommand": "aks-copilot.new.manageModels"
       },
       {
-        "vendor": "devpass",
-        "displayName": "DevPass"
+        "vendor": "llmgateway",
+        "displayName": "DevPass (LLM Gateway)"
       },
       {
         "vendor": "commandcode",
