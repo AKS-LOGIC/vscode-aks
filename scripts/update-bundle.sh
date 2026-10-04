@@ -27,10 +27,14 @@ INSTALL_DIR="${INSTALL_DIR:-/opt/vscode-aks}"
 APP_DIR="$INSTALL_DIR/resources/app"
 EXTENSION_DIR="$APP_DIR/extensions/aks-copilot"
 
-# Run a command as root only when the target needs it, preferring non-interactive
-# sudo so an unattended run fails fast instead of hanging on a password prompt.
+# Run a command as root only when the DESTINATION needs it. The destination is
+# passed first and shifted off, because inspecting "$1" would test the command
+# (cp) rather than the directory being written. Prefers non-interactive sudo so
+# an unattended run fails fast instead of hanging on a password prompt.
 as_root() {
-	if [ -w "$(dirname "$1")" ]; then
+	local destination="$1"
+	shift
+	if [ -w "$destination" ]; then
 		"$@"
 	else
 		sudo -n "$@" 2>/dev/null || sudo "$@"
@@ -59,16 +63,16 @@ if [ ! -d "$APP_DIR" ]; then
 	echo "[4/4] $APP_DIR not found — built only, nothing copied."
 else
 	echo "[4/4] Copying artifacts to $APP_DIR..."
-	as_root cp -r out-vscode/. "$APP_DIR/out/"
+	as_root "$APP_DIR/out" cp -r out-vscode/. "$APP_DIR/out/"
 
-	as_root mkdir -p "$EXTENSION_DIR"
-	as_root cp -r extensions/aks-copilot/dist/. "$EXTENSION_DIR/dist/"
-	as_root cp extensions/aks-copilot/package.json "$EXTENSION_DIR/package.json"
+	as_root "$APP_DIR/extensions" mkdir -p "$EXTENSION_DIR"
+	as_root "$EXTENSION_DIR" cp -r extensions/aks-copilot/dist/. "$EXTENSION_DIR/dist/"
+	as_root "$EXTENSION_DIR" cp extensions/aks-copilot/package.json "$EXTENSION_DIR/package.json"
 
 	# A second Copilot extension shadows aks-copilot: VS Code scans every
 	# directory under extensions/ and only skips names starting with '.', so a
 	# stale 'copilot.disabled' still loads. Safe to run repeatedly.
-	as_root find "$APP_DIR/extensions" -maxdepth 1 -type d \
+	as_root "$APP_DIR/extensions" find "$APP_DIR/extensions" -maxdepth 1 -type d \
 		\( -name '*.disabled' -o -name 'copilot' \) -exec rm -rf {} + 2>/dev/null || true
 
 	# Keep product.json's integrity checksum in step with the copied bundle.
@@ -81,7 +85,7 @@ else
 			const content = fs.readFileSync('$BUNDLE_JS');
 			console.log(crypto.createHash('sha256').update(content).digest('base64').replace(/=+$/, ''));
 		")
-		as_root "$NODE_BIN" -e "
+		as_root "$APP_DIR" "$NODE_BIN" -e "
 			const fs = require('fs');
 			const p = JSON.parse(fs.readFileSync('$PRODUCT_JSON', 'utf8'));
 			if (p.checksums && p.checksums['vs/workbench/workbench.desktop.main.js'] !== '$CHECKSUM') {
