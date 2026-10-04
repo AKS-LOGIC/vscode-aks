@@ -75,11 +75,16 @@ const SURFACES = [
 	},
 	{
 		id: "migration",
-		label: "Migration panel",
+		label: "Legacy session import",
 		dir: join(webviewUi, "components/migration"),
 		panelView: null,
-		primitive: "chatSessionCustomizationProvider",
-		proposal: "chatSessionCustomizationProvider",
+		// Corrected: this surface imports legacy sessions (src/legacy-migration,
+		// roo-import). It is NOT customizations — chatSessionCustomizationProvider
+		// covers skills/MCP/plugin sources, a different concept. The native target
+		// is the workbench window API (withProgress + quick pick/notifications),
+		// which has no proposal requirement.
+		primitive: "window.withProgress / quick pick",
+		proposal: null,
 	},
 	{
 		id: "history",
