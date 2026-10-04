@@ -16,6 +16,7 @@ import {
 import { aks_copilot_register_mode_provider } from "../chat/aks-copilot-mode-provider"
 import { aks_copilot_register_customization_provider } from "../chat/aks-copilot-customizations"
 import { aks_copilot_register_model_provider } from "../chat/aks-copilot-model-provider"
+import { registerAksCopilotMcp } from "../chat/aks-copilot-mcp"
 import { aks_copilot_manage_models } from "../chat/aks-copilot-manage-models"
 import { aks_copilot_login_provider, aks_copilot_manage_credentials } from "../chat/aks-copilot-provider-login"
 import { aks_copilot_inspect_agent_modes } from "../chat/aks-copilot-agent-modes-debug"
@@ -97,6 +98,9 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
 
   // Expose the engine's models to the native model picker.
   context.subscriptions.push(aks_copilot_register_model_provider(context, connectionService))
+
+  // Surface the engine's MCP servers to VS Code's own MCP tooling.
+  context.subscriptions.push(registerAksCopilotMcp(connectionService))
   context.subscriptions.push(
     vscode.commands.registerCommand("aks-copilot.new.manageModels", () =>
       aks_copilot_manage_models(context, connectionService),

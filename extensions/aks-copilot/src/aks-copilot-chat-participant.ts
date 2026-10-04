@@ -17,6 +17,7 @@ import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
 import { emit_aks_copilot_reasoning } from "./chat/aks-copilot-reasoning"
 import { registerAksCopilotSessionContent } from "./chat/aks-copilot-session-content"
+import { aks_copilot_reference_parts, aks_copilot_tool_reference_parts } from "./chat/aks-copilot-prompt-parts"
 
 /**
  * Native chat participant for aks-copilot.
@@ -113,36 +114,6 @@ function aks_copilot_history_session(history: readonly unknown[]): string | unde
 function aks_copilot_engine_mode_for(request: vscode.ChatRequest): string | undefined {
 	const resolved = aks_copilot_resolve_engine_mode(request as never)
 	return resolved && aks_copilot_is_known_engine_mode(resolved) ? resolved : undefined
-}
-
-function aks_copilot_reference_parts(request: vscode.ChatRequest): Array<Record<string, unknown>> {
-	const parts: Array<Record<string, unknown>> = []
-	for (const reference of request.references ?? []) {
-		const value = reference.value
-		const uri =
-			value instanceof vscode.Uri
-				? value
-				: value && typeof value === "object" && "uri" in value
-					? (value as vscode.Location).uri
-					: undefined
-		if (!uri || uri.scheme !== "file") {
-			continue
-		}
-		// Containment: never forward paths outside the workspace, matching the
-		// webview's file-mention rules.
-		const workspace = vscode.workspace.getWorkspaceFolder(uri)
-		if (!workspace) {
-			continue
-		}
-		parts.push({
-			type: "file",
-			mime: "text/plain",
-			url: uri.toString(),
-			filename: uri.path.split("/").pop(),
-			source: { type: "file", path: uri.fsPath },
-		})
-	}
-	return parts
 }
 
 export interface AksCopilotSessionStore {
@@ -305,7 +276,11 @@ export async function aks_copilot_handle_request(
 		await client.session.promptAsync({
 			sessionID: session_id,
 			directory,
-			parts: [...aks_copilot_reference_parts(request), { type: "text", text: request.prompt }],
+			parts: [
+				...aks_copilot_reference_parts(request),
+				...aks_copilot_tool_reference_parts(request),
+				{ type: "text", text: request.prompt },
+			],
 			agent: aks_copilot_engine_mode_for(request),
 			model: aks_copilot_model_selection(request as never),
 		} as never)
