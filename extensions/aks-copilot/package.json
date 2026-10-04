@@ -30,7 +30,6 @@
     "Testing"
   ],
   "keywords": [
-    "kilo",
     "aks-copilot",
     "aks-copilot",
     "ai",
@@ -156,10 +155,6 @@
         "vendor": "aks-copilot",
         "displayName": "aks-copilot",
         "managementCommand": "aks-copilot.new.manageModels"
-      },
-      {
-        "vendor": "llmgateway",
-        "displayName": "DevPass (LLM Gateway)"
       },
       {
         "vendor": "devpass",
@@ -1128,7 +1123,7 @@
         },
         "aks-copilot.new.model.providerID": {
           "type": "string",
-          "default": "kilo",
+          "default": "devpass",
           "description": "Default model provider ID for new sessions"
         },
         "aks-copilot.new.model.modelID": {

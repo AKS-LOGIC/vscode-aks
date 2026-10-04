@@ -18,7 +18,6 @@ import {
 	aks_copilot_filter_providers,
 	aks_copilot_set_model_enabled,
 } from "./aks-copilot-provider-settings"
-import { aks_copilot_engine_providers } from "./aks-copilot-model-provider"
 import { aks_copilot_template_providers } from "./aks-copilot-template-provider"
 
 const COMMAND = "aks-copilot.new.chooseModels"
@@ -35,15 +34,10 @@ export function registerAksCopilotModelPicker(
 	connection_service: aks_copilot_connection_service,
 ): vscode.Disposable {
 	const command = vscode.commands.registerCommand(COMMAND, async () => {
-		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-		const engine = await aks_copilot_engine_providers(connection_service, directory)
-		// Template providers (devpass, commandcode) are not engine providers, so
-		// they have to be merged in or their models can never be chosen.
-		const known = new Set(engine.map((p) => p.id))
-		const templated = await aks_copilot_template_providers(connection_service, known)
-		const all = [...engine, ...templated]
-		const enabledProviders = aks_copilot_enabled_providers(context)
-		const providers = aks_copilot_filter_providers(all, enabledProviders)
+		const providers = aks_copilot_filter_providers(
+			await aks_copilot_template_providers(connection_service, new Set<string>()),
+			aks_copilot_enabled_providers(context),
+		)
 
 		if (providers.length === 0) {
 			await vscode.window.showInformationMessage(vscode.l10n.t("No aks-copilot providers are enabled."))
@@ -99,12 +93,8 @@ export function registerAksCopilotDefaultModelPicker(
 	connection_service: aks_copilot_connection_service,
 ): vscode.Disposable {
 	const command = vscode.commands.registerCommand(DEFAULT_COMMAND, async () => {
-		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-		const engine = await aks_copilot_engine_providers(connection_service, directory)
-		const known = new Set(engine.map((p) => p.id))
-		const templated = await aks_copilot_template_providers(connection_service, known)
 		const providers = aks_copilot_filter_providers(
-			[...engine, ...templated],
+			await aks_copilot_template_providers(connection_service, new Set<string>()),
 			aks_copilot_enabled_providers(context),
 		)
 		if (!providers.length) {

@@ -29,30 +29,6 @@ interface engine_provider_list {
 
 
 /**
- * Provider ids the engine considers authenticated.
- *
- * A provider that is merely present must not reach the model list: an
- * unauthenticated provider would render models the user cannot use. Registering
- * is gated on this set, so a provider appears only after sign-in.
- */
-async function engine_connected(
-	connection_service: aks_copilot_connection_service,
-	directory: string,
-): Promise<ReadonlySet<string>> {
-	try {
-		const client = await connection_service.getClientAsync(directory)
-		const response = await (client as never as {
-			provider: { list: (input: unknown, options: unknown) => Promise<{ data?: engine_provider_list }> }
-		}).provider
-			.list({ directory }, { throwOnError: true })
-			.catch(() => ({ data: undefined }))
-		return new Set(response.data?.connected ?? [])
-	} catch {
-		return new Set()
-	}
-}
-
-/**
  * Provider ids the engine config defines.
  *
  * The extension writes one at sign-in (register_template_provider), so a config
@@ -78,51 +54,6 @@ interface lm_provider_api {
 	registerLanguageModelChatProvider?(vendor: string, provider: unknown): vscode.Disposable
 }
 
-function normalized_url(url: string | undefined): string | undefined {
-	return url ? url.replace(/\/+$/, "") : undefined
-}
-
-/**
- * The base URL each engine provider serves, taken from its first model.
- *
- * A custom provider (devpass) and an engine provider (llmgateway) can be the
- * same gateway under two names: both point at api.llmgateway.io and are called
- * DevPass. Matching them by base URL lets a credential for one authenticate the
- * other, so the gateway appears whichever name the user signed in under.
- */
-function engine_provider_base_urls(
-	providers: readonly aks_copilot_engine_provider[],
-): Map<string, string> {
-	const urls = new Map<string, string>()
-	for (const provider of providers) {
-		for (const model of Object.values(provider.models ?? {})) {
-			const url = normalized_url(model.api?.url)
-			if (url) {
-				urls.set(provider.id, url)
-				break
-			}
-		}
-	}
-	return urls
-}
-
-async function engine_providers(
-	connection_service: aks_copilot_connection_service,
-	directory: string,
-): Promise<readonly aks_copilot_engine_provider[]> {
-	try {
-		const client = await connection_service.getClientAsync(directory)
-		const response = await (client as never as {
-			provider: { list: (input: unknown, options: unknown) => Promise<{ data?: engine_provider_list }> }
-		}).provider
-			.list({ directory }, { throwOnError: true })
-			.catch(() => ({ data: undefined }))
-		return response.data?.all ?? []
-	} catch {
-		return []
-	}
-}
-
 export function aks_copilot_register_model_provider(
 	context: vscode.ExtensionContext,
 	connection_service: aks_copilot_connection_service,
@@ -134,9 +65,9 @@ export function aks_copilot_register_model_provider(
 	const log = vscode.window.createOutputChannel("aks_copilot Models", { log: true })
 	const change = new vscode.EventEmitter<void>()
 
-	// One registration per engine provider, so each vendor gets its own name and
-	// its own model list in the model picker instead of collapsing everything
-	// under the extension id. `aks-copilot` is the extension, not a provider.
+	// One registration per provider, so each vendor gets its own name and its own
+	// model list in the picker instead of collapsing everything under the
+	// extension id. `aks-copilot` is the extension, not a provider.
 	const registrations = new Map<string, vscode.Disposable>()
 	/**
 	 * A custom provider (devpass, commandcode) fronts many models and the engine
@@ -144,20 +75,10 @@ export function aks_copilot_register_model_provider(
 	 * fetcher used by the pickers as well.
 	 */
 	const provider_info = (id: string): Promise<readonly aks_copilot_engine_provider[]> => {
-		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
 		const template = PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]
-		if (template) {
-			return aks_copilot_template_provider(connection_service, template).then((provider) => [provider])
-		}
-		return engine_providers(connection_service, directory).then((all) => {
-			const enabled = aks_copilot_enabled_providers(context)
-			const enabledModels = aks_copilot_enabled_models(context)
-			void enabledModels
-			// Keep every model on the provider: filtering them to zero makes the
-			// provider invisible to VS Code entirely. Whether a model reaches the
-			// picker is expressed by isUserSelectable in the catalog instead.
-			return [...aks_copilot_filter_providers(all, enabled)].filter((p) => p.id === id)
-		})
+		return template
+			? aks_copilot_template_provider(connection_service, template).then((provider) => [provider])
+			: Promise.resolve([])
 	}
 
 	const register_one = (id: string, source: string) => {
@@ -207,44 +128,23 @@ export function aks_copilot_register_model_provider(
 
 	const sync = async () => {
 		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-		const engine = await engine_providers(connection_service, directory)
-		// Template providers (devpass, commandcode) are not engine providers, so
-		// they must be merged in or they could never register.
-		const known_ids = new Set(engine.map((p) => p.id))
-		const templated = Object.values(PROVIDER_TEMPLATES)
-			.filter((template) => !known_ids.has(template.id))
-			.map((template) => ({
-				id: template.id,
-				name: template.name,
-				models: Object.fromEntries(Object.keys(template.models).map((id) => [id, { name: id }])),
-			}))
-		const all = [...engine, ...templated]
+		// This fork ships exactly two providers and surfaces nothing else. The
+		// engine's own catalog - including the Kilo Gateway - is never exposed.
+		const all = Object.values(PROVIDER_TEMPLATES).map((template) => ({
+			id: template.id,
+			name: template.name,
+			models: {},
+		}))
 		const enabled = aks_copilot_enabled_providers(context)
-		const engineConnected = await engine_connected(connection_service, directory)
-		const configured = await configured_providers(connection_service, directory)
-		// Custom providers (devpass, commandcode) are the extension's own: the
-		// engine neither lists nor connects them, so their sign-in is recorded by
-		// the extension - and a config entry written at an earlier sign-in counts
-		// too. This is what makes them first-class instead of engine-dependent.
+		// A custom provider is the extension's own: the engine neither lists nor
+		// connects it, so sign-in is recorded by the extension and a config entry
+		// written at an earlier sign-in counts too.
 		const authed = new Set<string>([
-			...engineConnected,
-			...configured,
 			...aks_copilot_authenticated_providers(context),
+			...(await configured_providers(connection_service, directory)),
 		])
-		// A credential for a custom provider authenticates the engine provider
-		// serving the same base URL (devpass <-> llmgateway): one gateway, two
-		// names, so the user's key applies whichever name they signed in under.
-		const template_urls: Map<string, string | undefined> = new Map(
-			Object.values(PROVIDER_TEMPLATES).map((template) => [template.id, normalized_url(template.baseURL)]),
-		)
-		for (const [id, url] of engine_provider_base_urls(engine)) {
-			if ([...authed].some((entry) => template_urls.get(entry) === url)) {
-				authed.add(id)
-			}
-		}
 		log.appendLine(
-			`[models] engine=${engine.length} templated=${templated.length} ` +
-				`enabled=${JSON.stringify(enabled)} connected=${JSON.stringify([...engineConnected])} ` +
+			`[models] providers=${JSON.stringify(all.map((p) => p.id))} enabled=${JSON.stringify(enabled)} ` +
 				`authenticated=${JSON.stringify([...authed])} declared=${JSON.stringify([...declared_vendors])}`,
 		)
 		for (const p of aks_copilot_filter_providers(all, enabled)) {
@@ -297,4 +197,3 @@ export function aks_copilot_register_model_provider(
 	})
 }
 
-export { engine_providers as aks_copilot_engine_providers }
