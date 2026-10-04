@@ -172,6 +172,27 @@ Screenshot first, take `origin` from the "Coordinate space" line, then `perceive
 click the returned centre. Always `session_stop` when done; delete leftover
 `/tmp/kwin-mcp-screenshots-*` if you used `keep_screenshots`.
 
+### Traps found while verifying the native surfaces
+
+- **Keyboard does not reach Code OSS in a virtual session.** Mouse clicks and
+  `screenshot`/`perceive` work, but `keyboard_key`/`keyboard_type` are delivered
+  without effect — F1, Ctrl+P and Ctrl+Shift+P are all no-ops, so the command
+  palette cannot be driven. AT-SPI2 also reports the workbench with
+  `no-kwin-window` (no usable rects). Verify workbench state from log files on
+  disk instead of driving the UI.
+- **`LogOutputChannel` persists; plain `OutputChannel` does not.**
+  `window.createOutputChannel(name)` is not written under `logs/.../exthost/`, so a
+  diagnostic written to it is invisible. Use
+  `window.createOutputChannel(name, { log: true })`; its file then appears at
+  `<user-data-dir>/logs/<ts>/window1/exthost/<extid>/<name>.log`.
+- **Proposed APIs live on namespaces, not the module root.** A guard reading
+  `vscode.registerChatSessionCustomizationProvider` always fails: the method is on
+  `vscode.chat`. Check the namespace the `.d.ts` declares, and log the actual
+  `typeof` on the skip path so a wrong guard names itself.
+- **`client.app` vs `client.config` in the engine SDK.** `agents`/`skills` are on
+  `app`, but project `rules` is on `config` (`KiloClient.config` -> `Config2`). A
+  wrong namespace throws `... is not a function` only at first call.
+
 ---
 
 ## 8. Upstream merges
