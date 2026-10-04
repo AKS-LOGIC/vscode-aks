@@ -78,6 +78,34 @@ interface lm_provider_api {
 	registerLanguageModelChatProvider?(vendor: string, provider: unknown): vscode.Disposable
 }
 
+function normalized_url(url: string | undefined): string | undefined {
+	return url ? url.replace(/\/+$/, "") : undefined
+}
+
+/**
+ * The base URL each engine provider serves, taken from its first model.
+ *
+ * A custom provider (devpass) and an engine provider (llmgateway) can be the
+ * same gateway under two names: both point at api.llmgateway.io and are called
+ * DevPass. Matching them by base URL lets a credential for one authenticate the
+ * other, so the gateway appears whichever name the user signed in under.
+ */
+function engine_provider_base_urls(
+	providers: readonly aks_copilot_engine_provider[],
+): Map<string, string> {
+	const urls = new Map<string, string>()
+	for (const provider of providers) {
+		for (const model of Object.values(provider.models ?? {})) {
+			const url = normalized_url(model.api?.url)
+			if (url) {
+				urls.set(provider.id, url)
+				break
+			}
+		}
+	}
+	return urls
+}
+
 async function engine_providers(
 	connection_service: aks_copilot_connection_service,
 	directory: string,
@@ -203,6 +231,17 @@ export function aks_copilot_register_model_provider(
 			...configured,
 			...aks_copilot_authenticated_providers(context),
 		])
+		// A credential for a custom provider authenticates the engine provider
+		// serving the same base URL (devpass <-> llmgateway): one gateway, two
+		// names, so the user's key applies whichever name they signed in under.
+		const template_urls: Map<string, string | undefined> = new Map(
+			Object.values(PROVIDER_TEMPLATES).map((template) => [template.id, normalized_url(template.baseURL)]),
+		)
+		for (const [id, url] of engine_provider_base_urls(engine)) {
+			if ([...authed].some((entry) => template_urls.get(entry) === url)) {
+				authed.add(id)
+			}
+		}
 		log.appendLine(
 			`[models] engine=${engine.length} templated=${templated.length} ` +
 				`enabled=${JSON.stringify(enabled)} connected=${JSON.stringify([...engineConnected])} ` +
