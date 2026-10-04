@@ -11,8 +11,8 @@
 import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_model_catalog, type aks_copilot_engine_provider } from "./aks-copilot-model-catalog"
+import { aks_copilot_template_provider } from "./aks-copilot-template-provider"
 import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
-import { fetchOpenAIModels } from "../shared/fetch-models"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_enabled_models,
@@ -111,45 +111,15 @@ export function aks_copilot_register_model_provider(
 	// under the extension id. `aks-copilot` is the extension, not a provider.
 	const registrations = new Map<string, vscode.Disposable>()
 	/**
-	 * A gateway template (devpass, commandcode) fronts many models, and the
-	 * engine does not report them, so its model list is fetched from the
-	 * gateway's own /models endpoint. The key is read back from the provider
-	 * config written at sign-in, since the SDK has no auth.get.
+	 * A custom provider (devpass, commandcode) fronts many models and the engine
+	 * does not report it at all, so its model list comes from the shared template
+	 * fetcher used by the pickers as well.
 	 */
-	const template_models = async (id: string): Promise<aks_copilot_engine_provider[]> => {
-		const template = PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]
-		if (!template) {
-			return []
-		}
-		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-		let apiKey: string | undefined
-		try {
-			const client = await connection_service.getClientAsync(directory)
-			const cfg = await (client as unknown as {
-				global: { config: { get: (o: unknown) => Promise<{ data?: { provider?: Record<string, { api_key?: string; options?: { apiKey?: string } }> } }> } }
-			}).global.config.get({})
-			const entry = cfg.data?.provider?.[id]
-			apiKey = entry?.api_key ?? entry?.options?.apiKey
-		} catch {
-			// A missing key is not fatal: some gateways list models unauthenticated.
-		}
-		const entries = await fetchOpenAIModels({ baseURL: template.baseURL, apiKey }).catch((err) => {
-			console.warn(`[aks-copilot] listing models for gateway ${id} failed:`, err)
-			return [] as { id: string; name: string }[]
-		})
-		return [
-			{
-				id,
-				name: template.name,
-				models: Object.fromEntries(entries.map((entry) => [entry.id, { id: entry.id, name: entry.name }])),
-			},
-		]
-	}
-
 	const provider_info = (id: string): Promise<readonly aks_copilot_engine_provider[]> => {
 		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-		if (PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]) {
-			return template_models(id)
+		const template = PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]
+		if (template) {
+			return aks_copilot_template_provider(connection_service, template).then((provider) => [provider])
 		}
 		return engine_providers(connection_service, directory).then((all) => {
 			const enabled = aks_copilot_enabled_providers(context)

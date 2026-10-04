@@ -19,7 +19,7 @@ import {
 	aks_copilot_set_model_enabled,
 } from "./aks-copilot-provider-settings"
 import { aks_copilot_engine_providers } from "./aks-copilot-model-provider"
-import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
+import { aks_copilot_template_providers } from "./aks-copilot-template-provider"
 
 const COMMAND = "aks-copilot.new.chooseModels"
 
@@ -40,13 +40,7 @@ export function registerAksCopilotModelPicker(
 		// Template providers (devpass, commandcode) are not engine providers, so
 		// they have to be merged in or their models can never be chosen.
 		const known = new Set(engine.map((p) => p.id))
-		const templated = Object.values(PROVIDER_TEMPLATES)
-			.filter((template) => !known.has(template.id))
-			.map((template) => ({
-				id: template.id,
-				name: template.name,
-				models: Object.fromEntries(Object.keys(template.models).map((id) => [id, { name: id }])),
-			}))
+		const templated = await aks_copilot_template_providers(connection_service, known)
 		const all = [...engine, ...templated]
 		const enabledProviders = aks_copilot_enabled_providers(context)
 		const providers = aks_copilot_filter_providers(all, enabledProviders)
@@ -108,9 +102,7 @@ export function registerAksCopilotDefaultModelPicker(
 		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
 		const engine = await aks_copilot_engine_providers(connection_service, directory)
 		const known = new Set(engine.map((p) => p.id))
-		const templated = Object.values(PROVIDER_TEMPLATES)
-			.filter((template) => !known.has(template.id))
-			.map((template) => ({ id: template.id, name: template.name, models: {} as Record<string, { name: string }> }))
+		const templated = await aks_copilot_template_providers(connection_service, known)
 		const providers = aks_copilot_filter_providers(
 			[...engine, ...templated],
 			aks_copilot_enabled_providers(context),

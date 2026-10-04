@@ -9,7 +9,7 @@
 import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_login_provider } from "./aks-copilot-provider-login"
-import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
+import { aks_copilot_template_providers } from "./aks-copilot-template-provider"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_set_enabled_providers,
@@ -62,14 +62,10 @@ async function configure_providers(
 	// selectable here: signing in registers them with the engine, and enabling
 	// them is what exposes their models.
 	const known = new Set(engine.map((provider) => provider.id))
-	const templated = Object.values(PROVIDER_TEMPLATES)
-		.filter((template) => !known.has(template.id))
-		.map((template) => ({
-			id: template.id,
-			name: template.name,
-			models: Object.fromEntries(Object.keys(template.models).map((id) => [id, { name: id }])),
-			templated: true,
-		}))
+	// Custom providers the engine does not implement (devpass, commandcode) are
+	// first-class here too: their models come from their own base URL, exactly as
+	// the native model provider reports them.
+	const templated = await aks_copilot_template_providers(connection_service, known)
 	const providers = [...engine, ...templated]
 	const enabled = new Set(aks_copilot_enabled_providers(context))
 	const choices = await vscode.window.showQuickPick(
