@@ -1,3 +1,4 @@
+import { PROVIDER_TEMPLATES } from "../../../../../src/shared/provider-templates"
 import { createMemo, createSignal, onCleanup } from "solid-js"
 import { useDialog } from "@aks-copilot/ui/context/dialog"
 import { showToast } from "@aks-copilot/ui/toast"
@@ -49,15 +50,36 @@ export function useProvidersTab() {
       .filter((item): item is Provider => !!item)
   })
 
+  /**
+   * Providers the engine does not report but the extension knows how to connect
+   * (e.g. DevPass), synthesised from PROVIDER_TEMPLATES so they are first-class
+   * rows with a sign-in action rather than hidden behind "Add Provider".
+   */
+  const templateProviders = createMemo(() => {
+    return Object.values(PROVIDER_TEMPLATES).map((template) => ({
+      id: template.id,
+      name: template.name,
+      source: "custom" as const,
+      env: template.env,
+      options: { npm: template.npm, baseURL: template.baseURL },
+      models: Object.fromEntries(
+        Object.entries(template.models).map(([modelID, model]) => [modelID, { id: modelID, name: model.name }]),
+      ),
+    }))
+  })
+
   const popularProviders = createMemo(() => {
     const connected = new Set(provider.connected())
     const disabled = new Set(config().disabled_providers ?? [])
-    const all = Object.values(provider.providers())
+    const known = new Set(Object.values(provider.providers()).map((item) => item.id))
+    // Every provider is first-class: engine-reported providers and template
+    // providers alike get a row and a sign-in action.
+    const all = [
+      ...Object.values(provider.providers()).filter((item) => isPopularProvider(item)),
+      ...templateProviders().filter((item) => !known.has(item.id)),
+    ]
     return sortProviders(
-      all.filter(
-        (item) =>
-          item.id !== KILO_PROVIDER_ID && isPopularProvider(item) && !connected.has(item.id) && !disabled.has(item.id),
-      ),
+      all.filter((item) => item.id !== KILO_PROVIDER_ID && !connected.has(item.id) && !disabled.has(item.id)),
     )
   })
 
