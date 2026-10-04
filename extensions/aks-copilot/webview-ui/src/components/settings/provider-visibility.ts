@@ -13,7 +13,12 @@ export function canChangeProviderKey(
   cfg: ProviderConfig | undefined,
   methods: ProviderAuthMethod[] | undefined,
 ) {
-  if (item.source !== "api" && item.source !== "config") return false
+  // `env` providers are offered a key too: the env var is a fallback, and the
+  // user must be able to sign in by entering a key in the connection dialog.
+  // (Previously only `api`/`config` sources qualified, which left providers such
+  // as devpass with no way to supply an API key at all.)
+  // `custom` is excluded here because custom providers have their own edit flow.
+  if (item.source !== "api" && item.source !== "config" && item.source !== "env") return false
   // Config keys override the stored key written by the connection dialog.
   if (cfg?.options?.apiKey != null || cfg?.api_key != null) return false
   if (isCustomProviderPackage(cfg?.npm) || isLocalProviderOptionalApiKey(item.id)) return false
