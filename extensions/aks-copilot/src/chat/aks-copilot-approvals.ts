@@ -61,12 +61,19 @@ export async function aks_copilot_reply_to_confirmations(
 	for (const item of accepted) {
 		await client
 			.permission.reply({ requestID: item.requestID, directory: item.directory, reply: "once" })
-			.catch(() => undefined)
+			.catch((error: unknown) => {
+				// Not swallowing this: a reply that silently fails leaves the engine
+				// blocked on a prompt it believes is still open, and the turn hangs
+				// with no further output.
+				console.error("[aks-copilot] permission reply failed:", item.requestID, error)
+			})
 	}
 	for (const item of rejected) {
 		await client
 			.permission.reply({ requestID: item.requestID, directory: item.directory, reply: "reject" })
-			.catch(() => undefined)
+			.catch((error: unknown) => {
+				console.error("[aks-copilot] permission reject failed:", item.requestID, error)
+			})
 	}
 	return true
 }

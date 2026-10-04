@@ -170,14 +170,24 @@ export async function aks_copilot_handle_request(
 
 	// Confirmation-only request: the user answered a native permission prompt.
 	// Reply to the engine and stop; the original turn's handler streams on.
+	// github-copilot handles this first and answers with visible text
+	// (remoteAgents.ts: "Your preference has been saved."), so the accepting
+	// request is never a blank turn.
 	const extended_request = request as unknown as {
 		acceptedConfirmationData?: aks_copilot_confirmation[]
 		rejectedConfirmationData?: aks_copilot_confirmation[]
 	}
+	const answered = (extended_request.acceptedConfirmationData?.length ?? 0) +
+		(extended_request.rejectedConfirmationData?.length ?? 0)
 	if (await aks_copilot_reply_to_confirmations(client as never, {
 		accepted: extended_request.acceptedConfirmationData,
 		rejected: extended_request.rejectedConfirmationData,
 	})) {
+		stream.markdown(
+			answered === 1
+				? "\n\nPermission recorded — resuming.\n"
+				: `\n\n${answered} permissions recorded — resuming.\n`,
+		)
 		return {}
 	}
 
@@ -208,12 +218,20 @@ export async function aks_copilot_handle_request(
 				const data = aks_copilot_permission_confirmation(typed as never, directory)
 				if (data) {
 					const confirmable = stream as unknown as {
-						confirmation?: (title: string, message: string, data: unknown) => void
+						confirmation?: (title: string, message: string, data: unknown, buttons?: string[]) => void
 					}
+					const message = aks_copilot_permission_message(typed as never)
+					// Buttons are not decoration: github-copilot always passes them
+					// (remoteAgents.ts `responseStream.confirmation(..., [Authorize, ...])`),
+					// and without them the part renders no action to accept or refuse, so
+					// the engine waits on a prompt the user cannot answer. The markdown
+					// line above it guarantees the turn is never a blank "no response".
+					stream.markdown(`\n\n${message}\n\n`)
 					confirmable.confirmation?.(
 						"aks-copilot permission",
-						aks_copilot_permission_message(typed as never),
+						message,
 						data,
+						["Allow Once", "Reject"],
 					)
 				}
 				return
