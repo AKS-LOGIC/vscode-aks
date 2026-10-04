@@ -171,6 +171,27 @@
         "label": "aks-copilot"
       }
     ],
+    "languageModelTools": [
+      {
+        "name": "aks_copilot_semantic_search",
+        "displayName": "Semantic search",
+        "modelDescription": "Search the workspace by meaning using vector embeddings and return the most similar files and excerpts. Use it for conceptual questions when exact text search would miss the answer.",
+        "toolReferenceName": "semanticSearch",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "The natural-language query to embed and match against the workspace."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    ],
     "configurationDefaults": {
       "files.watcherExclude": {
         "**/.kilo/worktrees/**": true,
