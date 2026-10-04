@@ -147,8 +147,6 @@ export class aks_copilot_provider_seed_session_status_map extends aks_copilot_pr
 
       void this.seedSessionStatusMap()
       void this.seedSessionWakeups()
-
-      this.sendRemoteStatus()
     }
   }
 

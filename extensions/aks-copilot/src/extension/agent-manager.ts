@@ -6,7 +6,6 @@ import { AgentManagerProvider } from "../agent-manager/AgentManagerProvider"
 import { VscodeHost } from "../agent-manager/vscode-host"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import type { BrowserBroker } from "../services/browser-automation"
-import type { RemoteStatusService } from "../services/RemoteStatusService"
 import type { aks_copilot_provider } from "../aks-copilot-provider"
 import { CaffeinationService } from "../services/caffeination"
 import { confirmCaffeination } from "../services/caffeination/confirm"
@@ -16,7 +15,6 @@ import { createGitExecutable } from "../util/git-executable"
 export async function setupAgentManager(deps: {
   context: vscode.ExtensionContext
   connectionService: aks_copilot_connection_service
-  remoteService: RemoteStatusService
   browserBroker: BrowserBroker
   provider: aks_copilot_provider
   remember: (patch: { agentManager?: boolean }) => void
@@ -26,7 +24,8 @@ export async function setupAgentManager(deps: {
   agentManagerHost: VscodeHost
   agentManagerProvider: AgentManagerProvider
 }> {
-  const { context, connectionService, remoteService, browserBroker, provider, remember } = deps
+
+  const { context, connectionService, browserBroker, provider, remember } = deps
 
   const reason = vscode.env.remoteName ? "Keep Awake is only available in a local VS Code window." : undefined
   const awake = new CaffeinationService(connectionService, createCaffeinationDriver({ reason }))
@@ -83,7 +82,7 @@ export async function setupAgentManager(deps: {
     log: (message) => console.warn(`[aks-copilot New] ${message}`),
   })
   const binary = process.platform === "win32" ? await git() : git
-  const agentManagerHost = new VscodeHost(context.extensionUri, connectionService, context, remoteService, controls)
+  const agentManagerHost = new VscodeHost(context.extensionUri, connectionService, context, controls)
   const agentManagerProvider = new AgentManagerProvider(agentManagerHost, connectionService, binary, browserBroker)
   agentManagerProvider.onPanelVisibilityChange((visible) => remember({ agentManager: visible }))
   context.subscriptions.push(

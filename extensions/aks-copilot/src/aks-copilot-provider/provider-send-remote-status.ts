@@ -5,7 +5,6 @@ import * as vscode from "vscode"
 import type { Session } from "./provider-external-types"
 import { MaxCostNudge } from "./provider-external-types"
 import { sessionToWebview, filterVisibleAgents, getErrorMessage } from "../aks-copilot-provider-utils"
-import type { RemoteStatusService } from "../services/RemoteStatusService"
 import { retry } from "../services/cli-backend/retry"
 import { slimInfo, slimPart, slimParts } from "./slim-metadata"
 import { nativeTitle } from "./native-tab-title"
@@ -15,16 +14,6 @@ import { stopSessionProcesses } from "./background-process"
 import { mapAgent, type ReviewCommentsHandler } from "./provider-types"
 
 export class aks_copilot_provider_send_remote_status extends aks_copilot_provider_base {
-  protected sendRemoteStatus(): void {
-    const s = this.remoteService?.getState()
-    if (s) this.postMessage({ type: "remoteStatus", enabled: s.enabled, connected: s.connected })
-  }
-
-  setRemoteService(service: RemoteStatusService): void {
-    this.remoteService = service
-    this.unsubscribeRemote = service.onChange(() => this.sendRemoteStatus())
-  }
-
 
   setAutoApproveController(ctrl: Parameters<typeof createAutoApproveBridge>[0]): void {
     this.autoApproveBridge?.dispose()

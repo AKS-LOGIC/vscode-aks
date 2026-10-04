@@ -99,7 +99,6 @@ export abstract class VscodeHostPanels extends VscodeHostBase {
     if (this.diffVirtual) {
       provider.setDiffVirtualProvider(this.diffVirtual)
     }
-    provider.setRemoteService(this.remoteService)
     const snapshot = () => {
       if (this.caffeination) {
         void panel.webview.postMessage({ type: "agentManager.caffeination", ...this.caffeination.getState() })

@@ -190,7 +190,6 @@ export class aks_copilot_provider_register_worktree_route extends aks_copilot_pr
     this.setFocusTarget("other")
     this.latch?.dispose()
     this.latch = undefined
-    this.unsubscribeRemote?.()
     this.streams.focus(undefined)
     this.connectionService.unregisterVisible(this.instanceId)
     this.connectionService.unregisterAttached(this.instanceId)

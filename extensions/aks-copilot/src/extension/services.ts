@@ -25,7 +25,6 @@ import {
 } from "../services/browser-automation/chrome-setting"
 import { AutocompleteServiceManager } from "../services/autocomplete/AutocompleteServiceManager"
 import { TelemetryProxy } from "../services/telemetry"
-import { RemoteStatusService } from "../services/RemoteStatusService"
 import { createNotebookBridge } from "../services/notebook"
 import { markWorkspace } from "../util/spotlight"
 
@@ -125,11 +124,6 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
   )
   const notebookBridge = createNotebookBridge(connectionService)
 
-  // Create remote status service (one status bar item for all webviews)
-  const remoteService = new RemoteStatusService()
-  context.subscriptions.push(remoteService)
-  connectionService.setRemoteService(remoteService)
-
   // Daily trigger for the backend-owned session retention pass (Settings → Checkpoints)
   const cleanup = retention(connectionService, context)
   cleanup.start()
@@ -155,17 +149,7 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
         // opted out for the rest of the session.
         telemetry.setEnabled(vscode.env.isTelemetryEnabled)
       }
-      try {
-        remoteService.setClient(connectionService.getClient())
-        console.log("[aks-copilot New] CLI connected, calling remoteService.refresh()")
-        remoteService.refresh().catch((err) => console.warn("[aks-copilot New] initial remote refresh failed:", err))
-      } catch {
-        remoteService.setClient(null)
-      }
       AutocompleteServiceManager.getInstance()?.load()
-    } else {
-      remoteService.clearState()
-      remoteService.setClient(null)
     }
   })
 
@@ -188,7 +172,6 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
     browserSearchService,
     cuaDriverService,
     notebookBridge,
-    remoteService,
     unsubscribeStateChange,
   }
 }

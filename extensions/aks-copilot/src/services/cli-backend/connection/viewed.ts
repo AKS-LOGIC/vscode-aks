@@ -3,22 +3,6 @@ import { sameSet, type Ctor, type aks_copilot_connection_service_base } from "./
 export function withViewed<TBase extends Ctor<aks_copilot_connection_service_base>>(Base: TBase) {
   return class extends Base {
     /**
-     * Set the remote status service. When remote is disabled, flushViewed()
-     * is a no-op. When remote becomes enabled (startup refresh, user toggle,
-     * or SSE event), the accumulated focused/opened state is automatically
-     * flushed so the server is never left unaware of already-open sessions.
-     */
-    setRemoteService(service: import("../../RemoteStatusService").RemoteStatusService | null): void {
-      this.unsubRemote?.()
-      this.unsubRemote = null
-      if (service) {
-        this.unsubRemote = service.onChange((state) => {
-          if (state.enabled) this.flushViewed()
-        })
-      }
-    }
-
-    /**
      * Register the sessions a provider retains for remote control (attached).
      * Sent to the server (debounced) regardless of remote-control enablement.
      */

@@ -60,7 +60,6 @@ export async function activate(context: vscode.ExtensionContext) {
     browserSearchService,
     cuaDriverService,
     notebookBridge,
-    remoteService,
     unsubscribeStateChange,
   } = services
 
@@ -82,7 +81,6 @@ export async function activate(context: vscode.ExtensionContext) {
   const provider = new aks_copilot_provider(context.extensionUri, connectionService, context, {
     focusContext: "aks-copilot.new.sidebarFocused",
   })
-  provider.setRemoteService(remoteService)
 
   const deliver = (comments: unknown[], autoSend: boolean, sessionID?: string): void => {
     void provider.appendReviewComments(comments, autoSend, sessionID)
@@ -98,7 +96,6 @@ export async function activate(context: vscode.ExtensionContext) {
   const { awake, toggle, agentManagerHost, agentManagerProvider } = await setupAgentManager({
     context,
     connectionService,
-    remoteService,
     browserBroker,
     provider,
     remember,
@@ -227,7 +224,6 @@ export async function activate(context: vscode.ExtensionContext) {
   const settingsEditorProvider = new SettingsEditorProvider(context.extensionUri, connectionService, context, {
     ...agentManagerProvider.settings,
   })
-  settingsEditorProvider.setRemoteService(remoteService)
   const marketplacePanelProvider = new MarketplacePanelProvider(context.extensionUri, connectionService, context)
   context.subscriptions.push(settingsEditorProvider, marketplacePanelProvider)
 
@@ -261,7 +257,6 @@ export async function activate(context: vscode.ExtensionContext) {
     subAgentViewerProvider,
     diffViewerProvider,
     browserAutomationService,
-    remoteService,
     awake,
     toggle,
   })

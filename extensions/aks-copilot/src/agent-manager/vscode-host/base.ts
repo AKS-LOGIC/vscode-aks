@@ -8,7 +8,6 @@ import { DiffVirtualProvider } from "../../DiffVirtualProvider"
 import { openFileInEditor, getWorkspaceRoot } from "../../review-utils"
 import { TelemetryProxy, type TelemetryEventName } from "../../services/telemetry"
 import type { AutoApproveController } from "../../commands/toggle-auto-approve"
-import type { RemoteStatusService } from "../../services/RemoteStatusService"
 import type { CaffeinationService } from "../../services/caffeination"
 
 const PR_MERGE_METHODS_KEY = "agentManager.prMergeMethod"
@@ -28,7 +27,6 @@ export abstract class VscodeHostBase {
     protected readonly extensionUri: vscode.Uri,
     protected readonly connectionService: aks_copilot_connection_service,
     protected readonly context: vscode.ExtensionContext,
-    protected readonly remoteService: RemoteStatusService,
     protected readonly caffeination?: Pick<CaffeinationService, "getState" | "onChange" | "setEnabled">,
   ) {}
 

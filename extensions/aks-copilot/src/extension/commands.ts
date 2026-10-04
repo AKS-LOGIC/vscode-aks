@@ -9,7 +9,6 @@ import type { BrowserAutomationService } from "../services/browser-automation"
 import type { CaffeinationService } from "../services/caffeination"
 import type { DiffViewerProvider } from "../diff/DiffViewerProvider"
 import type { MarketplacePanelProvider } from "../MarketplacePanelProvider"
-import type { RemoteStatusService } from "../services/RemoteStatusService"
 import type { SettingsEditorProvider } from "../SettingsEditorProvider"
 import type { SubAgentViewerProvider } from "../SubAgentViewerProvider"
 import { setBridgeToken } from "../services/browser-automation/token"
@@ -24,7 +23,6 @@ export interface CommandDeps {
   subAgentViewerProvider: SubAgentViewerProvider
   diffViewerProvider: DiffViewerProvider
   browserAutomationService: BrowserAutomationService
-  remoteService: RemoteStatusService
   awake: CaffeinationService
   toggle: (enabled: boolean) => Promise<void>
 }
@@ -59,7 +57,6 @@ export function registerCommands(deps: CommandDeps): void {
     subAgentViewerProvider,
     diffViewerProvider,
     browserAutomationService,
-    remoteService,
     awake,
     toggle,
   } = deps
@@ -183,9 +180,6 @@ export function registerCommands(deps: CommandDeps): void {
         query: `Generate a terminal command: ${input}`,
         isPartialQuery: true,
       })
-    }),
-    vscode.commands.registerCommand("aks-copilot.new.toggleRemote", () => {
-      remoteService.toggle().catch((err) => console.error("[aks-copilot New] toggleRemote command failed:", err))
     }),
     vscode.commands.registerCommand("aks-copilot.new.openInTab", () => {
       return vscode.commands.executeCommand("workbench.action.openChat")

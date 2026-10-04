@@ -4,7 +4,6 @@ import { resetAutocompleteCredentials } from "../services/autocomplete/provider-
 import { indexProvidersById, type SessionRefreshContext } from "../aks-copilot-provider-utils"
 import { retry } from "../services/cli-backend/retry"
 import { fetchSessionPage } from "./session-page"
-import { handleRefreshProfile, type AuthContext } from "./handlers/auth"
 import { computeDefaultSelection, fetchProviderData } from "../provider-actions"
 import { type TypedWebviewMessage } from "./provider-types"
 
@@ -133,21 +132,6 @@ export class aks_copilot_provider_fetch_and_send_providers extends aks_copilot_p
 
   /** Fetch providers and send to webview. Coalesced: at most one in-flight + one queued. */
 
-  protected get authCtx(): AuthContext {
-    return {
-      client: this.client,
-      postMessage: (msg) => this.postMessage(msg),
-      getWorkspaceDirectory: () => this.getWorkspaceDirectory(),
-      disposeGlobal: () => this.disposeGlobal(),
-      invalidateProviderUsage: () => this.invalidateProviderUsage(),
-      invalidateProviders: () => this.invalidateProviders(),
-      fetchAndSendProviders: () => this.fetchAndSendProviders(),
-      fetchAndSendAgents: () => this.fetchAndSendAgents(),
-      fetchAndSendSpeechToTextModels: () => this.fetchAndSendSpeechToTextModels(),
-    }
-  }
-
-
   protected async fetchAndSendProviderUsage(force = false): Promise<void> {
     const generation = ++this.providerUsageGeneration
     const directory = this.getProjectDirectory(this.currentSession?.id)
@@ -181,10 +165,6 @@ export class aks_copilot_provider_fetch_and_send_providers extends aks_copilot_p
 
 
   protected async handleProfileDataMessage(message: TypedWebviewMessage): Promise<boolean> {
-    if (message.type === "refreshProfile") {
-      await handleRefreshProfile(this.authCtx)
-      return true
-    }
     if (message.type === "requestProviderUsage") {
       await this.fetchAndSendProviderUsage()
       return true

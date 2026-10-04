@@ -6,7 +6,6 @@ import { parseMessageFiles } from "./message-files"
 import { clearCommandsCache } from "./commands"
 import { handleForkSession } from "./fork-session"
 import { openConfig } from "./open-config"
-import { handleLogin, handleLogout, handleSetOrganization } from "./handlers/auth"
 import { handlePermissionResponse } from "./handlers/permission-handler"
 import { type ContextMessage, type WebviewMessage, type SendWebviewMessage } from "./provider-types"
 
@@ -140,23 +139,6 @@ export class aks_copilot_provider_handle_reload extends aks_copilot_provider_do_
         break
       case "requestSessionModelUsage":
         void this.fetchAndSendSessionModelUsage(message.sessionID, message.requestID)
-        break
-      case "login": {
-        const attempt = ++this.loginAttempt
-        await handleLogin(this.authCtx, attempt, () => this.loginAttempt)
-        break
-      }
-      case "cancelLogin":
-        this.loginAttempt++
-        this.postMessage({ type: "deviceAuthCancelled" })
-        break
-      case "logout":
-        await handleLogout(this.authCtx)
-        break
-      case "setOrganization":
-        if (typeof message.organizationId === "string" || message.organizationId === null) {
-          await handleSetOrganization(this.authCtx, message.organizationId)
-        }
         break
       case "openSettingsPanel":
         vscode.commands.executeCommand("aks-copilot.new.settingsButtonClicked", message.tab, message.projectId)

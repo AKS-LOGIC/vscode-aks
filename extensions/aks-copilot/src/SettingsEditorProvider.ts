@@ -2,7 +2,6 @@ import * as vscode from "vscode"
 import { aks_copilot_provider } from "./aks-copilot-provider"
 import { resolvePanelProjectDirectory } from "./project-directory"
 import type { aks_copilot_connection_service } from "./services/cli-backend"
-import type { RemoteStatusService } from "./services/RemoteStatusService"
 import type { AgentManagerSettingsHandler } from "./aks-copilot-provider/options"
 
 type PanelView = "settings" | "profile" | "indexing"
@@ -29,7 +28,6 @@ export class SettingsEditorProvider implements vscode.Disposable {
   private providers = new Map<PanelView, aks_copilot_provider>()
   private tabs = new Map<PanelView, string>()
   private projects = new Map<PanelView, string>()
-  private remoteService: RemoteStatusService | null = null
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -113,11 +111,7 @@ export class SettingsEditorProvider implements vscode.Disposable {
       hideTopBar: true,
       agentManagerSettings: view === "settings" ? this.agentManagerSettings : undefined,
     })
-    if (this.remoteService) {
-      provider.setRemoteService(this.remoteService)
-    }
     provider.resolveWebviewPanel(panel)
-
     // Listen for closePanel from the webview (back button in panel mode)
     const closePanelDisposable = panel.webview.onDidReceiveMessage((msg) => {
       if (msg.type === "closePanel") {
@@ -163,14 +157,6 @@ export class SettingsEditorProvider implements vscode.Disposable {
       this.tabs.delete(view)
       this.projects.delete(view)
     })
-  }
-
-  setRemoteService(service: RemoteStatusService): void {
-    this.remoteService = service
-    // Apply to any existing providers
-    for (const [, provider] of this.providers) {
-      provider.setRemoteService(service)
-    }
   }
 
   dispose(): void {

@@ -7,7 +7,6 @@ import { normalizeEnhancePromptErrorMessage } from "../enhance-prompt-error"
 import { parseMessageFiles } from "./message-files"
 import { renameSession } from "./rename-session"
 import { dismissNotification, resetReadNotifications } from "./notifications"
-import { handleRequestCloudSessions, handleRequestCloudSessionData, handleImportAndSend } from "./handlers/cloud-session"
 import { validateRecents, validateFavorites } from "../provider-actions"
 import { feedbackMessage, type WebviewMessage } from "./provider-types"
 
@@ -36,16 +35,6 @@ export class aks_copilot_provider_dispatch_misc_message extends aks_copilot_prov
       case "chatCompletionAccepted":
         this.chatAutocomplete?.telemetry.captureAcceptSuggestion(message.suggestionLength)
         break
-      case "toggleRemote":
-      case "setRemoteEnabled":
-      case "requestRemoteStatus":
-        this.remoteService
-          ?.handleMessage(message.type, message.enabled)
-          .then((s) => {
-            if (s) this.sendRemoteStatus()
-          })
-          .catch((err) => console.error("[aks-copilot New] remote message failed:", err))
-        break
       case "deleteSession":
         await this.handleDeleteSession(message.sessionID)
         break
@@ -66,38 +55,11 @@ export class aks_copilot_provider_dispatch_misc_message extends aks_copilot_prov
           console.error("[aks-copilot New] fetchAndSendNotifications failed:", e),
         )
         break
-      case "requestCloudSessions":
-        await handleRequestCloudSessions(this.cloudSessionCtx, message)
-        break
       case "requestGitRemoteUrl":
         void this.getGitRemoteUrl().then((url) => {
           this.postMessage({ type: "gitRemoteUrlLoaded", gitUrl: url ?? null })
         })
         break
-      case "requestCloudSessionData":
-        void handleRequestCloudSessionData(this.cloudSessionCtx, message.sessionId)
-        break
-      case "importAndSend": {
-        const files = parseMessageFiles(message.files)
-        const feedback = feedbackMessage(message)
-        void handleImportAndSend(
-          this.cloudSessionCtx,
-          message.cloudSessionId,
-          message.text,
-          typeof message.messageID === "string" ? message.messageID : undefined,
-          message.providerID,
-          message.modelID,
-          message.agent,
-          message.variant,
-          files,
-          feedback?.review,
-          typeof message.command === "string" ? message.command : undefined,
-          typeof message.commandArgs === "string" ? message.commandArgs : undefined,
-          feedback?.browserFeedback,
-          typeof message.injectedTitle === "string" ? message.injectedTitle : undefined,
-        )
-        break
-      }
       case "dismissNotification":
         await this.handleDismissNotification(message.notificationId)
         break

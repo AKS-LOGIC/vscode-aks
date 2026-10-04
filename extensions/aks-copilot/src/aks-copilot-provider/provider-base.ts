@@ -9,7 +9,6 @@ import { MessageConfirmation, resolveWorkspaceDirectory, SessionStreamScheduler 
 import { GitOps } from "../agent-manager/GitOps"
 import { GitStatsPoller } from "../agent-manager/GitStatsPoller"
 import { MarketplaceService } from "../services/marketplace"
-import type { RemoteStatusService } from "../services/RemoteStatusService"
 import { resolveProjectDirectory } from "../project-directory"
 import { retry } from "../services/cli-backend/retry"
 import { ToolInputStream } from "./tool-input-stream"
@@ -331,11 +330,6 @@ export class aks_copilot_provider_base {
   protected diffViewerProvider: import("../diff/DiffViewerProvider").DiffViewerProvider | undefined
 
   protected documentViewerProvider: import("../DocumentViewerProvider").DocumentViewerProvider | undefined
-
-  protected remoteService: RemoteStatusService | null = null
-
-  protected unsubscribeRemote: (() => void) | null = null
-
 
   protected speechToTextSeq = 0
 
