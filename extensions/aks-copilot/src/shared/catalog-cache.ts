@@ -30,13 +30,13 @@ const TTL_MS = 10 * 60 * 1000
 interface Entry<T> {
 	readonly value: T
 	readonly fetchedAt: number
-	/** In-flight refresh, so concurrent callers share one request. */
-	pending?: Promise<T>
 }
 
 /** A per-key time-to-live cache with stale-while-revalidate semantics. */
 export class aks_copilot_catalog_cache<T> {
 	private readonly entries = new Map<string, Entry<T>>()
+	/** In-flight fetches, so concurrent callers share one request. */
+	private readonly inflight = new Map<string, Promise<T>>()
 
 	constructor(private readonly ttl_ms: number = TTL_MS) {}
 
@@ -54,57 +54,56 @@ export class aks_copilot_catalog_cache<T> {
 	/**
 	 * Value for `key`, fetching through `load` only when needed.
 	 *
-	 * - No entry: fetch and wait.
+	 * - A fetch is already in flight: await it. Never hand back a half-planted
+	 *   entry — a cold key has no value yet, and returning it would put `undefined`
+	 *   into whatever the caller builds.
 	 * - Fresh entry: return it, no fetch.
 	 * - Stale entry: return it now, refresh in the background. The refresh's
 	 *   result replaces the cache but is not awaited by this caller.
+	 * - No entry: fetch and wait.
 	 */
 	async get(key: string, load: () => Promise<T>, now = Date.now()): Promise<T> {
+		const pending = this.inflight.get(key)
+		if (pending) {
+			return pending
+		}
 		const entry = this.entries.get(key)
-		if (entry && now - entry.fetchedAt < this.ttl_ms) {
+		if (!entry) {
+			return this.refresh(key, load)
+		}
+		if (now - entry.fetchedAt < this.ttl_ms) {
 			return entry.value
 		}
-		if (entry) {
-			// Stale but present: serve it, and revalidate without blocking.
-			void this.refresh(key, load).catch(() => undefined)
-			return entry.value
-		}
-		return this.refresh(key, load)
+		// Stale but present: serve it, and revalidate without blocking.
+		void this.refresh(key, load).catch(() => undefined)
+		return entry.value
 	}
 
 	/** Force a fetch for `key`, coalescing concurrent callers. */
 	async refresh(key: string, load: () => Promise<T>): Promise<T> {
-		const existing = this.entries.get(key)
-		if (existing?.pending) {
-			return existing.pending
+		const existing = this.inflight.get(key)
+		if (existing) {
+			return existing
 		}
 		const pending = (async () => {
 			const value = await load()
 			this.entries.set(key, { value, fetchedAt: Date.now() })
 			return value
-		})()
-		// Record the in-flight promise without losing a previous value.
-		if (existing) {
-			existing.pending = pending
-		} else {
-			this.entries.set(key, { value: undefined as unknown as T, fetchedAt: 0, pending })
-		}
-		try {
-			return await pending
-		} finally {
-			const current = this.entries.get(key)
-			if (current) {
-				current.pending = undefined
-			}
-		}
+		})().finally(() => {
+			this.inflight.delete(key)
+		})
+		this.inflight.set(key, pending)
+		return pending
 	}
 
 	/** Drop one key, or everything. */
 	clear(key?: string): void {
 		if (key === undefined) {
 			this.entries.clear()
+			this.inflight.clear()
 		} else {
 			this.entries.delete(key)
+			this.inflight.delete(key)
 		}
 	}
 }

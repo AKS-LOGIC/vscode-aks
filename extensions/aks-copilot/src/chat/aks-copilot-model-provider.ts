@@ -52,7 +52,9 @@ async function engine_providers_uncached(
 		}).provider
 			.list({ directory }, { throwOnError: true })
 			.catch(() => ({ data: undefined }))
-		return response.data?.all ?? []
+		return (response.data?.all ?? []).filter(
+			(provider): provider is aks_copilot_engine_provider => !!provider && typeof provider.id === "string",
+		)
 	} catch {
 		return []
 	}
@@ -202,10 +204,10 @@ export function aks_copilot_register_model_provider(
 		const managed = engine.filter((provider) =>
 			(MANAGED_ENGINE_PROVIDERS as readonly string[]).includes(provider.id),
 		)
-		const templated = await aks_copilot_template_providers(
+		const templated = (await aks_copilot_template_providers(
 			connection_service,
 			new Set(managed.map((provider) => provider.id)),
-		)
+		)).filter((provider): provider is aks_copilot_engine_provider => !!provider)
 		const all = [...managed, ...templated]
 		const enabled = aks_copilot_enabled_providers(context)
 		const authed = new Set<string>([
