@@ -1,4 +1,3 @@
-import { hasIndexingPlugin } from "@aks-copilot/indexing/detect"
 import type { aks_copilot_client } from "@aks-copilot/sdk/v2"
 import * as vscode from "vscode"
 
@@ -6,6 +5,16 @@ type PluginSpec = string | [string, Record<string, unknown>]
 
 type ConfigLike = {
   plugin?: readonly PluginSpec[] | null
+}
+
+/** The engine's indexing plugin, in either package form. */
+const INDEXING_PLUGINS = new Set(["kilo-indexing", "@kilocode/kilo-indexing"])
+
+function hasIndexingPlugin(plugins: readonly PluginSpec[]): boolean {
+  return plugins.some((spec) => {
+    const name = typeof spec === "string" ? spec : spec[0]
+    return typeof name === "string" && INDEXING_PLUGINS.has(name.replace(/@[^/]+$/, ""))
+  })
 }
 
 export type Features = {
