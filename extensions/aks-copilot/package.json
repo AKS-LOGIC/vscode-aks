@@ -1477,6 +1477,19 @@
             "split"
           ],
           "description": "Remembered unified/split choice for aks_copilot diff viewers. Set automatically the first time you toggle the style in a diff viewer."
+        },
+        "aks-copilot.new.providers.enabled": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Engine provider ids whose models are exposed. Empty means none. Manage interactively with **aks-copilot: Manage Models & Providers**."
+        },
+        "aks-copilot.new.models.enabled": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Models to expose, keyed by provider id: `{ \"llmgateway\": [\"gpt-5.4\"] }`. Empty means every model of each enabled provider is exposed."
         }
       }
     }

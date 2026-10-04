@@ -79,11 +79,14 @@ export function aks_copilot_model_catalog(
 		// A provider must expose its models or VS Code shows no provider at all.
 		// Models the user has not enabled are exposed with isUserSelectable:false,
 		// which keeps them out of the picker without making the provider vanish.
-		void enabledModels
+		// Hidden from the PICKER unless chosen, so it is not overwhelmed by every
+		// model of every gateway. The Language Models editor does not filter on
+		// isUserSelectable, so the models stay listed and choosable there.
+		// An empty enabled set means "nothing chosen yet", not "hide everything
+		// forever".
+		const allowed = new Set(enabledModels[provider.id] ?? [])
 		for (const model of Object.values(provider.models ?? {})) {
-			// Always user-selectable. Hiding models by default hides them from the
-			// Language Models editor too, leaving no way to enable them.
-			models.push(aks_copilot_model_info(model, provider, true))
+			models.push(aks_copilot_model_info(model, provider, allowed.has(model.id)))
 		}
 	}
 	return models

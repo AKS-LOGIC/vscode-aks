@@ -15,7 +15,23 @@ import * as vscode from "vscode"
 const KEY = "aks-copilot.enabledProviders"
 const MODELS_KEY = "aks-copilot.enabledModels"
 
+/**
+ * Settings section backing the native Settings UI entries. Enablement is stored
+ * here so it is visible and editable under Settings, not only through the quick
+ * pick commands. The globalState keys remain as a fallback so existing installs
+ * keep their selection after the move.
+ */
+const SECTION = "aks-copilot.new"
+
+function section(): vscode.WorkspaceConfiguration {
+	return vscode.workspace.getConfiguration(SECTION)
+}
+
 export function aks_copilot_enabled_providers(context: vscode.ExtensionContext): readonly string[] {
+	const fromSettings = section().get<string[]>("providers.enabled")
+	if (Array.isArray(fromSettings) && fromSettings.length > 0) {
+		return fromSettings
+	}
 	return context.globalState.get<string[]>(KEY) ?? []
 }
 
@@ -27,6 +43,10 @@ export function aks_copilot_enabled_providers(context: vscode.ExtensionContext):
 export type EnabledModels = Readonly<Record<string, readonly string[]>>
 
 export function aks_copilot_enabled_models(context: vscode.ExtensionContext): EnabledModels {
+	const fromSettings = section().get<EnabledModels>("models.enabled")
+	if (fromSettings && Object.keys(fromSettings).length > 0) {
+		return fromSettings
+	}
 	return (context.globalState.get<EnabledModels>(MODELS_KEY) ?? {}) as EnabledModels
 }
 
@@ -38,6 +58,8 @@ export async function aks_copilot_set_enabled_providers(
 	ids: readonly string[],
 ): Promise<void> {
 	await context.globalState.update(KEY, [...ids])
+	// Mirror into settings so the native Settings UI shows the current selection.
+	await section().update("providers.enabled", [...ids], vscode.ConfigurationTarget.Global)
 	onDidChange.fire()
 }
 
@@ -57,6 +79,7 @@ export async function aks_copilot_set_model_enabled(
 	}
 	current[providerID] = [...ids]
 	await context.globalState.update(MODELS_KEY, current)
+	await section().update("models.enabled", current, vscode.ConfigurationTarget.Global)
 	onDidChange.fire()
 }
 
