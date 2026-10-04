@@ -107,6 +107,29 @@ const SURFACES = [
 		panelView: "settings",
 		primitive: "configuration",
 		proposal: null,
+		// PARTIAL. The provider and model half is native: providers.enabled,
+		// models.enabled, models.default and the model.* selection settings are
+		// declared in contributes.configuration and driven by quick picks, so they
+		// appear in the Settings UI.
+		//
+		// The rest edits the ENGINE config (permission rules, default_agent,
+		// instructions, skills, mcp, command, subagent_*, snapshot, retention,
+		// remote_control, share, username) - 20 keys. There is no
+		// contributes.configuration equivalent for arbitrary engine state, so this
+		// remains a documented webview exception, like diff/document/agent-manager.
+		partial: true,
+	},
+	{
+		id: "marketplace",
+		label: "Marketplace panel",
+		dir: join(webviewUi, "components/marketplace"),
+		panelView: null,
+		// Sells skills/MCP servers/plugins, which is what
+		// chatSessionCustomizationProvider surfaces through the workbench's own
+		// aiCustomization editor. The provider is already in enabledApiProposals;
+		// the port has not been done.
+		primitive: "chatSessionCustomizationProvider",
+		proposal: "chatSessionCustomizationProvider",
 	},
 	// No workbench primitive exists for these; they stay webview panels.
 	{
@@ -195,11 +218,12 @@ for (const surface of SURFACES) {
 	}
 
 	if (!migrated && surface.partial === true) {
-		// Partial migration: the native path is wired and authoritative for the
-		// part it covers, while the remaining webview files are deliberate
-		// residue (no workbench primitive exists for them).
+		// Partial migration: the native path covers part of the surface, while the
+		// remaining webview files are deliberate residue because no workbench
+		// primitive exists for them.
 		migrated = true
-		notes.push(`${surface.id}: partial (native via ${surface.nativeModule}; ${files} webview files retained)`)
+		const via = surface.nativeModule ? `native via ${surface.nativeModule}; ` : ""
+		notes.push(`${surface.id}: partial (${via}${files} webview files retained)`)
 	}
 
 	rows.push({ ...surface, files, state: migrated ? "native" : "webview" })
