@@ -20,6 +20,15 @@ export interface aks_copilot_engine_model {
 	}
 	/** The wire protocol the engine will use for this model. */
 	readonly api?: { readonly id?: string; readonly url?: string; readonly npm?: string }
+	/**
+	 * Per-variant configuration the engine accepts for this model, keyed by
+	 * variant name (for example `none`, `low`, `medium`, `high`, `xhigh`).
+	 *
+	 * The key set is the model's reasoning-level list, and it is upstream's own:
+	 * which levels a model accepts differs per model and per upstream, so this
+	 * extension passes it through exactly as reported.
+	 */
+	readonly variants?: Readonly<Record<string, Readonly<Record<string, unknown>>>>
 }
 
 export interface aks_copilot_engine_provider {
@@ -43,6 +52,25 @@ export interface aks_copilot_model_info {
 		readonly apiType?: 1 | 2 | 3
 		/** Messages API models that accept adaptive thinking. */
 		readonly adaptiveThinking?: boolean
+	}
+	/**
+	 * Reasoning levels for the picker, surfaced as the `thinkingLevel` model
+	 * configuration the workbench's Shift+Tab cycle drives.
+	 */
+	readonly configurationSchema?: {
+		readonly type: "object"
+		readonly properties: Record<
+			string,
+			{
+				readonly type: "string"
+				readonly enum: readonly string[]
+				readonly enumItemLabels?: readonly string[]
+				readonly default?: string
+				/** `navigation` renders it as a primary picker action (the effort control). */
+				readonly group?: string
+				readonly title?: string
+			}
+		>
 	}
 	readonly isUserSelectable: boolean
 }
@@ -74,13 +102,55 @@ function max_input_tokens(model: aks_copilot_engine_model): number {
 	return positive(model.limit?.input) ?? positive(model.limit?.context) ?? DEFAULT_MAX_INPUT_TOKENS
 }
 
+/**
+ * Reasoning levels for one model, exactly as upstream reports them in the
+ * model's `variants` block.
+ *
+ * Which levels a model accepts is model-specific and upstream-specific, and the
+ * gateway rejects a level it does not serve with a 400. So the list is passed
+ * through verbatim: no merging across models, no clamping to a known set, no
+ * reordering. What upstream gives is what the picker offers.
+ */
+export function aks_copilot_reasoning_levels(model: aks_copilot_engine_model): readonly string[] {
+	return Object.keys(model.variants ?? {})
+}
+
+function reasoning_schema(model: aks_copilot_engine_model): aks_copilot_model_info["configurationSchema"] {
+	const levels = aks_copilot_reasoning_levels(model)
+	if (levels.length < 2) {
+		// A single choice is not a choice; no control beats a dead control.
+		return undefined
+	}
+	// Upstream declares no default, so the picker starts on the middle of the list
+	// it was given. The engine still applies its own default when the request
+	// carries no variant at all.
+	const fallback = levels[Math.floor(levels.length / 2)]
+	return {
+		type: "object",
+		properties: {
+			thinkingLevel: {
+				type: "string",
+				enum: levels,
+				enumItemLabels: levels.map((level) => level.charAt(0).toUpperCase() + level.slice(1)),
+				default: fallback,
+				group: "navigation",
+				title: "Reasoning",
+			},
+		},
+	}
+}
+
 export function aks_copilot_model_info(
 	model: aks_copilot_engine_model,
 	provider: aks_copilot_engine_provider,
 	selectable = true,
 ): aks_copilot_model_info {
 	return {
-		id: `${provider.id}/${model.id}`,
+		// The workbench prefixes the vendor itself (`toModelIdentifier`), so the id
+		// carries the model only. Prefixing the provider here too produced the
+		// doubled `devpass/devpass/deepseek-v4.1-flash` form, which is also why a
+		// rename broke every saved selection.
+		id: model.id,
 		name: model.name ?? model.id,
 		family: model.family ?? provider.id,
 		detail: provider.name,
@@ -94,6 +164,7 @@ export function aks_copilot_model_info(
 			// A model that reports reasoning can accept adaptive thinking.
 			...(model.capabilities?.reasoning ? { adaptiveThinking: true } : {}),
 		},
+		...(reasoning_schema(model) ? { configurationSchema: reasoning_schema(model) } : {}),
 		isUserSelectable: selectable,
 	}
 }

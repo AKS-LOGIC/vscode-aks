@@ -29,12 +29,51 @@ function section(): vscode.WorkspaceConfiguration {
 	return vscode.workspace.getConfiguration(SECTION)
 }
 
+/**
+ * Provider ids an earlier build saved, mapped to the id they became.
+ *
+ * `devpass` was renamed to the engine's own `llmgateway`, and `aks-copilot` was
+ * the single vendor every provider was registered under before each got its own.
+ * Settings and globalState outlive the build that wrote them, so a rename leaves
+ * an enabled set that matches nothing — which is how the picker ends up with no
+ * models at all. Map on read so an existing install keeps its selection.
+ */
+const LEGACY_PROVIDER_ID: Readonly<Record<string, string>> = {
+	devpass: "llmgateway",
+	"aks-copilot": "llmgateway",
+}
+
+function normalize_provider_ids(ids: readonly string[]): string[] {
+	const out: string[] = []
+	const seen = new Set<string>()
+	for (const id of ids) {
+		const resolved = LEGACY_PROVIDER_ID[id] ?? id
+		if (!seen.has(resolved)) {
+			seen.add(resolved)
+			out.push(resolved)
+		}
+	}
+	return out
+}
+
+/** Models keyed by provider id; the keys migrate the same way the ids do. */
+function normalize_models_by_provider(models: Readonly<Record<string, readonly string[]>>): Record<string, readonly string[]> {
+	const out: Record<string, readonly string[]> = {}
+	for (const [providerID, modelIDs] of Object.entries(models)) {
+		const resolved = LEGACY_PROVIDER_ID[providerID] ?? providerID
+		// Two legacy keys can map to one provider; keep the wider model set.
+		const merged = new Set([...(out[resolved] ?? []), ...modelIDs])
+		out[resolved] = [...merged]
+	}
+	return out
+}
+
 export function aks_copilot_enabled_providers(context: vscode.ExtensionContext): readonly string[] {
 	const fromSettings = section().get<string[]>("providers.enabled")
 	if (Array.isArray(fromSettings) && fromSettings.length > 0) {
-		return fromSettings
+		return normalize_provider_ids(fromSettings)
 	}
-	return context.globalState.get<string[]>(KEY) ?? []
+	return normalize_provider_ids(context.globalState.get<string[]>(KEY) ?? [])
 }
 
 /**
@@ -47,9 +86,9 @@ export type EnabledModels = Readonly<Record<string, readonly string[]>>
 export function aks_copilot_enabled_models(context: vscode.ExtensionContext): EnabledModels {
 	const fromSettings = section().get<EnabledModels>("models.enabled")
 	if (fromSettings && Object.keys(fromSettings).length > 0) {
-		return fromSettings
+		return normalize_models_by_provider(fromSettings)
 	}
-	return (context.globalState.get<EnabledModels>(MODELS_KEY) ?? {}) as EnabledModels
+	return normalize_models_by_provider((context.globalState.get<EnabledModels>(MODELS_KEY) ?? {}) as EnabledModels)
 }
 
 const onDidChange = new vscode.EventEmitter<void>()
@@ -65,7 +104,7 @@ export const aks_copilot_onDidChangeEnabledProviders = onDidChange.event
  * that exactly like the engine's connected set.
  */
 export function aks_copilot_authenticated_providers(context: vscode.ExtensionContext): readonly string[] {
-	return context.globalState.get<string[]>(AUTHENTICATED_KEY) ?? []
+	return normalize_provider_ids(context.globalState.get<string[]>(AUTHENTICATED_KEY) ?? [])
 }
 
 /** Record a successful sign-in; stores the key when one was supplied. */

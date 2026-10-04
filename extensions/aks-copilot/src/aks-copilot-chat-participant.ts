@@ -273,6 +273,7 @@ export async function aks_copilot_handle_request(
 	})
 
 	try {
+		const selection = aks_copilot_model_selection(request as never)
 		await client.session.promptAsync({
 			sessionID: session_id,
 			directory,
@@ -282,7 +283,11 @@ export async function aks_copilot_handle_request(
 				{ type: "text", text: request.prompt },
 			],
 			agent: aks_copilot_engine_mode_for(request),
-			model: aks_copilot_model_selection(request as never),
+			// `variant` is the reasoning level the picker chose; the engine maps it to
+			// the model's own `reasoningEffort`. Omitted when the picker has no choice
+			// in play, so the engine falls back to the model default.
+			...(selection ? { model: { providerID: selection.providerID, modelID: selection.modelID } } : {}),
+			...(selection?.variant ? { variant: selection.variant } : {}),
 		} as never)
 		await completion.promise
 	} catch (error) {
