@@ -7,6 +7,7 @@ import {
   isCustomProviderPackage,
 } from "../../../../src/shared/provider-model"
 import { isLocalProviderOptionalApiKey } from "../../utils/local-providers"
+import { getProviderTemplate } from "../../../../src/shared/provider-templates"
 
 export function canChangeProviderKey(
   item: Provider,
@@ -17,6 +18,10 @@ export function canChangeProviderKey(
   // user must be able to sign in by entering a key in the connection dialog.
   // (Previously only `api`/`config` sources qualified, which left providers such
   // as devpass with no way to supply an API key at all.)
+  // Providers with a template always offer a key form: the template carries the
+  // base URL and env var, so the connect dialog is a standard API-key form
+  // regardless of what the engine reports as its auth method.
+  if (getProviderTemplate(item.id)) return true
   // `custom` is excluded here because custom providers have their own edit flow.
   if (item.source !== "api" && item.source !== "config" && item.source !== "env") return false
   // Config keys override the stored key written by the connection dialog.

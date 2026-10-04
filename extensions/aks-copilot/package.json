@@ -153,6 +153,146 @@
         "vendor": "aks-copilot",
         "displayName": "aks-copilot",
         "managementCommand": "aks-copilot.new.manageModels"
+      },
+      {
+        "vendor": "devpass",
+        "displayName": "devpass"
+      },
+      {
+        "vendor": "commandcode",
+        "displayName": "commandcode"
+      },
+      {
+        "vendor": "deepseek",
+        "displayName": "deepseek"
+      },
+      {
+        "vendor": "alibaba",
+        "displayName": "alibaba"
+      },
+      {
+        "vendor": "amazon-bedrock",
+        "displayName": "amazon-bedrock"
+      },
+      {
+        "vendor": "anthropic",
+        "displayName": "anthropic"
+      },
+      {
+        "vendor": "azure",
+        "displayName": "azure"
+      },
+      {
+        "vendor": "cerebras",
+        "displayName": "cerebras"
+      },
+      {
+        "vendor": "cloudflare-ai-gateway",
+        "displayName": "cloudflare-ai-gateway"
+      },
+      {
+        "vendor": "cloudflare-workers-ai",
+        "displayName": "cloudflare-workers-ai"
+      },
+      {
+        "vendor": "cohere",
+        "displayName": "cohere"
+      },
+      {
+        "vendor": "deepinfra",
+        "displayName": "deepinfra"
+      },
+      {
+        "vendor": "dynamic",
+        "displayName": "dynamic"
+      },
+      {
+        "vendor": "gateway",
+        "displayName": "gateway"
+      },
+      {
+        "vendor": "github-copilot",
+        "displayName": "github-copilot"
+      },
+      {
+        "vendor": "gitlab",
+        "displayName": "gitlab"
+      },
+      {
+        "vendor": "google",
+        "displayName": "google"
+      },
+      {
+        "vendor": "google-vertex",
+        "displayName": "google-vertex"
+      },
+      {
+        "vendor": "groq",
+        "displayName": "groq"
+      },
+      {
+        "vendor": "kilo",
+        "displayName": "kilo"
+      },
+      {
+        "vendor": "llmgateway",
+        "displayName": "llmgateway"
+      },
+      {
+        "vendor": "mistral",
+        "displayName": "mistral"
+      },
+      {
+        "vendor": "nvidia",
+        "displayName": "nvidia"
+      },
+      {
+        "vendor": "openai",
+        "displayName": "openai"
+      },
+      {
+        "vendor": "openai-compatible",
+        "displayName": "openai-compatible"
+      },
+      {
+        "vendor": "opencode",
+        "displayName": "opencode"
+      },
+      {
+        "vendor": "openrouter",
+        "displayName": "openrouter"
+      },
+      {
+        "vendor": "perplexity",
+        "displayName": "perplexity"
+      },
+      {
+        "vendor": "sap-ai-core",
+        "displayName": "sap-ai-core"
+      },
+      {
+        "vendor": "snowflake-cortex",
+        "displayName": "snowflake-cortex"
+      },
+      {
+        "vendor": "togetherai",
+        "displayName": "togetherai"
+      },
+      {
+        "vendor": "venice",
+        "displayName": "venice"
+      },
+      {
+        "vendor": "vercel",
+        "displayName": "vercel"
+      },
+      {
+        "vendor": "xai",
+        "displayName": "xai"
+      },
+      {
+        "vendor": "zenmux",
+        "displayName": "zenmux"
       }
     ],
     "configurationDefaults": {

@@ -71,12 +71,17 @@ export function useProvidersTab() {
   const popularProviders = createMemo(() => {
     const connected = new Set(provider.connected())
     const disabled = new Set(config().disabled_providers ?? [])
-    const known = new Set(Object.values(provider.providers()).map((item) => item.id))
-    // Every provider is first-class: engine-reported providers and template
-    // providers alike get a row and a sign-in action.
+    // Templates take precedence over engine-reported entries. The engine may
+    // report devpass as an `env` provider, which carries no key field, whereas
+    // the template knows the base URL and env var and opens an API-key form.
+    // Skipping the template when the engine already knows the id left those
+    // providers with no way to enter a key.
+    const templated = new Set(Object.keys(PROVIDER_TEMPLATES))
     const all = [
-      ...Object.values(provider.providers()).filter((item) => isPopularProvider(item)),
-      ...templateProviders().filter((item) => !known.has(item.id)),
+      ...templateProviders(),
+      ...Object.values(provider.providers()).filter(
+        (item) => !templated.has(item.id) && isPopularProvider(item),
+      ),
     ]
     return sortProviders(
       all.filter((item) => item.id !== KILO_PROVIDER_ID && !connected.has(item.id) && !disabled.has(item.id)),
