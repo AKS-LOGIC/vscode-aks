@@ -80,6 +80,7 @@ export function aks_copilot_register_model_provider(
 	if (!lm?.registerLanguageModelChatProvider) {
 		return new vscode.Disposable(() => undefined)
 	}
+	const log = vscode.window.createOutputChannel("aks_copilot Models", { log: true })
 	const change = new vscode.EventEmitter<void>()
 
 	// One registration per engine provider, so each vendor gets its own name and
@@ -191,18 +192,26 @@ export function aks_copilot_register_model_provider(
 		const all = [...engine, ...templated]
 		const enabled = aks_copilot_enabled_providers(context)
 		const connected = await engine_connected(connection_service, directory)
+		log.appendLine(
+			`[models] engine=${engine.length} templated=${templated.length} ` +
+				`enabled=${JSON.stringify(enabled)} connected=${JSON.stringify([...connected])} ` +
+				`declared=${JSON.stringify([...declared_vendors])}`,
+		)
 		for (const p of aks_copilot_filter_providers(all, enabled)) {
 			// Not authenticated: do not expose it. An unauthenticated provider
 			// would list models the user cannot actually call.
 			if (!connected.has(p.id)) {
+				log.appendLine(`[models] skip "${p.id}": not connected`)
 				continue
 			}
 			if (!declared_vendors.has(p.id)) {
+				log.appendLine(`[models] skip "${p.id}": not declared in contributes.languageModelChatProviders`)
 				console.warn(
 					`[aks-copilot] not registering model vendor "${p.id}": not declared in contributes.languageModelChatProviders`,
 				)
 				continue
 			}
+			log.appendLine(`[models] registering vendor "${p.id}" (${p.name || p.id})`)
 			register_one(p.id, p.name || p.id)
 		}
 	}
@@ -232,6 +241,7 @@ export function aks_copilot_register_model_provider(
 		registrations.clear()
 		unsubscribe(state)
 		unsubscribe(enabled)
+		log.dispose()
 		// `change` is a local EventEmitter with no subscribers left once the
 		// registrations are disposed; nothing references it after teardown.
 	})
