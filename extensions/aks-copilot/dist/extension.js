@@ -23431,7 +23431,6 @@ var models = [
     fimModelID: "inception/mercury-edit-2"
   }
 ];
-var AUTOCOMPLETE_MODELS = models;
 var DEFAULT_AUTOCOMPLETE_PROVIDER_ID = "kilo";
 var DEFAULT_AUTOCOMPLETE_MODEL_ID = "inception/mercury-next-edit";
 var DEFAULT_AUTOCOMPLETE_MODEL = (() => {
@@ -34285,87 +34284,15 @@ async function migrateIntegratedBrowserUseSystemChrome() {
   await browser.update("useSystemChrome", value2, vscode8.ConfigurationTarget.Global);
 }
 
-// ../../reference-extensions/kilocode/packages/kilo-indexing/src/detect.ts
-var INDEXING_PLUGIN_NAMES = ["kilo-indexing", "@kilocode/kilo-indexing"];
-var names = new Set(INDEXING_PLUGIN_NAMES);
-var pathRx = /^[A-Za-z]:[\\/]/;
-function normalizePluginName(value2) {
-  if (!value2) return "";
-  if (value2.startsWith("file://")) {
-    return normalizePath2(fromFileUrl(value2));
-  }
-  if (isPathSpecifier(value2)) {
-    return normalizePath2(value2);
-  }
-  return normalizePackage(value2);
-}
-function specifier(value2) {
-  return typeof value2 === "string" ? value2 : value2[0];
-}
-function isIndexingPlugin(value2) {
-  return names.has(normalizePluginName(specifier(value2)));
-}
-function hasIndexingPlugin(values) {
-  return values?.some(isIndexingPlugin) ?? false;
-}
-function stripVersion(value2) {
-  if (!value2.startsWith("@")) {
-    const at2 = value2.lastIndexOf("@");
-    return at2 > 0 ? value2.slice(0, at2) : value2;
-  }
-  const slash = value2.indexOf("/");
-  if (slash === -1) return value2;
-  const at = value2.indexOf("@", slash);
-  return at === -1 ? value2 : value2.slice(0, at);
-}
-function normalizePackage(value2) {
-  return stripVersion(value2);
-}
-function isPathSpecifier(value2) {
-  if (value2.startsWith("@")) return false;
-  if (value2.startsWith(".") || value2.startsWith("/") || value2.startsWith("\\")) return true;
-  if (pathRx.test(value2)) return true;
-  if (!value2.includes("/") && !value2.includes("\\")) return false;
-  const normalized = value2.replaceAll("\\", "/");
-  if (normalized.includes("/node_modules/")) return true;
-  if (normalized.includes("/.opencode/") || normalized.includes("/.kilo/") || normalized.includes("/.kilocode/")) {
-    return true;
-  }
-  return /\.[cm]?[jt]s$/.test(normalized);
-}
-function normalizePath2(value2) {
-  const parts2 = value2.split(/[\\/]+/).filter(Boolean);
-  const idx = parts2.lastIndexOf("node_modules");
-  if (idx >= 0) {
-    const head = parts2[idx + 1];
-    if (head?.startsWith("@")) {
-      const tail2 = parts2[idx + 2];
-      if (tail2) return `${head}/${tail2}`;
-    }
-    if (head) return head;
-  }
-  const scoped = parts2.findIndex((part, i3) => part === "@kilocode" && parts2[i3 + 1] === "kilo-indexing");
-  if (scoped >= 0) return "@kilocode/kilo-indexing";
-  const workspace86 = parts2.findIndex((part, i3) => part === "packages" && parts2[i3 + 1] === "kilo-indexing");
-  if (workspace86 >= 0) return "@kilocode/kilo-indexing";
-  return stem(value2);
-}
-function fromFileUrl(value2) {
-  const url3 = new URL(value2);
-  const path80 = decodeURIComponent(url3.pathname);
-  if (/^\/[A-Za-z]:\//.test(path80)) return path80.slice(1);
-  if (url3.host) return `//${url3.host}${path80}`;
-  return path80;
-}
-function stem(value2) {
-  const part = value2.split(/[\\/]+/).filter(Boolean).at(-1) ?? value2;
-  const dot = part.lastIndexOf(".");
-  if (dot <= 0) return part;
-  return part.slice(0, dot);
-}
-
 // src/features.ts
 var vscode9 = __toESM(require("vscode"));
+var INDEXING_PLUGINS = /* @__PURE__ */ new Set(["kilo-indexing", "@kilocode/kilo-indexing"]);
+function hasIndexingPlugin(plugins) {
+  return plugins.some((spec) => {
+    const name3 = typeof spec === "string" ? spec : spec[0];
+    return typeof name3 === "string" && INDEXING_PLUGINS.has(name3.replace(/@[^/]+$/, ""));
+  });
+}
 function configFeatures(config3, backgroundSubagents = false, remote2 = !!vscode9.env.remoteName) {
   return {
     indexing: hasIndexingPlugin(config3?.plugin ?? []),
@@ -34697,9 +34624,9 @@ async function fetchSpeechToTextModels(connection, dir2, signal, source4) {
   try {
     const res = await fetch(url3, { signal, headers: { Authorization: `Basic ${auth}` } });
     if (!res.ok) return fail(`Failed to fetch speech-to-text models (HTTP ${res.status})`);
-    const models3 = parseSpeechToTextCatalog(await res.json());
-    if (!models3) return fail("Invalid speech-to-text model catalog");
-    return { ok: true, models: models3 };
+    const models4 = parseSpeechToTextCatalog(await res.json());
+    if (!models4) return fail("Invalid speech-to-text model catalog");
+    return { ok: true, models: models4 };
   } catch (err2) {
     return fail(getErrorMessage(err2));
   }
@@ -34708,9 +34635,9 @@ async function fetchCustomModels(source4, signal) {
   try {
     const res = await fetch(sourceUrl(source4, "models"), { signal, headers: sourceHeaders(source4) });
     if (!res.ok) return fail(`Failed to fetch speech-to-text models from ${source4.baseUrl} (HTTP ${res.status})`);
-    const models3 = parseCustomCatalog(await res.json(), source4.baseUrl);
-    if (!models3) return fail(`Invalid speech-to-text model catalog from ${source4.baseUrl}`);
-    return { ok: true, models: models3 };
+    const models4 = parseCustomCatalog(await res.json(), source4.baseUrl);
+    if (!models4) return fail(`Invalid speech-to-text model catalog from ${source4.baseUrl}`);
+    return { ok: true, models: models4 };
   } catch (err2) {
     return fail(getErrorMessage(err2));
   }
@@ -34719,12 +34646,12 @@ function parseCustomCatalog(body2, origin) {
   const list2 = Array.isArray(body2) ? body2 : data(body2);
   if (!list2) return void 0;
   const provider = label(origin);
-  const models3 = list2.filter(hasId).map((model4) => ({
+  const models4 = list2.filter(hasId).map((model4) => ({
     id: model4.id,
     label: typeof model4.name === "string" && model4.name ? model4.name : model4.id,
     provider
   }));
-  return models3.length > 0 ? models3 : void 0;
+  return models4.length > 0 ? models4 : void 0;
 }
 function data(body2) {
   const list2 = body2?.data;
@@ -34742,8 +34669,8 @@ function fail(error47) {
 }
 function parseSpeechToTextCatalog(body2) {
   if (!Array.isArray(body2)) return void 0;
-  const models3 = body2.filter(isCatalogModel).map(toModel);
-  return models3.length > 0 ? models3 : void 0;
+  const models4 = body2.filter(isCatalogModel).map(toModel);
+  return models4.length > 0 ? models4 : void 0;
 }
 function isCatalogModel(value2) {
   if (!value2 || typeof value2 !== "object") return false;
@@ -34913,10 +34840,10 @@ var aks_copilot_provider_multi_project_setting = class extends aks_copilot_provi
       });
       return;
     }
-    const models3 = kind === "gateway" ? [...SPEECH_TO_TEXT_MODELS] : [];
+    const models4 = kind === "gateway" ? [...SPEECH_TO_TEXT_MODELS] : [];
     this.postMessage({
       type: "speechToTextModelsLoaded",
-      models: models3,
+      models: models4,
       source: kind,
       epoch: this.instanceId,
       seq
@@ -59477,8 +59404,8 @@ var aks_copilot_provider_handle_provider_action = class extends aks_copilot_prov
     const key6 = typeof msg.apiKey === "string" ? msg.apiKey : resolveStoredKey(this.storedProviderKeys, msg.providerID, url3);
     const headers = msg.headers && typeof msg.headers === "object" ? msg.headers : void 0;
     try {
-      const models3 = await fetchOpenAIModels({ baseURL: url3, apiKey: key6, headers });
-      this.postMessage({ type: "customProviderModelsFetched", requestId: rid, models: models3 });
+      const models4 = await fetchOpenAIModels({ baseURL: url3, apiKey: key6, headers });
+      this.postMessage({ type: "customProviderModelsFetched", requestId: rid, models: models4 });
     } catch (err2) {
       const message6 = err2 instanceof Error ? err2.message : "Failed to fetch models";
       const auth = err2 instanceof FetchModelsError && err2.auth;
@@ -59611,8 +59538,8 @@ async function fetchImageModels(connection, dir2, signal) {
     if (!res.ok) {
       return { ok: false, error: `Failed to fetch image models (HTTP ${res.status})` };
     }
-    const models3 = await res.json();
-    return { ok: true, models: models3 };
+    const models4 = await res.json();
+    return { ok: true, models: models4 };
   } catch (err2) {
     return { ok: false, error: getErrorMessage(err2) };
   }
@@ -60703,17 +60630,102 @@ var vscode57 = __toESM(require("vscode"));
 // src/services/autocomplete/settings.ts
 var vscode56 = __toESM(require("vscode"));
 
+// src/shared/autocomplete-catalog.ts
+var models3 = [
+  {
+    id: "kilo/mistralai/codestral-2508",
+    modelID: "mistralai/codestral-2508",
+    label: "Codestral",
+    providerID: "kilo",
+    provider: "Kilo Gateway",
+    requestModel: "mistralai/codestral-2508",
+    temperature: 0.2
+  },
+  {
+    id: "kilo/inception/mercury-edit-2",
+    modelID: "inception/mercury-edit-2",
+    label: "Mercury Edit 2 (FIM)",
+    providerID: "kilo",
+    provider: "Kilo Gateway",
+    requestModel: "inception/mercury-edit-2",
+    temperature: 0
+  },
+  {
+    // Same wire-level model as `kilo/inception/mercury-edit-2`, but routed
+    // through the Kilo Gateway's Next Edit endpoint instead of FIM. Picked by
+    // users who want multi-line next-edit predictions with the jump-to-edit UX.
+    id: "kilo/inception/mercury-next-edit",
+    modelID: "inception/mercury-next-edit",
+    label: "Mercury Edit 2 (Next Edit)",
+    providerID: "kilo",
+    provider: "Kilo Gateway",
+    requestModel: "inception/mercury-edit-2",
+    temperature: 0,
+    kind: "edit",
+    fimModelID: "kilo/inception/mercury-edit-2"
+  },
+  {
+    id: "mistral/codestral-2508",
+    modelID: "codestral-2508",
+    label: "Codestral",
+    providerID: "mistral",
+    provider: "Mistral",
+    requestModel: "codestral-2508",
+    directProvider: "mistral",
+    temperature: 0.2
+  },
+  {
+    id: "inception/mercury-edit-2",
+    modelID: "mercury-edit-2",
+    label: "Mercury Edit 2 (FIM)",
+    providerID: "inception",
+    provider: "Inception",
+    requestModel: "mercury-edit-2",
+    directProvider: "inception",
+    temperature: 0
+  },
+  {
+    // Same wire-level model as `mercury-edit-2`, but routed through the
+    // Mercury Edit 2 (Next Edit) endpoint instead of FIM. Picked by users who want
+    // multi-line next-edit predictions with the jump-to-edit UX.
+    id: "inception/mercury-next-edit",
+    modelID: "mercury-next-edit",
+    label: "Mercury Edit 2 (Next Edit)",
+    providerID: "inception",
+    provider: "Inception",
+    requestModel: "mercury-edit-2",
+    directProvider: "inception",
+    temperature: 0,
+    kind: "edit",
+    fimModelID: "inception/mercury-edit-2"
+  }
+];
+var AUTOCOMPLETE_MODELS2 = models3;
+var DEFAULT_AUTOCOMPLETE_PROVIDER_ID2 = "kilo";
+var DEFAULT_AUTOCOMPLETE_MODEL_ID2 = "inception/mercury-next-edit";
+var DEFAULT_AUTOCOMPLETE_MODEL2 = (() => {
+  const found = models3.find(
+    (m3) => m3.providerID === DEFAULT_AUTOCOMPLETE_PROVIDER_ID2 && m3.modelID === DEFAULT_AUTOCOMPLETE_MODEL_ID2
+  );
+  if (!found) {
+    throw new Error(
+      `DEFAULT_AUTOCOMPLETE_MODEL not found: provider=${DEFAULT_AUTOCOMPLETE_PROVIDER_ID2} model=${DEFAULT_AUTOCOMPLETE_MODEL_ID2}`
+    );
+  }
+  return found;
+})();
+
 // src/shared/autocomplete-models.ts
 var KILO = "kilo";
 var aliases = {
   "inception/mercury-edit": "inception/mercury-edit-2"
 };
 function known(provider, model4) {
-  return AUTOCOMPLETE_MODELS.find((item) => item.providerID === provider && item.modelID === model4);
+  return AUTOCOMPLETE_MODELS2.find((item) => item.providerID === provider && item.modelID === model4);
 }
 function providerName(providerID) {
   if (providerID === KILO) return "aks_copilot Gateway";
-  const match = AUTOCOMPLETE_MODELS.find((item) => item.providerID === providerID);
+  const match = AUTOCOMPLETE_MODELS2.find((item) => item.providerID === providerID);
   return match?.provider ?? providerID;
 }
 function custom3(provider, model4) {
@@ -60730,28 +60742,28 @@ function custom3(provider, model4) {
   };
 }
 function getAutocompleteModel2(provider, model4) {
-  if (!provider && !model4) return DEFAULT_AUTOCOMPLETE_MODEL;
+  if (!provider && !model4) return DEFAULT_AUTOCOMPLETE_MODEL2;
   const modelID = model4 ? aliases[model4] ?? model4 : void 0;
-  if (!modelID) return DEFAULT_AUTOCOMPLETE_MODEL;
+  if (!modelID) return DEFAULT_AUTOCOMPLETE_MODEL2;
   if (provider) {
     const match = known(provider, modelID);
     return match ?? custom3(provider, modelID);
   }
-  const bare = AUTOCOMPLETE_MODELS.find((item) => item.modelID === modelID);
+  const bare = AUTOCOMPLETE_MODELS2.find((item) => item.modelID === modelID);
   return bare ?? custom3(void 0, modelID);
 }
 function getAutocompleteModelById2(id) {
-  const match = AUTOCOMPLETE_MODELS.find((item) => item.id === id);
+  const match = AUTOCOMPLETE_MODELS2.find((item) => item.id === id);
   if (match) return match;
   const slash = id.indexOf("/");
   if (slash > 0 && slash < id.length - 1) {
     return custom3(id.slice(0, slash), id.slice(slash + 1));
   }
-  return DEFAULT_AUTOCOMPLETE_MODEL;
+  return DEFAULT_AUTOCOMPLETE_MODEL2;
 }
 function isKnownAutocompleteModel(provider, model4) {
   if (!provider || !model4) return false;
-  return AUTOCOMPLETE_MODELS.some((item) => item.providerID === provider && item.modelID === model4);
+  return AUTOCOMPLETE_MODELS2.some((item) => item.providerID === provider && item.modelID === model4);
 }
 function validAutocompleteProvider2(value2) {
   return typeof value2 === "string" && value2.trim().length > 0;
@@ -62756,10 +62768,10 @@ async function patches(git4, dir2, anc, metas) {
     { priority: true }
   );
   if (output2.code !== 0) throw new Error("Could not create file diffs");
-  const names4 = new Map(metas.map((meta) => [`diff --git a/${meta.file} b/${meta.file}`, meta.file]));
+  const names3 = new Map(metas.map((meta) => [`diff --git a/${meta.file} b/${meta.file}`, meta.file]));
   for (const patch4 of output2.stdout.split(/(?=^diff --git )/m)) {
     if (!patch4) continue;
-    const file4 = names4.get(patch4.slice(0, patch4.indexOf("\n")));
+    const file4 = names3.get(patch4.slice(0, patch4.indexOf("\n")));
     if (!file4) throw new Error("Could not match a file diff");
     result2.set(file4, patch4);
   }
@@ -65731,7 +65743,7 @@ function remember(key6, value2) {
 function path38(value2) {
   return typeof value2 === "string" && value2.length > 0 && value2.length <= 4096 && !/^(?:[/\\]|[a-z]:)/i.test(value2) && !value2.includes("\0") && !value2.split("/").some((part) => part === ".." || part === ".");
 }
-function names2(text7) {
+function names(text7) {
   const values = text7.split("\0");
   if (values.pop() !== "") throw new Error("Incomplete PR changed paths");
   const result2 = /* @__PURE__ */ new Map();
@@ -65794,7 +65806,7 @@ function loader(dir2, opts) {
   const locate6 = async () => {
     const base4 = (await run6(["merge-base", "--all", opts.base, opts.head])).trim();
     if (!oid(base4)) return void 0;
-    const files3 = names2(await run6([...DIFF, "--name-status", "-z", base4, opts.head, "--"]));
+    const files3 = names(await run6([...DIFF, "--name-status", "-z", base4, opts.head, "--"]));
     return { base: base4, files: files3 };
   };
   let local3;
@@ -75840,7 +75852,7 @@ var AutocompleteServiceManager = class extends withAutocompleteDispose(
     this.codeActionProvider = new AutocompleteCodeActionProvider();
     this.inlineCompletionProvider = new AutocompleteInlineCompletionProvider(
       this.context,
-      DEFAULT_AUTOCOMPLETE_MODEL.id,
+      DEFAULT_AUTOCOMPLETE_MODEL2.id,
       connectionService,
       this.updateCostTracking.bind(this),
       () => this.settings,
@@ -75932,7 +75944,7 @@ async function migrateDefaultAutocompleteSettings(context2) {
   const config3 = vscode95.workspace.getConfiguration("aks-copilot.new.autocomplete");
   const provider = config3.inspect("provider")?.globalValue;
   const model4 = config3.inspect("model")?.globalValue;
-  const matchesDefault = provider === DEFAULT_AUTOCOMPLETE_MODEL.providerID && model4 === DEFAULT_AUTOCOMPLETE_MODEL.modelID;
+  const matchesDefault = provider === DEFAULT_AUTOCOMPLETE_MODEL2.providerID && model4 === DEFAULT_AUTOCOMPLETE_MODEL2.modelID;
   if (matchesDefault) {
     await config3.update("provider", void 0, vscode95.ConfigurationTarget.Global);
     await config3.update("model", void 0, vscode95.ConfigurationTarget.Global);
@@ -79604,14 +79616,14 @@ function aks_copilot_model_info(model4, provider, selectable = true) {
   };
 }
 function aks_copilot_model_catalog(providers, enabledModels = {}) {
-  const models3 = [];
+  const models4 = [];
   for (const provider of providers) {
     void enabledModels;
     for (const model4 of Object.values(provider.models ?? {})) {
-      models3.push(aks_copilot_model_info(model4, provider, true));
+      models4.push(aks_copilot_model_info(model4, provider, true));
     }
   }
-  return models3;
+  return models4;
 }
 
 // src/chat/aks-copilot-template-provider.ts
@@ -80150,9 +80162,9 @@ async function aks_copilot_inspect_agent_modes() {
   }
   const token = new vscode122.CancellationTokenSource().token;
   const agents = await chat6.getCustomAgents(token) ?? [];
-  const names4 = agents.map((agent) => agent.name ?? agent.uri?.path.split("/").pop() ?? "?");
+  const names3 = agents.map((agent) => agent.name ?? agent.uri?.path.split("/").pop() ?? "?");
   void vscode122.window.showInformationMessage(
-    `aks-copilot native agents (${names4.length}): ${names4.join(", ") || "(none)"}`
+    `aks-copilot native agents (${names3.length}): ${names3.join(", ") || "(none)"}`
   );
 }
 
@@ -82404,7 +82416,7 @@ async function live(input, sessions) {
   );
   return { permissions, questions, statuses, unavailable };
 }
-async function names3(input, sessions) {
+async function names2(input, sessions) {
   const stale = /* @__PURE__ */ new Set();
   await Promise.all(
     sessions.map(async (session) => {
@@ -82490,7 +82502,7 @@ function grouped(input, sessions, summaries, worktrees) {
 }
 async function overview(input) {
   const sessions = input.state.getSessions();
-  const [state, stale] = await Promise.all([live(input, sessions), names3(input, sessions)]);
+  const [state, stale] = await Promise.all([live(input, sessions), names2(input, sessions)]);
   const filters = input.filter?.states?.length ? new Set(input.filter.states) : void 0;
   const summaries = sessionSummaries(input, sessions, state, stale, filters);
   return grouped(input, sessions, summaries, worktreeSummaries(input, summaries, filters));
@@ -83467,13 +83479,13 @@ function listEnvFiles(dir2) {
 }
 async function copyEnvFiles(repoPath, worktreePath, log = () => {
 }) {
-  const names4 = listEnvFiles(repoPath);
-  if (names4.length === 0) {
+  const names3 = listEnvFiles(repoPath);
+  if (names3.length === 0) {
     log("No .env files found in main repo");
     return { copied: [], skipped: [] };
   }
   const result2 = { copied: [], skipped: [] };
-  for (const name3 of names4) {
+  for (const name3 of names3) {
     const src = path59.join(repoPath, name3);
     const dst = path59.join(worktreePath, name3);
     try {
@@ -85024,28 +85036,28 @@ function versionedName(base4, index, total) {
 
 // src/agent-manager/multi-version.ts
 function resolveVersionModels(allocations, fallback, requested) {
-  const models3 = [];
+  const models4 = [];
   if (allocations && allocations.length > 0) {
     for (const alloc of allocations) {
       const clamped = Math.min(Math.max(Math.floor(alloc.count) || 0, 0), MAX_MULTI_VERSIONS);
       for (let c4 = 0; c4 < clamped; c4++) {
-        models3.push({ providerID: alloc.providerID, modelID: alloc.modelID, variant: alloc.variant });
+        models4.push({ providerID: alloc.providerID, modelID: alloc.modelID, variant: alloc.variant });
       }
-      if (models3.length >= MAX_MULTI_VERSIONS) break;
+      if (models4.length >= MAX_MULTI_VERSIONS) break;
     }
   }
-  const compare4 = models3.length > 0;
-  const versions = compare4 ? Math.min(models3.length, MAX_MULTI_VERSIONS) : Math.min(Math.max(requested, 1), MAX_MULTI_VERSIONS);
+  const compare4 = models4.length > 0;
+  const versions = compare4 ? Math.min(models4.length, MAX_MULTI_VERSIONS) : Math.min(Math.max(requested, 1), MAX_MULTI_VERSIONS);
   return {
-    models: models3,
+    models: models4,
     versions,
     providerID: compare4 ? void 0 : fallback?.providerID,
     modelID: compare4 ? void 0 : fallback?.modelID
   };
 }
-function buildInitialMessages(created, models3, fallback, prompt6, agent, variant, files3, command) {
+function buildInitialMessages(created, models4, fallback, prompt6, agent, variant, files3, command) {
   return created.map((entry) => {
-    const model4 = models3[entry.versionIndex];
+    const model4 = models4[entry.versionIndex];
     const pid = model4?.providerID ?? fallback.providerID;
     const mid = model4?.modelID ?? fallback.modelID;
     const msg = {
@@ -85080,10 +85092,10 @@ async function createMultiVersion(ctx, host, msg) {
   const branchName = msg.branchName || void 0;
   const fallback = msg.providerID && msg.modelID ? { providerID: msg.providerID, modelID: msg.modelID } : void 0;
   const resolved = resolveVersionModels(msg.modelAllocations, fallback, Number(msg.versions) || 1);
-  const { models: models3, versions, providerID, modelID } = resolved;
+  const { models: models4, versions, providerID, modelID } = resolved;
   const groupId = versions > 1 ? `grp-${Date.now()}` : void 0;
   host.log(
-    `Creating ${versions} worktrees${models3.length > 0 ? " (model comparison)" : ""}${text7 ? ` for: ${text7.slice(0, 60)}` : ""}${groupId ? ` (group=${groupId})` : ""}`
+    `Creating ${versions} worktrees${models4.length > 0 ? " (model comparison)" : ""}${text7 ? ` for: ${text7.slice(0, 60)}` : ""}${groupId ? ` (group=${groupId})` : ""}`
   );
   host.post({
     type: "agentManager.multiVersionProgress",
@@ -85102,7 +85114,7 @@ async function createMultiVersion(ctx, host, msg) {
     baseBranch,
     branchName,
     worktreeName,
-    models: models3,
+    models: models4,
     providerID,
     modelID,
     sandbox: msg.sandbox
@@ -85121,7 +85133,7 @@ async function createMultiVersion(ctx, host, msg) {
         host,
         ctx.id,
         session,
-        models3,
+        models4,
         { providerID, modelID },
         {
           text: text7,
@@ -85272,10 +85284,10 @@ async function provisionVersion(ctx, host, prepared, initial) {
   host.log(`Version ${spec.index + 1} worktree ready: session=${session.id}`);
   return result2;
 }
-function sendInitialPrompt(host, projectId, created, models3, resolved, input) {
+function sendInitialPrompt(host, projectId, created, models4, resolved, input) {
   const initial = buildInitialMessages(
     [created],
-    models3,
+    models4,
     resolved,
     input.text,
     input.agent,
@@ -87476,16 +87488,16 @@ var WorktreePool = class extends WorktreePoolRuntime {
     await this.retarget(point, oid2);
     const missing4 = this.size() - this.slots.length;
     if (missing4 <= 0) return;
-    const names4 = await this.dirNames();
+    const names3 = await this.dirNames();
     for (let i3 = 0; i3 < missing4; i3++) {
-      const slot = await this.build(point, oid2, names4);
+      const slot = await this.build(point, oid2, names3);
       if (!slot) continue;
-      names4.push(path65.basename(slot.path));
+      names3.push(path65.basename(slot.path));
       this.slots.push(slot);
     }
   }
-  async build(point, oid2, names4) {
-    const name3 = generateBranchName("pool", names4);
+  async build(point, oid2, names3) {
+    const name3 = generateBranchName("pool", names3);
     const slotPath = path65.join(this.deps.dir, name3);
     const ok = await this.attempt(async () => {
       await this.raw(["worktree", "add", "--detach", slotPath, oid2]);
@@ -88585,11 +88597,11 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
     await this.ensureMigrated();
     if (!fs42.existsSync(this.dir)) return [];
     await markNoIndex(this.dir, this.log);
-    const names4 = await this.worktreeDirs();
+    const names3 = await this.worktreeDirs();
     this.cleanupOrphanedTempDirs();
     const registered = await this.registeredPaths();
     return await Promise.all(
-      names4.map((name3) => this.scanGate.run(() => this.worktreeInfo(path69.join(this.dir, name3), registered)))
+      names3.map((name3) => this.scanGate.run(() => this.worktreeInfo(path69.join(this.dir, name3), registered)))
     );
   }
   // ---------------------------------------------------------------------------
@@ -96204,7 +96216,7 @@ function registerCommands(deps) {
 // src/chat/aks-copilot-usage-status.ts
 var vscode138 = __toESM(require("vscode"));
 
-// ../../reference-extensions/kilocode/packages/kilo-gateway/src/provider-usage.ts
+// src/chat/provider-usage-format.ts
 var english = {
   unlimited: "Unlimited",
   notInPlan: "Not in plan",
@@ -96451,13 +96463,13 @@ function registerAksCopilotModelPicker(context2, connection_service) {
     if (!providerPick) return;
     const enabledModels = aks_copilot_enabled_models(context2);
     const current = new Set(enabledModels[providerPick.providerID] ?? []);
-    const models3 = Object.values(providers.find((p2) => p2.id === providerPick.providerID)?.models ?? {});
-    if (models3.length === 0) {
+    const models4 = Object.values(providers.find((p2) => p2.id === providerPick.providerID)?.models ?? {});
+    if (models4.length === 0) {
       await vscode140.window.showInformationMessage(vscode140.l10n.t("This provider exposes no models."));
       return;
     }
     const picks = await vscode140.window.showQuickPick(
-      models3.map((m3) => ({ label: m3.name || m3.id, description: m3.id, picked: current.has(m3.id), modelID: m3.id })),
+      models4.map((m3) => ({ label: m3.name || m3.id, description: m3.id, picked: current.has(m3.id), modelID: m3.id })),
       {
         canPickMany: true,
         placeHolder: vscode140.l10n.t("Models are off by default \u2014 pick the ones to enable")
@@ -96465,7 +96477,7 @@ function registerAksCopilotModelPicker(context2, connection_service) {
     );
     if (!picks) return;
     const chosen = new Set(picks.map((p2) => p2.modelID));
-    for (const m3 of models3) {
+    for (const m3 of models4) {
       const want = chosen.has(m3.id);
       if (current.has(m3.id) !== want) {
         await aks_copilot_set_model_enabled(context2, providerPick.providerID, m3.id, want);
@@ -96490,9 +96502,9 @@ function registerAksCopilotDefaultModelPicker(context2, connection_service) {
       { title: vscode140.l10n.t("Choose the provider for the default model") }
     );
     if (!provider) return;
-    const models3 = Object.values(providers.find((p2) => p2.id === provider.providerID)?.models ?? {});
+    const models4 = Object.values(providers.find((p2) => p2.id === provider.providerID)?.models ?? {});
     const model4 = await vscode140.window.showQuickPick(
-      models3.map((m3) => ({ label: m3.name || m3.id, modelID: m3.id })),
+      models4.map((m3) => ({ label: m3.name || m3.id, modelID: m3.id })),
       { title: vscode140.l10n.t("Default model for {0}", provider.providerID) }
     );
     if (!model4) return;
