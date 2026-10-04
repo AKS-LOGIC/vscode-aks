@@ -12,6 +12,7 @@ import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_model_catalog, type aks_copilot_engine_provider } from "./aks-copilot-model-catalog"
 import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
+import { fetchOpenAIModels } from "../shared/fetch-models"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_enabled_models,
@@ -22,6 +23,32 @@ import {
 
 interface engine_provider_list {
 	readonly all?: aks_copilot_engine_provider[]
+	readonly connected?: string[]
+}
+
+
+/**
+ * Provider ids the engine considers authenticated.
+ *
+ * A provider that is merely present must not reach the model list: an
+ * unauthenticated provider would render models the user cannot use. Registering
+ * is gated on this set, so a provider appears only after sign-in.
+ */
+async function engine_connected(
+	connection_service: aks_copilot_connection_service,
+	directory: string,
+): Promise<ReadonlySet<string>> {
+	try {
+		const client = await connection_service.getClientAsync(directory)
+		const response = await (client as never as {
+			provider: { list: (input: unknown, options: unknown) => Promise<{ data?: engine_provider_list }> }
+		}).provider
+			.list({ directory }, { throwOnError: true })
+			.catch(() => ({ data: undefined }))
+		return new Set(response.data?.connected ?? [])
+	} catch {
+		return new Set()
+	}
 }
 
 interface lm_provider_api {
@@ -163,7 +190,13 @@ export function aks_copilot_register_model_provider(
 			}))
 		const all = [...engine, ...templated]
 		const enabled = aks_copilot_enabled_providers(context)
+		const connected = await engine_connected(connection_service, directory)
 		for (const p of aks_copilot_filter_providers(all, enabled)) {
+			// Not authenticated: do not expose it. An unauthenticated provider
+			// would list models the user cannot actually call.
+			if (!connected.has(p.id)) {
+				continue
+			}
 			if (!declared_vendors.has(p.id)) {
 				console.warn(
 					`[aks-copilot] not registering model vendor "${p.id}": not declared in contributes.languageModelChatProviders`,
