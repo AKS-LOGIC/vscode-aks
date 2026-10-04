@@ -31,6 +31,7 @@ if (!existsSync(dts)) {
 
 const MODULES = [
 	{ rel: "src/chat/aks-copilot-sessions.ts", proposals: ["vscode.proposed.chatSessionsProvider.d.ts"] },
+	{ rel: "src/chat/aks-copilot-usage-status.ts", proposals: ["vscode.proposed.chatStatusItem.d.ts"] },
 ]
 
 const dir = mkdtempSync(join(tmpdir(), "aks-session-types-"))

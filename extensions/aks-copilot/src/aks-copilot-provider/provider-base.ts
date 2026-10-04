@@ -453,6 +453,17 @@ export class aks_copilot_provider_base {
     return resolveProjectDirectory(this.projectDirectory, () => this.getWorkspaceDirectory(sessionId))
   }
 
+  /**
+   * Public accessor for the directory provider-scoped reads should use.
+   *
+   * Native surfaces (e.g. the chat status for provider usage) run outside this
+   * class but must query the same directory the webview path uses, or the two
+   * would report usage for different projects.
+   */
+  public currentProjectDirectory(): string | undefined {
+    return this.getProjectDirectory(this.currentSession?.id)
+  }
+
 
   constructor(
     protected readonly extensionUri: vscode.Uri,

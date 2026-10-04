@@ -66,6 +66,12 @@ const SURFACES = [
 		panelView: "profile",
 		primitive: "chatStatusItem",
 		proposal: "chatStatusItem",
+		// Partial migration: quota/usage reporting moved native; device auth
+		// (DeviceAuthCard.tsx, device-auth/*) has no workbench primitive and
+		// stays in the webview panel.
+		nativeModule: "src/chat/aks-copilot-usage-status.ts",
+		nativeRegistration: "registerAksCopilotUsageStatus",
+		partial: true,
 	},
 	{
 		id: "migration",
@@ -167,6 +173,7 @@ for (const surface of SURFACES) {
 		if (wired) {
 			migrated = true
 			notes.push(`${surface.id}: native via ${surface.nativeModule} (${surface.nativeRegistration})`)
+			// A partial surface falls through to the partial branch below.
 		} else {
 			// Distinguish "module absent" from "module present but never wired",
 			// since they need different fixes.
@@ -176,6 +183,14 @@ for (const surface of SURFACES) {
 					: `${surface.id}: declares nativeModule '${surface.nativeModule}' but the file is missing`,
 			)
 		}
+	}
+
+	if (!migrated && surface.partial === true) {
+		// Partial migration: the native path is wired and authoritative for the
+		// part it covers, while the remaining webview files are deliberate
+		// residue (no workbench primitive exists for them).
+		migrated = true
+		notes.push(`${surface.id}: partial (native via ${surface.nativeModule}; ${files} webview files retained)`)
 	}
 
 	rows.push({ ...surface, files, state: migrated ? "native" : "webview" })

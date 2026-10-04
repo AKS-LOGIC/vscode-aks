@@ -25,6 +25,8 @@ import { setupAgentManager } from "./extension/agent-manager"
 import { registerSerializers } from "./extension/serializers"
 import { registerCommands } from "./extension/commands"
 import { registerAksCopilotSessions } from "./chat/aks-copilot-sessions"
+import { registerAksCopilotUsageStatus } from "./chat/aks-copilot-usage-status"
+import { english as usageLabels } from "@aks-copilot/gateway/provider-usage"
 
 let agentManager: AgentManagerProvider | undefined
 let caffeination: CaffeinationService | undefined
@@ -121,6 +123,22 @@ export async function activate(context: vscode.ExtensionContext) {
         await vscode.commands.executeCommand(`${aks_copilot_provider.viewType}.focus`)
         provider.openCloudSession(sessionId)
       },
+    ),
+  )
+
+  // Native plan/quota status, replacing the usage half of the webview profile
+  // panel. Reads the same engine endpoint as the webview path so both agree.
+  context.subscriptions.push(
+    registerAksCopilotUsageStatus(
+      {
+        directory: () => provider.currentProjectDirectory(),
+        fetch: async (directory) => {
+          const client = await connectionService.getClientAsync(directory)
+          const result = await client.kilocode.providerUsage.get({ directory })
+          return result?.data
+        },
+      },
+      usageLabels,
     ),
   )
 
