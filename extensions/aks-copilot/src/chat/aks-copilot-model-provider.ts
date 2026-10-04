@@ -144,7 +144,10 @@ export function aks_copilot_register_model_provider(
 		const provider = {
 			onDidChangeLanguageModelChatInformation: change.event,
 			async provideLanguageModelChatInformation(): Promise<vscode.LanguageModelChatInformation[]> {
-				return aks_copilot_model_catalog(await provider_info(id), aks_copilot_enabled_models(context))
+				const providers = await provider_info(id)
+				const info = aks_copilot_model_catalog(providers, aks_copilot_enabled_models(context))
+				log.appendLine(`[models] provide "${id}": providers=${providers.length} models=${info.length}`)
+				return info
 			},
 			async provideLanguageModelChatResponse(
 				_model: unknown,
