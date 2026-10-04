@@ -63,3 +63,21 @@ export function createKiloFallbackProvider() {
     models: {},
   }
 }
+
+/**
+ * Every vendor the extension has ever declared in
+ * contributes.languageModelChatProviders.
+ *
+ * package.json is strict JSON and cannot carry comments, so when the active set
+ * is narrowed the remainder is parked here. Restore entries into
+ * contributes.languageModelChatProviders to re-enable a vendor. An undeclared
+ * vendor cannot be registered at all: the workbench throws on register.
+ */
+export const ALL_MODEL_VENDORS = [
+  "aks-copilot", "devpass", "commandcode", "deepseek", "alibaba", "amazon-bedrock",
+  "anthropic", "azure", "cerebras", "cloudflare-ai-gateway", "cloudflare-workers-ai",
+  "cohere", "deepinfra", "dynamic", "gateway", "github-copilot", "gitlab", "google",
+  "google-vertex", "groq", "kilo", "llmgateway", "mistral", "nvidia", "openai",
+  "openai-compatible", "opencode", "openrouter", "perplexity", "sap-ai-core",
+  "snowflake-cortex", "togetherai", "venice", "vercel", "xai", "zenmux",
+] as const

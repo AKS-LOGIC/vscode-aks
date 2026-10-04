@@ -59,7 +59,7 @@ interface auth_client {
  * Mirrors saveCustomProvider, which is how the custom-provider dialog makes a
  * provider known to the engine.
  */
-async function register_template_provider(client: auth_client, id: string): Promise<void> {
+async function register_template_provider(client: auth_client, id: string, apiKey?: string): Promise<void> {
 	const template = PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]
 	if (!template) {
 		return
@@ -75,6 +75,10 @@ async function register_template_provider(client: auth_client, id: string): Prom
 						npm: template.npm,
 						options: { baseURL: template.baseURL },
 						env: template.env,
+						// Kept alongside the credential so the extension can read it
+						// back: the SDK exposes auth.set/remove but no auth.get, so
+						// this is the only way to fetch the gateway's model list.
+						...(apiKey ? { api_key: apiKey } : {}),
 					},
 				},
 				disabled_providers: disabled,
@@ -115,11 +119,11 @@ async function collect_inputs(method: auth_method): Promise<Record<string, strin
 	return inputs
 }
 
-async function login_api(client: auth_client, providerID: string, method: auth_method): Promise<boolean> {
+async function login_api(client: auth_client, providerID: string, method: auth_method): Promise<string | undefined> {
 	let key: string | undefined
 	if (method.prompts?.length) {
 		const inputs = await collect_inputs(method)
-		if (inputs === undefined) return false
+		if (inputs === undefined) return undefined
 		key = inputs[method.prompts[0].key] ?? Object.values(inputs)[0]
 	} else {
 		key = await vscode.window.showInputBox({
@@ -130,13 +134,13 @@ async function login_api(client: auth_client, providerID: string, method: auth_m
 		})
 	}
 	if (!key) {
-		return false
+		return undefined
 	}
 	const { error } = await client.auth.set({ providerID, auth: { type: "api", key } })
 	if (error) {
 		throw new Error(`Could not save the key: ${String(error)}`)
 	}
-	return true
+	return key
 }
 
 async function login_oauth(client: auth_client, providerID: string, method: auth_method, method_id: number): Promise<boolean> {
@@ -216,16 +220,14 @@ export async function aks_copilot_login_provider(
 	}
 
 	try {
-		const done =
-			method.type === "api"
-				? await login_api(engine, provider_pick.id, method)
-				: await login_oauth(engine, provider_pick.id, method, method_index)
+		const api_key = method.type === "api" ? await login_api(engine, provider_pick.id, method) : undefined
+		const done = method.type === "api" ? api_key !== undefined : await login_oauth(engine, provider_pick.id, method, method_index)
 		if (done) {
 			// Make the provider real to the engine, then enable it. Both are
 			// required: without the definition the key belongs to a provider the
 			// engine never instantiates, and without enabling it the provider is
 			// filtered out of everything the extension renders.
-			await register_template_provider(engine, provider_pick.id)
+			await register_template_provider(engine, provider_pick.id, api_key)
 			// Signing in must also ENABLE the provider. Otherwise the credential is
 			// stored but the provider is filtered out of the model list, so its
 			// models never appear and the user sees nothing after a successful

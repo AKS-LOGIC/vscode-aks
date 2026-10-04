@@ -11,6 +11,7 @@
 import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_model_catalog, type aks_copilot_engine_provider } from "./aks-copilot-model-catalog"
+import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_enabled_models,
@@ -58,8 +59,47 @@ export function aks_copilot_register_model_provider(
 	// its own model list in the model picker instead of collapsing everything
 	// under the extension id. `aks-copilot` is the extension, not a provider.
 	const registrations = new Map<string, vscode.Disposable>()
+	/**
+	 * A gateway template (devpass, commandcode) fronts many models, and the
+	 * engine does not report them, so its model list is fetched from the
+	 * gateway's own /models endpoint. The key is read back from the provider
+	 * config written at sign-in, since the SDK has no auth.get.
+	 */
+	const template_models = async (id: string): Promise<aks_copilot_engine_provider[]> => {
+		const template = PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]
+		if (!template) {
+			return []
+		}
+		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+		let apiKey: string | undefined
+		try {
+			const client = await connection_service.getClientAsync(directory)
+			const cfg = await (client as unknown as {
+				global: { config: { get: (o: unknown) => Promise<{ data?: { provider?: Record<string, { api_key?: string; options?: { apiKey?: string } }> } }> } }
+			}).global.config.get({})
+			const entry = cfg.data?.provider?.[id]
+			apiKey = entry?.api_key ?? entry?.options?.apiKey
+		} catch {
+			// A missing key is not fatal: some gateways list models unauthenticated.
+		}
+		const entries = await fetchOpenAIModels({ baseURL: template.baseURL, apiKey }).catch((err) => {
+			console.warn(`[aks-copilot] listing models for gateway ${id} failed:`, err)
+			return [] as { id: string; name: string }[]
+		})
+		return [
+			{
+				id,
+				name: template.name,
+				models: Object.fromEntries(entries.map((entry) => [entry.id, { id: entry.id, name: entry.name }])),
+			},
+		]
+	}
+
 	const provider_info = (id: string): Promise<readonly aks_copilot_engine_provider[]> => {
 		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+		if (PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]) {
+			return template_models(id)
+		}
 		return engine_providers(connection_service, directory).then((all) => {
 			const enabled = aks_copilot_enabled_providers(context)
 			const enabledModels = aks_copilot_enabled_models(context)
@@ -94,11 +134,42 @@ export function aks_copilot_register_model_provider(
 		registrations.set(id, lm.registerLanguageModelChatProvider!(id, provider))
 	}
 
+	// The set of vendors we are allowed to register. The workbench THROWS on an
+	// undeclared vendor, which aborts the whole registration loop — so one
+	// provider the engine reports but the manifest does not declare would stop
+	// every other provider registering too. Derive the set from our own manifest
+	// rather than hardcoding names the engine may not match.
+	const declared_vendors = new Set<string>(
+		(
+			(vscode.extensions.getExtension("aks.aks-copilot")?.packageJSON?.contributes
+				?.languageModelChatProviders ?? []) as Array<{ vendor?: string }>
+		)
+			.map((entry) => entry.vendor)
+			.filter((vendor): vendor is string => typeof vendor === "string"),
+	)
+
 	const sync = async () => {
 		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-		const all = await engine_providers(connection_service, directory)
+		const engine = await engine_providers(connection_service, directory)
+		// Template providers (devpass, commandcode) are not engine providers, so
+		// they must be merged in or they could never register.
+		const known_ids = new Set(engine.map((p) => p.id))
+		const templated = Object.values(PROVIDER_TEMPLATES)
+			.filter((template) => !known_ids.has(template.id))
+			.map((template) => ({
+				id: template.id,
+				name: template.name,
+				models: Object.fromEntries(Object.keys(template.models).map((id) => [id, { name: id }])),
+			}))
+		const all = [...engine, ...templated]
 		const enabled = aks_copilot_enabled_providers(context)
 		for (const p of aks_copilot_filter_providers(all, enabled)) {
+			if (!declared_vendors.has(p.id)) {
+				console.warn(
+					`[aks-copilot] not registering model vendor "${p.id}": not declared in contributes.languageModelChatProviders`,
+				)
+				continue
+			}
 			register_one(p.id, p.name || p.id)
 		}
 	}
