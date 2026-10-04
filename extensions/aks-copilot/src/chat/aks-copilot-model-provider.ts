@@ -17,7 +17,6 @@ import {
 	aks_copilot_onDidChangeEnabledProviders,
 } from "./aks-copilot-provider-settings"
 
-const VENDOR = "aks-copilot"
 
 interface engine_provider_list {
 	readonly all?: aks_copilot_engine_provider[]
@@ -53,29 +52,68 @@ export function aks_copilot_register_model_provider(
 		return new vscode.Disposable(() => undefined)
 	}
 	const change = new vscode.EventEmitter<void>()
-	const provider = {
-		onDidChangeLanguageModelChatInformation: change.event,
-		async provideLanguageModelChatInformation(): Promise<vscode.LanguageModelChatInformation[]> {
-			const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
-			const all = await engine_providers(connection_service, directory)
+
+	// One registration per engine provider, so each vendor gets its own name and
+	// its own model list in the model picker instead of collapsing everything
+	// under the extension id. `aks-copilot` is the extension, not a provider.
+	const registrations = new Map<string, vscode.Disposable>()
+	const provider_info = (id: string): Promise<readonly aks_copilot_engine_provider[]> => {
+		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+		return engine_providers(connection_service, directory).then((all) => {
 			const enabled = aks_copilot_enabled_providers(context)
-			return aks_copilot_model_catalog(aks_copilot_filter_providers(all, enabled))
-		},
-		async provideLanguageModelChatResponse(
-			_model: unknown,
-			_messages: unknown,
-			_options: unknown,
-			progress: { report(part: unknown): void },
-		): Promise<void> {
-			// The participant owns responses; this path is only reached if some
-			// other consumer selects an aks-copilot model directly.
-			progress.report(new vscode.LanguageModelTextPart("aks-copilot models are served by the aks-copilot chat participant."))
-		},
+			return [...aks_copilot_filter_providers(all, enabled)].filter((p) => p.id === id)
+		})
 	}
-	const registration = lm.registerLanguageModelChatProvider(VENDOR, provider)
-	const state = connection_service.onStateChange(() => change.fire())
-	const enabled = aks_copilot_onDidChangeEnabledProviders(() => change.fire())
-	return vscode.Disposable.from(registration, state, enabled, change)
+
+	const register_one = (id: string, source: string) => {
+		if (registrations.has(id)) return
+		const provider = {
+			onDidChangeLanguageModelChatInformation: change.event,
+			async provideLanguageModelChatInformation(): Promise<vscode.LanguageModelChatInformation[]> {
+				return aks_copilot_model_catalog(await provider_info(id))
+			},
+			async provideLanguageModelChatResponse(
+				_model: unknown,
+				_messages: unknown,
+				_options: unknown,
+				progress: { report(part: unknown): void },
+			): Promise<void> {
+				// The participant owns responses; this path is only reached if some
+				// other consumer selects one of these models directly.
+				progress.report(
+					new vscode.LanguageModelTextPart(`${source} models are served by the aks-copilot chat participant.`),
+				)
+			},
+		}
+		registrations.set(id, lm.registerLanguageModelChatProvider!(id, provider))
+	}
+
+	const sync = async () => {
+		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
+		const all = await engine_providers(connection_service, directory)
+		const enabled = aks_copilot_enabled_providers(context)
+		for (const p of aks_copilot_filter_providers(all, enabled)) {
+			register_one(p.id, p.name || p.id)
+		}
+	}
+
+	void sync()
+
+	const state = connection_service.onStateChange(() => {
+		change.fire()
+		void sync()
+	})
+	const enabled = aks_copilot_onDidChangeEnabledProviders(() => {
+		change.fire()
+		void sync()
+	})
+	return new vscode.Disposable(() => {
+		for (const d of registrations.values()) d.dispose()
+		registrations.clear()
+		state.dispose()
+		enabled.dispose()
+		change.dispose()
+	})
 }
 
 export { engine_providers as aks_copilot_engine_providers }
