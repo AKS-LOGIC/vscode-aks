@@ -4,6 +4,7 @@ import { escapeGlob, isAbsolutePath } from "../path-utils"
 import { validateFiles } from "./file-links"
 import type { DiffVirtualFile, DiffVirtualProvider } from "../DiffVirtualProvider"
 import { isPRReviewComment, parseReview, type PRReviewCommentData } from "../shared/review-comments"
+import { createNativeDiff, type NativeDiff } from "../chat/aks-copilot-native-diff"
 
 type EditorOpenMessage = {
   type?: string
@@ -24,10 +25,29 @@ function openExternal(url: unknown): void {
   void vscode.env.openExternal(vscode.Uri.parse(url))
 }
 
+/** Lazily created native diff surface, shared across calls. */
+let nativeDiff: NativeDiff | undefined
+
 function openDiffVirtual(provider: DiffVirtualProvider | undefined, diff: unknown, initialDiffStyle?: unknown): void {
   if (!provider || !diff) return
   const file = diff as DiffVirtualFile
   file.initialDiffStyle = initialDiffStyle === "split" ? "split" : "unified"
+
+  // Prefer the native in-editor diff, which is what GitHub Copilot uses. A
+  // multi-file payload or an unappliable patch falls back to the webview viewer
+  // rather than showing a diff that does not match the change.
+  const patch = typeof file.patch === "string" && !file.files?.length ? file.patch : undefined
+  if (patch) {
+    nativeDiff ??= createNativeDiff()
+    const filename = file.file.split("/").pop() ?? file.file
+    void nativeDiff
+      .open(file.file, patch, `Changes: ${filename}`)
+      .then((shown) => {
+        if (!shown) provider.open(file)
+      })
+      .then(undefined, () => provider.open(file))
+    return
+  }
   provider.open(file)
 }
 
