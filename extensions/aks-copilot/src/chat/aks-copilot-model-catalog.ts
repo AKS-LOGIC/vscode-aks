@@ -15,8 +15,11 @@ export interface aks_copilot_engine_model {
 	readonly limit?: { readonly context?: number; readonly input?: number; readonly output?: number }
 	readonly capabilities?: {
 		readonly toolcall?: boolean
+		readonly reasoning?: boolean
 		readonly input?: { readonly image?: boolean }
 	}
+	/** The wire protocol the engine will use for this model. */
+	readonly api?: { readonly id?: string; readonly url?: string; readonly npm?: string }
 }
 
 export interface aks_copilot_engine_provider {
@@ -36,8 +39,31 @@ export interface aks_copilot_model_info {
 	readonly capabilities: {
 		readonly toolCalling: boolean
 		readonly imageInput: boolean
+		/** LanguageModelChatApiType: 1 ChatCompletions, 2 Responses, 3 Messages. */
+		readonly apiType?: 1 | 2 | 3
+		/** Messages API models that accept adaptive thinking. */
+		readonly adaptiveThinking?: boolean
 	}
 	readonly isUserSelectable: boolean
+}
+
+
+/**
+ * Map the engine's AI SDK package to LanguageModelChatApiType.
+ * 1 ChatCompletions, 2 Responses, 3 Messages. Undefined when unknown, which the
+ * API treats as "not declared".
+ */
+function api_type(model: aks_copilot_engine_model): 1 | 2 | 3 | undefined {
+	const npm = model.api?.npm ?? ""
+	if (npm.includes("anthropic")) {
+		return 3
+	}
+	if (npm.includes("openai") || npm.includes("openai-compatible")) {
+		// openai-compatible speaks Chat Completions; the native openai package
+		// prefers the Responses API.
+		return npm.includes("compatible") ? 1 : 2
+	}
+	return undefined
 }
 
 function positive(value: number | undefined): number | undefined {
@@ -64,6 +90,9 @@ export function aks_copilot_model_info(
 		capabilities: {
 			toolCalling: model.capabilities?.toolcall ?? true,
 			imageInput: model.capabilities?.input?.image ?? false,
+			apiType: api_type(model),
+			// A model that reports reasoning can accept adaptive thinking.
+			...(model.capabilities?.reasoning ? { adaptiveThinking: true } : {}),
 		},
 		isUserSelectable: selectable,
 	}
