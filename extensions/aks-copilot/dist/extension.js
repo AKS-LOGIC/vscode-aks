@@ -36381,11 +36381,11 @@ var CodingPlanQuotaWindowSchema = external_exports.object({
 });
 var CodingPlanQuotaWindowsSchema = external_exports.array(CodingPlanQuotaWindowSchema).min(1).max(16).superRefine((windows, ctx) => {
   const ids2 = /* @__PURE__ */ new Set();
-  for (const [index, window59] of windows.entries()) {
-    if (ids2.has(window59.id)) {
+  for (const [index, window60] of windows.entries()) {
+    if (ids2.has(window60.id)) {
       ctx.addIssue({ code: "custom", message: "Quota window IDs must be unique.", path: [index, "id"] });
     }
-    ids2.add(window59.id);
+    ids2.add(window60.id);
   }
 });
 var CodingPlanUsageSchema = external_exports.object({
@@ -102705,7 +102705,7 @@ function settings() {
   return {
     baseURL: config4.get("embeddings.baseURL"),
     model: config4.get("embeddings.model"),
-    apiKey: config4.get("embeddings.apiKey")
+    apiKey: config4.get("embeddings.apiKey") || process.env.OPENROUTER_API_KEY
   };
 }
 async function embed(texts) {
@@ -102748,12 +102748,17 @@ function registerAksCopilotEmbeddings() {
   if (!api2?.registerEmbeddingsProvider) {
     return new vscode124.Disposable(() => void 0);
   }
+  const log = vscode124.window.createOutputChannel("aks_copilot Embeddings", { log: true });
   const provider = api2.registerEmbeddingsProvider(EMBEDDINGS_MODEL, {
     async provideEmbeddings(input) {
       const vectors = await embed(input);
+      log.appendLine(`[embeddings] computed ${vectors.length} vector(s) dim=${vectors[0]?.length ?? 0}`);
       return vectors.map((values) => ({ values }));
     }
   });
+  log.appendLine(
+    `[embeddings] registered provider "${EMBEDDINGS_MODEL}" (models: ${JSON.stringify(api2.embeddingModels ?? [])})`
+  );
   const tool2 = api2.registerTool ? api2.registerTool("aks_copilot_semantic_search", {
     async invoke(options2, token) {
       const query4 = options2.input?.query;
@@ -102768,7 +102773,7 @@ function registerAksCopilotEmbeddings() {
       ]);
     }
   }) : void 0;
-  return tool2 ? vscode124.Disposable.from(provider, tool2) : provider;
+  return tool2 ? vscode124.Disposable.from(provider, tool2, log) : vscode124.Disposable.from(provider, log);
 }
 async function semanticSearch(query4, token) {
   const files3 = await vscode124.workspace.findFiles("**/*", "**/{node_modules,.git,dist,out,build}/**", 120);
@@ -119233,10 +119238,10 @@ var period = (value2, labels) => {
   if (value2.unit === "week") return value2.value === 1 ? labels.weekly : labels.weeks(value2.value);
   return value2.value === 1 ? labels.monthly : labels.months(value2.value);
 };
-var windowLabel = (window59, labels = english) => {
-  const phrase = window59.period ? period(window59.period, labels) : labels.quota;
-  if (window59.resource === "subscription") return phrase;
-  return labels.scoped(window59.resource === "general" ? labels.shared : window59.resource, phrase);
+var windowLabel = (window60, labels = english) => {
+  const phrase = window60.period ? period(window60.period, labels) : labels.quota;
+  if (window60.resource === "subscription") return phrase;
+  return labels.scoped(window60.resource === "general" ? labels.shared : window60.resource, phrase);
 };
 var number6 = (value2) => value2.toLocaleString(void 0, { maximumFractionDigits: 2 });
 var amount = (value2, unit) => {
@@ -119245,23 +119250,23 @@ var amount = (value2, unit) => {
   if (unit === "count") return number6(value2);
   return `${number6(value2)} ${unit}`;
 };
-var formatWindow = (window59, labels = english) => {
-  if (window59.state === "unlimited") return labels.unlimited;
-  if (window59.state === "not_in_plan") return labels.notInPlan;
-  if (window59.state === "unknown") return labels.unknown;
-  if (window59.orientation === "used_percent" && window59.used !== void 0) return labels.used(`${number6(window59.used)}%`);
-  if (window59.orientation === "remaining_percent" && window59.remaining !== void 0)
-    return labels.remaining(`${number6(window59.remaining)}%`);
-  if (window59.remaining !== void 0 && window59.limit !== void 0)
-    return labels.remainingOf(amount(window59.remaining, window59.unit), amount(window59.limit, window59.unit));
-  if (window59.used !== void 0 && window59.limit !== void 0)
-    return labels.usedOf(amount(window59.used, window59.unit), amount(window59.limit, window59.unit));
-  return window59.state === "exhausted" ? labels.exhausted : labels.unknown;
+var formatWindow = (window60, labels = english) => {
+  if (window60.state === "unlimited") return labels.unlimited;
+  if (window60.state === "not_in_plan") return labels.notInPlan;
+  if (window60.state === "unknown") return labels.unknown;
+  if (window60.orientation === "used_percent" && window60.used !== void 0) return labels.used(`${number6(window60.used)}%`);
+  if (window60.orientation === "remaining_percent" && window60.remaining !== void 0)
+    return labels.remaining(`${number6(window60.remaining)}%`);
+  if (window60.remaining !== void 0 && window60.limit !== void 0)
+    return labels.remainingOf(amount(window60.remaining, window60.unit), amount(window60.limit, window60.unit));
+  if (window60.used !== void 0 && window60.limit !== void 0)
+    return labels.usedOf(amount(window60.used, window60.unit), amount(window60.limit, window60.unit));
+  return window60.state === "exhausted" ? labels.exhausted : labels.unknown;
 };
-var windowProgress = (window59) => {
-  if (window59.limit === void 0 || window59.limit <= 0) return void 0;
-  if (window59.used !== void 0) return Math.min(100, Math.max(0, window59.used / window59.limit * 100));
-  if (window59.remaining !== void 0) return Math.min(100, Math.max(0, 100 - window59.remaining / window59.limit * 100));
+var windowProgress = (window60) => {
+  if (window60.limit === void 0 || window60.limit <= 0) return void 0;
+  if (window60.used !== void 0) return Math.min(100, Math.max(0, window60.used / window60.limit * 100));
+  if (window60.remaining !== void 0) return Math.min(100, Math.max(0, 100 - window60.remaining / window60.limit * 100));
   return void 0;
 };
 
@@ -119287,15 +119292,15 @@ function rowFor(snapshot2, labels) {
       tooltip: snapshot2.sourceLabel || void 0
     };
   }
-  const window59 = constrained;
-  const progress = windowProgress(window59);
+  const window60 = constrained;
+  const progress = windowProgress(window60);
   const detail2 = progress === void 0 ? void 0 : vscode144.l10n.t("{0}% used", Math.round(progress));
   const needsAttention = snapshot2.planState !== "active" || snapshot2.fetchState === "error";
   return {
     title: needsAttention && snapshot2.managementUrl ? { label: title, link: snapshot2.managementUrl } : title,
-    description: windowLabel(window59, labels),
+    description: windowLabel(window60, labels),
     detail: detail2,
-    tooltip: formatWindow(window59, labels) || void 0
+    tooltip: formatWindow(window60, labels) || void 0
   };
 }
 function registerAksCopilotUsageStatus(source4, labels, refreshMs = 5 * 60 * 1e3) {

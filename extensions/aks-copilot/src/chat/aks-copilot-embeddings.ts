@@ -32,7 +32,7 @@ function settings(): embeddings_settings {
 	return {
 		baseURL: config.get<string>("embeddings.baseURL"),
 		model: config.get<string>("embeddings.model"),
-		apiKey: config.get<string>("embeddings.apiKey"),
+		apiKey: config.get<string>("embeddings.apiKey") || process.env.OPENROUTER_API_KEY,
 	}
 }
 
@@ -91,13 +91,18 @@ export function registerAksCopilotEmbeddings(): vscode.Disposable {
 	if (!api?.registerEmbeddingsProvider) {
 		return new vscode.Disposable(() => undefined)
 	}
+	const log = vscode.window.createOutputChannel("aks_copilot Embeddings", { log: true })
 
 	const provider = api.registerEmbeddingsProvider(EMBEDDINGS_MODEL, {
 		async provideEmbeddings(input: string[]): Promise<unknown[]> {
 			const vectors = await embed(input)
+			log.appendLine(`[embeddings] computed ${vectors.length} vector(s) dim=${vectors[0]?.length ?? 0}`)
 			return vectors.map((values) => ({ values }))
 		},
 	})
+	log.appendLine(
+		`[embeddings] registered provider "${EMBEDDINGS_MODEL}" (models: ${JSON.stringify((api as { embeddingModels?: string[] }).embeddingModels ?? [])})`,
+	)
 
 	const tool = api.registerTool
 		? api.registerTool("aks_copilot_semantic_search", {
@@ -119,7 +124,7 @@ export function registerAksCopilotEmbeddings(): vscode.Disposable {
 			})
 		: undefined
 
-	return tool ? vscode.Disposable.from(provider, tool) : provider
+	return tool ? vscode.Disposable.from(provider, tool, log) : vscode.Disposable.from(provider, log)
 }
 
 /** Rank workspace files by embedding similarity to `query`, bounded. */

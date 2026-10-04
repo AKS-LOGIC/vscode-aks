@@ -1155,12 +1155,12 @@
         },
         "aks-copilot.new.embeddings.baseURL": {
           "type": "string",
-          "default": "",
+          "default": "https://openrouter.ai/api/v1",
           "description": "Base URL of an OpenAI-compatible /embeddings endpoint for semantic search"
         },
         "aks-copilot.new.embeddings.model": {
           "type": "string",
-          "default": "",
+          "default": "nvidia/nemotron-3-embed-1b:free",
           "description": "Embedding model id sent to the embeddings endpoint"
         },
         "aks-copilot.new.embeddings.apiKey": {
