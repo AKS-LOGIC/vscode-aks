@@ -1,4 +1,4 @@
-import type { aks_copilot_session_import_message_data as Message } from "@aks-copilot/sdk/v2"
+import type { KilocodeSessionImportMessageData as Message } from "@aks-copilot/sdk/v2"
 import type { LegacyApiMessage, LegacyHistoryItem } from "./legacy-types"
 import { createMessageID, createSessionID } from "./ids"
 

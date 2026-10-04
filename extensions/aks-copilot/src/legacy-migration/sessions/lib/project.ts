@@ -1,4 +1,4 @@
-import type { aks_copilot_session_import_project_data as Project } from "@aks-copilot/sdk/v2"
+import type { KilocodeSessionImportProjectData as Project } from "@aks-copilot/sdk/v2"
 import type { LegacyHistoryItem } from "./legacy-types"
 import { createProjectID } from "./ids"
 

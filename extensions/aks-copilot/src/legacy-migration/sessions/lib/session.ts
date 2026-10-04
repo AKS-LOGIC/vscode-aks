@@ -1,4 +1,4 @@
-import type { aks_copilot_session_import_session_data as Session } from "@aks-copilot/sdk/v2"
+import type { KilocodeSessionImportSessionData as Session } from "@aks-copilot/sdk/v2"
 import type { LegacyHistoryItem } from "./legacy-types"
 import { createSessionID } from "./ids"
 

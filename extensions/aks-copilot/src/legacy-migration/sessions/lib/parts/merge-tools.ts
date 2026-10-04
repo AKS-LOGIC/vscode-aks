@@ -1,4 +1,4 @@
-import type { aks_copilot_session_import_part_data as Part } from "@aks-copilot/sdk/v2"
+import type { KilocodeSessionImportPartData as Part } from "@aks-copilot/sdk/v2"
 import type { LegacyApiMessage } from "../legacy-types"
 import { getText, getToolUse, isToolResult, record } from "./parts-util"
 

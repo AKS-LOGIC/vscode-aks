@@ -1,4 +1,4 @@
-import type { aks_copilot_session_import_part_data as Part } from "@aks-copilot/sdk/v2"
+import type { KilocodeSessionImportPartData as Part } from "@aks-copilot/sdk/v2"
 import type { LegacyApiMessage, LegacyHistoryItem } from "../legacy-types"
 import { createExtraPartID, createMessageID, createPartID, createSessionID } from "../ids"
 import { toReasoning, toText, toTool } from "./parts-builder"
