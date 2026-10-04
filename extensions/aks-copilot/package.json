@@ -1577,7 +1577,8 @@
     "environmentPower",
     "terminalTitle",
     "toolInvocationApproveCombination",
-    "chatSessionCustomizationProvider"
+    "chatSessionCustomizationProvider",
+    "authIssuers"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
