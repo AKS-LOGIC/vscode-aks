@@ -136,22 +136,27 @@ const SURFACES = [
 		nativeRegistration: "aks_copilot_register_customization_provider",
 		partial: true,
 	},
-	// No workbench primitive exists for these; they stay webview panels.
+	// Diff and documents now use the built-in editors; the Agent Manager panel
+	// still has no native primitive.
 	{
 		id: "diff",
 		label: "Diff viewer panel",
 		dir: null,
 		panelView: null,
-		primitive: null,
+		primitive: "vscode.diff / workspace.getTextDiff",
 		proposal: null,
+		nativeModule: "src/chat/aks-copilot-native-diff.ts",
+		nativeRegistration: "createNativeDiff",
 	},
 	{
 		id: "document-viewer",
 		label: "Document viewer panel",
 		dir: null,
 		panelView: null,
-		primitive: null,
+		primitive: "vscode.open",
 		proposal: null,
+		nativeModule: "src/DocumentViewerProvider.ts",
+		nativeRegistration: "new DocumentViewerProvider",
 	},
 	{
 		id: "agent-manager",

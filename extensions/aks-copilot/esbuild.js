@@ -551,9 +551,7 @@ function getWebviewsConfig() {
   return {
     entryPoints: {
       "agent-manager": "webview-ui/agent-manager/index.tsx",
-      marketplace: "webview-ui/marketplace/index.tsx",
       "diff-viewer": "webview-ui/diff-viewer/index.tsx",
-      webview: "webview-ui/src/index.tsx",
     },
     outdir: "dist",
     bundle: true,

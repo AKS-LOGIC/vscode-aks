@@ -6,27 +6,15 @@ import * as vscode from "vscode"
 import { AgentManagerProvider } from "../agent-manager/AgentManagerProvider"
 import type { VscodeHost } from "../agent-manager/vscode-host"
 import { DiffViewerProvider } from "../diff/DiffViewerProvider"
-import { MarketplacePanelProvider } from "../MarketplacePanelProvider"
-import type { SettingsEditorProvider } from "../SettingsEditorProvider"
 
 export function registerSerializers(deps: {
   context: vscode.ExtensionContext
   isAgentManagerRestoreDisabled: () => boolean
   agentManagerHost: VscodeHost
   agentManagerProvider: AgentManagerProvider
-  settingsEditorProvider: SettingsEditorProvider
-  marketplacePanelProvider: MarketplacePanelProvider
   diffViewerProvider: DiffViewerProvider
 }): void {
-  const {
-    context,
-    isAgentManagerRestoreDisabled,
-    agentManagerHost,
-    agentManagerProvider,
-    settingsEditorProvider,
-    marketplacePanelProvider,
-    diffViewerProvider,
-  } = deps
+  const { context, isAgentManagerRestoreDisabled, agentManagerHost, agentManagerProvider, diffViewerProvider } = deps
 
   // Register serializer so Agent Manager restores when VS Code restarts
   context.subscriptions.push(
@@ -43,28 +31,6 @@ export function registerSerializers(deps: {
           projectId: () => agentManagerProvider.projectId(),
         })
         agentManagerProvider.deserializePanel(ctx)
-        return Promise.resolve()
-      },
-    }),
-  )
-
-  // Register serializers so standalone panels restore on restart
-  const settingsViews = ["settingsPanel", "profilePanel"] as const
-  for (const suffix of settingsViews) {
-    context.subscriptions.push(
-      vscode.window.registerWebviewPanelSerializer(`aks-copilot.new.${suffix}`, {
-        deserializeWebviewPanel(panel: vscode.WebviewPanel) {
-          settingsEditorProvider.deserializePanel(panel)
-          return Promise.resolve()
-        },
-      }),
-    )
-  }
-
-  context.subscriptions.push(
-    vscode.window.registerWebviewPanelSerializer(MarketplacePanelProvider.viewType, {
-      deserializeWebviewPanel(panel: vscode.WebviewPanel) {
-        marketplacePanelProvider.deserializePanel(panel)
         return Promise.resolve()
       },
     }),

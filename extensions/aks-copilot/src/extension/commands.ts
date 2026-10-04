@@ -8,8 +8,6 @@ import type { AgentManagerProvider } from "../agent-manager/AgentManagerProvider
 import type { BrowserAutomationService } from "../services/browser-automation"
 import type { CaffeinationService } from "../services/caffeination"
 import type { DiffViewerProvider } from "../diff/DiffViewerProvider"
-import type { MarketplacePanelProvider } from "../MarketplacePanelProvider"
-import type { SettingsEditorProvider } from "../SettingsEditorProvider"
 import type { SubAgentViewerProvider } from "../SubAgentViewerProvider"
 import { setBridgeToken } from "../services/browser-automation/token"
 import { TelemetryEventName, TelemetryProxy } from "../services/telemetry"
@@ -18,8 +16,6 @@ export interface CommandDeps {
   context: vscode.ExtensionContext
   provider: aks_copilot_provider
   agentManagerProvider: AgentManagerProvider
-  marketplacePanelProvider: MarketplacePanelProvider
-  settingsEditorProvider: SettingsEditorProvider
   subAgentViewerProvider: SubAgentViewerProvider
   diffViewerProvider: DiffViewerProvider
   browserAutomationService: BrowserAutomationService
@@ -52,8 +48,6 @@ export function registerCommands(deps: CommandDeps): void {
     context,
     provider,
     agentManagerProvider,
-    marketplacePanelProvider,
-    settingsEditorProvider,
     subAgentViewerProvider,
     diffViewerProvider,
     browserAutomationService,
@@ -110,8 +104,9 @@ export function registerCommands(deps: CommandDeps): void {
     vscode.commands.registerCommand("aks-copilot.new.agentManagerOpen", () => {
       agentManagerProvider.openPanel()
     }),
-    vscode.commands.registerCommand("aks-copilot.new.marketplaceButtonClicked", (directory?: string | null) => {
-      marketplacePanelProvider.openPanel(directory)
+    vscode.commands.registerCommand("aks-copilot.new.marketplaceButtonClicked", () => {
+      // Native chat-customization management editor (skills, agents, plugins).
+      void vscode.commands.executeCommand("aiCustomization.openManagementEditor")
     }),
     vscode.commands.registerCommand("aks-copilot.new.historyButtonClicked", () => {
       void vscode.commands.executeCommand("workbench.action.openChat")
@@ -123,13 +118,13 @@ export function registerCommands(deps: CommandDeps): void {
       agentManagerProvider.postMessage({ type: "action", action: "cyclePreviousAgentMode" })
     }),
     vscode.commands.registerCommand("aks-copilot.new.profileButtonClicked", () => {
-      settingsEditorProvider.openPanel("profile")
+      void vscode.commands.executeCommand("workbench.action.openSettings", "aks-copilot.new")
     }),
-    vscode.commands.registerCommand("aks-copilot.new.settingsButtonClicked", (tab?: string, projectId?: string) => {
-      settingsEditorProvider.openPanel("settings", tab, projectId)
+    vscode.commands.registerCommand("aks-copilot.new.settingsButtonClicked", () => {
+      void vscode.commands.executeCommand("workbench.action.openSettings", "aks-copilot.new")
     }),
     vscode.commands.registerCommand("aks-copilot.new.openIndexingSettings", () => {
-      settingsEditorProvider.openPanel("settings", "indexing")
+      void vscode.commands.executeCommand("workbench.action.openSettings", "aks-copilot.new.indexing")
     }),
     vscode.commands.registerCommand("aks-copilot.new.browserAutomation.setBridgeToken", async () => {
       const token = await vscode.window.showInputBox({

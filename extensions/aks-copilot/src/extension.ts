@@ -5,9 +5,6 @@ import { AgentManagerProvider } from "./agent-manager/AgentManagerProvider"
 import { DiffViewerProvider } from "./diff/DiffViewerProvider"
 import { DocumentViewerProvider } from "./DocumentViewerProvider"
 import { DiffSourceCatalog } from "./diff/sources/catalog"
-import { SettingsEditorProvider } from "./SettingsEditorProvider"
-import { MarketplacePanelProvider } from "./MarketplacePanelProvider"
-import { MarketplaceNotifier } from "./services/marketplace/notifier"
 import { SubAgentViewerProvider } from "./SubAgentViewerProvider"
 import { registerAutocompleteProvider } from "./services/autocomplete"
 import { ensureBackendForAutocomplete } from "./services/autocomplete/ensure-backend"
@@ -211,20 +208,6 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(documentViewerProvider)
 
 
-  // Create standalone editor providers (open in editor area, not sidebar)
-  const settingsEditorProvider = new SettingsEditorProvider(context.extensionUri, connectionService, context, {
-    ...agentManagerProvider.settings,
-  })
-  const marketplacePanelProvider = new MarketplacePanelProvider(context.extensionUri, connectionService, context)
-  context.subscriptions.push(settingsEditorProvider, marketplacePanelProvider)
-
-  // Surface a discardable notification when a marketplace item matches the workspace.
-  const marketplaceNotifier = new MarketplaceNotifier(connectionService, context, (item) =>
-    marketplacePanelProvider.openInstall(item),
-  )
-  context.subscriptions.push(marketplaceNotifier)
-  marketplaceNotifier.start()
-
   // Create sub-agent viewer provider (read-only editor panel for sub-agent sessions)
   const subAgentViewerProvider = new SubAgentViewerProvider()
   context.subscriptions.push(subAgentViewerProvider)
@@ -234,8 +217,6 @@ export async function activate(context: vscode.ExtensionContext) {
     isAgentManagerRestoreDisabled: () => restore.agentManager === false,
     agentManagerHost,
     agentManagerProvider,
-    settingsEditorProvider,
-    marketplacePanelProvider,
     diffViewerProvider,
   })
 
@@ -243,8 +224,6 @@ export async function activate(context: vscode.ExtensionContext) {
     context,
     provider,
     agentManagerProvider,
-    marketplacePanelProvider,
-    settingsEditorProvider,
     subAgentViewerProvider,
     diffViewerProvider,
     browserAutomationService,
@@ -259,9 +238,8 @@ export async function activate(context: vscode.ExtensionContext) {
         const sessionMatch = uri.path.match(/^\/aks-copilot\/s\/([a-zA-Z0-9_-]+)$/)
         const sessionId = sessionMatch?.[1]
         if (sessionId) {
-          console.log("[aks-copilot New] URI handler: opening cloud session:", sessionId)
-          await vscode.commands.executeCommand(`${aks_copilot_provider.viewType}.focus`)
-          provider.openCloudSession(sessionId)
+          console.log("[aks-copilot New] URI handler: opening session:", sessionId)
+          await vscode.commands.executeCommand("vscode.open", sessionResource(sessionId, ""))
           return
         }
 
