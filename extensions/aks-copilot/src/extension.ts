@@ -207,9 +207,7 @@ export async function activate(context: vscode.ExtensionContext) {
   provider.setDiffViewerProvider(diffViewerProvider)
   context.subscriptions.push(diffViewerProvider)
 
-  const documentViewerProvider = new DocumentViewerProvider(context.extensionUri, connectionService, {
-    onComments: (comments, autoSend) => void provider.appendReviewComments(comments, autoSend),
-  })
+  const documentViewerProvider = new DocumentViewerProvider(context.extensionUri)
   provider.setDocumentViewerProvider(documentViewerProvider)
   context.subscriptions.push(documentViewerProvider)
 

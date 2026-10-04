@@ -28352,9 +28352,9 @@ var init_simple_git_options = __esm2({
     };
   }
 });
-function appendTaskOptions(options2, commands37 = []) {
+function appendTaskOptions(options2, commands38 = []) {
   if (!filterPlainObject(options2)) {
-    return commands37;
+    return commands38;
   }
   return Object.keys(options2).reduce((commands210, key6) => {
     const value2 = options2[key6];
@@ -28372,7 +28372,7 @@ function appendTaskOptions(options2, commands37 = []) {
       commands210.push(key6);
     }
     return commands210;
-  }, commands37);
+  }, commands38);
 }
 function getTrailingOptions(args3, initialPrimitive = 0, objectOnly = false) {
   const command = [];
@@ -28502,18 +28502,18 @@ function checkIsRepoTask(action3) {
     case "root":
       return checkIsRepoRootTask();
   }
-  const commands37 = ["rev-parse", "--is-inside-work-tree"];
+  const commands38 = ["rev-parse", "--is-inside-work-tree"];
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     onError,
     parser
   };
 }
 function checkIsRepoRootTask() {
-  const commands37 = ["rev-parse", "--git-dir"];
+  const commands38 = ["rev-parse", "--git-dir"];
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     onError,
     parser(path80) {
@@ -28522,9 +28522,9 @@ function checkIsRepoRootTask() {
   };
 }
 function checkIsBareRepoTask() {
-  const commands37 = ["rev-parse", "--is-bare-repository"];
+  const commands38 = ["rev-parse", "--is-bare-repository"];
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     onError,
     parser
@@ -28614,18 +28614,18 @@ function configurationErrorTask(error47) {
     }
   };
 }
-function straightThroughStringTask(commands37, trimmed2 = false) {
+function straightThroughStringTask(commands38, trimmed2 = false) {
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser(text7) {
       return trimmed2 ? String(text7).trim() : text7;
     }
   };
 }
-function straightThroughBufferTask(commands37) {
+function straightThroughBufferTask(commands38) {
   return {
-    commands: commands37,
+    commands: commands38,
     format: "buffer",
     parser(buffer) {
       return buffer;
@@ -28671,9 +28671,9 @@ function cleanWithOptionsTask(mode2, customArgs) {
   return cleanTask(cleanMode, options2);
 }
 function cleanTask(mode2, customArgs) {
-  const commands37 = ["clean", `-${mode2}`, ...customArgs];
+  const commands38 = ["clean", `-${mode2}`, ...customArgs];
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser(text7) {
       return cleanSummaryParser(mode2 === "n", text7);
@@ -28836,13 +28836,13 @@ function asConfigScope(scope3, fallback) {
   return fallback;
 }
 function addConfigTask(key6, value2, append22, scope3) {
-  const commands37 = ["config", `--${scope3}`];
+  const commands38 = ["config", `--${scope3}`];
   if (append22) {
-    commands37.push("--add");
+    commands38.push("--add");
   }
-  commands37.push(key6, value2);
+  commands38.push(key6, value2);
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser(text7) {
       return text7;
@@ -28850,12 +28850,12 @@ function addConfigTask(key6, value2, append22, scope3) {
   };
 }
 function getConfigTask(key6, scope3) {
-  const commands37 = ["config", "--null", "--show-origin", "--get-all", key6];
+  const commands38 = ["config", "--null", "--show-origin", "--get-all", key6];
   if (scope3) {
-    commands37.splice(1, 0, `--${scope3}`);
+    commands38.splice(1, 0, `--${scope3}`);
   }
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser(text7) {
       return configGetParser(text7, key6);
@@ -28863,12 +28863,12 @@ function getConfigTask(key6, scope3) {
   };
 }
 function listConfigTask(scope3) {
-  const commands37 = ["config", "--list", "--show-origin", "--null"];
+  const commands38 = ["config", "--list", "--show-origin", "--null"];
   if (scope3) {
-    commands37.push(`--${scope3}`);
+    commands38.push(`--${scope3}`);
   }
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser(text7) {
       return configListParser(text7);
@@ -28980,10 +28980,10 @@ function grep_default() {
       if (typeof searchTerm === "string") {
         searchTerm = grepQueryBuilder().param(searchTerm);
       }
-      const commands37 = ["grep", "--null", "-n", "--full-name", ...options2, ...searchTerm];
+      const commands38 = ["grep", "--null", "-n", "--full-name", ...options2, ...searchTerm];
       return this._runTask(
         {
-          commands: commands37,
+          commands: commands38,
           format: "utf-8",
           parser(stdOut) {
             return parseGrep(stdOut);
@@ -29032,12 +29032,12 @@ __export2(reset_exports, {
   resetTask: () => resetTask
 });
 function resetTask(mode2, customArgs) {
-  const commands37 = ["reset"];
+  const commands38 = ["reset"];
   if (isValidResetMode(mode2)) {
-    commands37.push(`--${mode2}`);
+    commands38.push(`--${mode2}`);
   }
-  commands37.push(...customArgs);
-  return straightThroughStringTask(commands37);
+  commands38.push(...customArgs);
+  return straightThroughStringTask(commands38);
 }
 function getResetMode(mode2) {
   if (isValidResetMode(mode2)) {
@@ -29206,10 +29206,10 @@ var init_tasks_pending_queue = __esm2({
     };
   }
 });
-function pluginContext(task3, commands37) {
+function pluginContext(task3, commands38) {
   return {
     method: first(task3.commands) || "",
-    commands: commands37
+    commands: commands38
   };
 }
 function onErrorReceived(target5, logger) {
@@ -29510,11 +29510,11 @@ var init_change_working_directory = __esm2({
   }
 });
 function checkoutTask(args3) {
-  const commands37 = ["checkout", ...args3];
-  if (commands37[1] === "-b" && commands37.includes("-B")) {
-    commands37[1] = remove(commands37, "-B");
+  const commands38 = ["checkout", ...args3];
+  if (commands38[1] === "-b" && commands38.includes("-B")) {
+    commands38[1] = remove(commands38, "-B");
   }
-  return straightThroughStringTask(commands37);
+  return straightThroughStringTask(commands38);
 }
 function checkout_default() {
   return {
@@ -29646,7 +29646,7 @@ var init_parse_commit = __esm2({
   }
 });
 function commitTask(message6, files3, customArgs) {
-  const commands37 = [
+  const commands38 = [
     "-c",
     "core.abbrev=40",
     "commit",
@@ -29655,7 +29655,7 @@ function commitTask(message6, files3, customArgs) {
     ...customArgs
   ];
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser: parseCommitResult
   };
@@ -29707,11 +29707,11 @@ var init_first_commit = __esm2({
   }
 });
 function hashObjectTask(filePath, write2) {
-  const commands37 = ["hash-object", filePath];
+  const commands38 = ["hash-object", filePath];
   if (write2) {
-    commands37.push("-w");
+    commands38.push("-w");
   }
-  return straightThroughStringTask(commands37, true);
+  return straightThroughStringTask(commands38, true);
 }
 var init_hash_object = __esm2({
   "src/lib/tasks/hash-object.ts"() {
@@ -29761,15 +29761,15 @@ function hasBareCommand(command) {
   return command.includes(bareCommand);
 }
 function initTask(bare = false, path80, customArgs) {
-  const commands37 = ["init", ...customArgs];
-  if (bare && !hasBareCommand(commands37)) {
-    commands37.splice(1, 0, bareCommand);
+  const commands38 = ["init", ...customArgs];
+  if (bare && !hasBareCommand(commands38)) {
+    commands38.splice(1, 0, bareCommand);
   }
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser(text7) {
-      return parseInit(commands37.includes("--bare"), path80, text7);
+      return parseInit(commands38.includes("--bare"), path80, text7);
     }
   };
 }
@@ -30001,14 +30001,14 @@ __export2(diff_exports, {
 });
 function diffSummaryTask(customArgs) {
   let logFormat = logFormatFromCommand(customArgs);
-  const commands37 = ["diff"];
+  const commands38 = ["diff"];
   if (logFormat === "") {
     logFormat = "--stat";
-    commands37.push("--stat=4096");
+    commands38.push("--stat=4096");
   }
-  commands37.push(...customArgs);
-  return validateLogFormatConfig(commands37) || {
-    commands: commands37,
+  commands38.push(...customArgs);
+  return validateLogFormatConfig(commands38) || {
+    commands: commands38,
     format: "utf-8",
     parser: getDiffParser(logFormat)
   };
@@ -30526,18 +30526,18 @@ function pushTagsTask(ref = {}, customArgs) {
   return pushTask(ref, customArgs);
 }
 function pushTask(ref = {}, customArgs) {
-  const commands37 = ["push", ...customArgs];
+  const commands38 = ["push", ...customArgs];
   if (ref.branch) {
-    commands37.splice(1, 0, ref.branch);
+    commands38.splice(1, 0, ref.branch);
   }
   if (ref.remote) {
-    commands37.splice(1, 0, ref.remote);
+    commands38.splice(1, 0, ref.remote);
   }
-  remove(commands37, "-v");
-  append(commands37, "--verbose");
-  append(commands37, "--porcelain");
+  remove(commands38, "-v");
+  append(commands38, "--verbose");
+  append(commands38, "--porcelain");
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser: parsePushResult
   };
@@ -30552,19 +30552,19 @@ var init_push = __esm2({
 function show_default() {
   return {
     showBuffer() {
-      const commands37 = ["show", ...getTrailingOptions(arguments, 1)];
-      if (!commands37.includes("--binary")) {
-        commands37.splice(1, 0, "--binary");
+      const commands38 = ["show", ...getTrailingOptions(arguments, 1)];
+      if (!commands38.includes("--binary")) {
+        commands38.splice(1, 0, "--binary");
       }
       return this._runTask(
-        straightThroughBufferTask(commands37),
+        straightThroughBufferTask(commands38),
         trailingFunctionArgument(arguments)
       );
     },
     show() {
-      const commands37 = ["show", ...getTrailingOptions(arguments, 1)];
+      const commands38 = ["show", ...getTrailingOptions(arguments, 1)];
       return this._runTask(
-        straightThroughStringTask(commands37),
+        straightThroughStringTask(commands38),
         trailingFunctionArgument(arguments)
       );
     }
@@ -30774,7 +30774,7 @@ var init_StatusSummary = __esm2({
   }
 });
 function statusTask(customArgs) {
-  const commands37 = [
+  const commands38 = [
     "status",
     "--porcelain",
     "-b",
@@ -30784,7 +30784,7 @@ function statusTask(customArgs) {
   ];
   return {
     format: "utf-8",
-    commands: commands37,
+    commands: commands38,
     parser(text7) {
       return parseStatusSummary(text7);
     }
@@ -30899,10 +30899,10 @@ var init_clone = __esm2({
     init_task();
     init_utils();
     cloneTask = (repo2, directory5, customArgs) => {
-      const commands37 = ["clone", ...customArgs];
-      filterString(repo2) && commands37.push(c2(repo2));
-      filterString(directory5) && commands37.push(c2(directory5));
-      return straightThroughStringTask(commands37);
+      const commands38 = ["clone", ...customArgs];
+      filterString(repo2) && commands38.push(c2(repo2));
+      filterString(directory5) && commands38.push(c2(directory5));
+      return straightThroughStringTask(commands38);
     };
     cloneMirrorTask = (repo2, directory5, customArgs) => {
       append(customArgs, "--mirror");
@@ -31256,23 +31256,23 @@ __export2(branch_exports, {
   deleteBranchTask: () => deleteBranchTask,
   deleteBranchesTask: () => deleteBranchesTask
 });
-function containsDeleteBranchCommand(commands37) {
+function containsDeleteBranchCommand(commands38) {
   const deleteCommands = ["-d", "-D", "--delete"];
-  return commands37.some((command) => deleteCommands.includes(command));
+  return commands38.some((command) => deleteCommands.includes(command));
 }
 function branchTask(customArgs) {
   const isDelete = containsDeleteBranchCommand(customArgs);
   const isCurrentOnly = customArgs.includes("--show-current");
-  const commands37 = ["branch", ...customArgs];
-  if (commands37.length === 1) {
-    commands37.push("-a");
+  const commands38 = ["branch", ...customArgs];
+  if (commands38.length === 1) {
+    commands38.push("-a");
   }
-  if (!commands37.includes("-v")) {
-    commands37.splice(1, 0, "-v");
+  if (!commands38.includes("-v")) {
+    commands38.splice(1, 0, "-v");
   }
   return {
     format: "utf-8",
-    commands: commands37,
+    commands: commands38,
     parser(stdOut, stdErr) {
       if (isDelete) {
         return parseBranchDeletions(stdOut, stdErr).all[0];
@@ -31422,16 +31422,16 @@ function disallowedCommand(command) {
   return /^--upload-pack(=|$)/.test(command);
 }
 function fetchTask(remote2, branch2, customArgs) {
-  const commands37 = ["fetch", ...customArgs];
+  const commands38 = ["fetch", ...customArgs];
   if (remote2 && branch2) {
-    commands37.push(remote2, branch2);
+    commands38.push(remote2, branch2);
   }
-  const banned = commands37.find(disallowedCommand);
+  const banned = commands38.find(disallowedCommand);
   if (banned) {
     return configurationErrorTask(`git.fetch: potential exploit argument blocked.`);
   }
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser: parseFetchResult
   };
@@ -31481,12 +31481,12 @@ __export2(pull_exports, {
   pullTask: () => pullTask
 });
 function pullTask(remote2, branch2, customArgs) {
-  const commands37 = ["pull", ...customArgs];
+  const commands38 = ["pull", ...customArgs];
   if (remote2 && branch2) {
-    commands37.splice(1, 0, remote2, branch2);
+    commands38.splice(1, 0, remote2, branch2);
   }
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser(stdOut, stdErr) {
       return parsePullResult(stdOut, stdErr);
@@ -31552,29 +31552,29 @@ function addRemoteTask(remoteName, remoteRepo, customArgs) {
   return straightThroughStringTask(["remote", "add", ...customArgs, remoteName, remoteRepo]);
 }
 function getRemotesTask(verbose) {
-  const commands37 = ["remote"];
+  const commands38 = ["remote"];
   if (verbose) {
-    commands37.push("-v");
+    commands38.push("-v");
   }
   return {
-    commands: commands37,
+    commands: commands38,
     format: "utf-8",
     parser: verbose ? parseGetRemotesVerbose : parseGetRemotes
   };
 }
 function listRemotesTask(customArgs) {
-  const commands37 = [...customArgs];
-  if (commands37[0] !== "ls-remote") {
-    commands37.unshift("ls-remote");
+  const commands38 = [...customArgs];
+  if (commands38[0] !== "ls-remote") {
+    commands38.unshift("ls-remote");
   }
-  return straightThroughStringTask(commands37);
+  return straightThroughStringTask(commands38);
 }
 function remoteTask(customArgs) {
-  const commands37 = [...customArgs];
-  if (commands37[0] !== "remote") {
-    commands37.unshift("remote");
+  const commands38 = [...customArgs];
+  if (commands38[0] !== "remote") {
+    commands38.unshift("remote");
   }
-  return straightThroughStringTask(commands37);
+  return straightThroughStringTask(commands38);
 }
 function removeRemoteTask(remoteName) {
   return straightThroughStringTask(["remote", "remove", remoteName]);
@@ -31592,14 +31592,14 @@ __export2(stash_list_exports, {
 });
 function stashListTask(opt = {}, customArgs) {
   const options2 = parseLogOptions(opt);
-  const commands37 = ["stash", "list", ...options2.commands, ...customArgs];
+  const commands38 = ["stash", "list", ...options2.commands, ...customArgs];
   const parser4 = createListLogSummaryParser(
     options2.splitter,
     options2.fields,
-    logFormatFromCommand(commands37)
+    logFormatFromCommand(commands38)
   );
-  return validateLogFormatConfig(commands37) || {
-    commands: commands37,
+  return validateLogFormatConfig(commands38) || {
+    commands: commands38,
     format: "utf-8",
     parser: parser4
   };
@@ -31627,11 +31627,11 @@ function initSubModuleTask(customArgs) {
   return subModuleTask(["init", ...customArgs]);
 }
 function subModuleTask(customArgs) {
-  const commands37 = [...customArgs];
-  if (commands37[0] !== "submodule") {
-    commands37.unshift("submodule");
+  const commands38 = [...customArgs];
+  if (commands38[0] !== "submodule") {
+    commands38.unshift("submodule");
   }
-  return straightThroughStringTask(commands37);
+  return straightThroughStringTask(commands38);
 }
 function updateSubModuleTask(customArgs) {
   return subModuleTask(["update", ...customArgs]);
@@ -31916,9 +31916,9 @@ var require_git = __commonJS2({
     Git2.prototype.branchLocal = function(then) {
       return this._runTask(branchLocalTask2(), trailingFunctionArgument2(arguments));
     };
-    Git2.prototype.raw = function(commands37) {
-      const createRestCommands = !Array.isArray(commands37);
-      const command = [].slice.call(createRestCommands ? arguments : commands37, 0);
+    Git2.prototype.raw = function(commands38) {
+      const createRestCommands = !Array.isArray(commands38);
+      const command = [].slice.call(createRestCommands ? arguments : commands38, 0);
       for (let i3 = 0; i3 < command.length && createRestCommands; i3++) {
         if (!filterPrimitives2(command[i3])) {
           command.splice(i3, command.length - i3);
@@ -32053,9 +32053,9 @@ var require_git = __commonJS2({
       return this._runTask(task3, trailingFunctionArgument2(arguments));
     };
     Git2.prototype.revparse = function() {
-      const commands37 = ["rev-parse", ...getTrailingOptions2(arguments, true)];
+      const commands38 = ["rev-parse", ...getTrailingOptions2(arguments, true)];
       return this._runTask(
-        straightThroughStringTask2(commands37, true),
+        straightThroughStringTask2(commands38, true),
         trailingFunctionArgument2(arguments)
       );
     };
@@ -34351,8 +34351,8 @@ function normalizePath2(value2) {
   }
   const scoped = parts2.findIndex((part, i3) => part === "@kilocode" && parts2[i3 + 1] === "kilo-indexing");
   if (scoped >= 0) return "@kilocode/kilo-indexing";
-  const workspace89 = parts2.findIndex((part, i3) => part === "packages" && parts2[i3 + 1] === "kilo-indexing");
-  if (workspace89 >= 0) return "@kilocode/kilo-indexing";
+  const workspace90 = parts2.findIndex((part, i3) => part === "packages" && parts2[i3 + 1] === "kilo-indexing");
+  if (workspace90 >= 0) return "@kilocode/kilo-indexing";
   return stem(value2);
 }
 function fromFileUrl(value2) {
@@ -37068,8 +37068,8 @@ function isNotFoundError(error47, tagged = false) {
 
 // src/aks-copilot-provider/handlers/permission-handler.ts
 var CANCELLED = "permission reply cancelled";
-function recoveryDirs(workspace89, dirs, extra = []) {
-  return [.../* @__PURE__ */ new Set([workspace89, ...dirs.values(), ...extra])];
+function recoveryDirs(workspace90, dirs, extra = []) {
+  return [.../* @__PURE__ */ new Set([workspace90, ...dirs.values(), ...extra])];
 }
 async function replyOnce(client2, requestID, directory5, shouldContinue) {
   try {
@@ -43161,8 +43161,8 @@ function resolveSoundID(value2) {
   if (value2 === "system" || value2 === "default" || value2 && ids.has(value2)) return value2;
   return "default";
 }
-async function run2(commands37) {
-  for (const command of commands37) {
+async function run2(commands38) {
+  for (const command of commands38) {
     const ok = await exec(command.cmd, command.args, command.env ? { env: command.env } : {}).then(
       () => true,
       (error47) => {
@@ -45240,8 +45240,8 @@ async function scanFromDisk(dir2, items, namespace) {
       continue;
     }
     const item = await readHistoryItem(root2, id, valid5.data, history.get(id));
-    const workspace89 = item.workspace?.trim();
-    if (!workspace89) {
+    const workspace90 = item.workspace?.trim();
+    if (!workspace90) {
       diagnostics2.push({ id, dir: dir2, reason: "missing-workspace" });
       continue;
     }
@@ -45250,7 +45250,7 @@ async function scanFromDisk(dir2, items, namespace) {
       session: {
         id,
         title: item.task?.trim() || fallbackTitle(id),
-        directory: workspace89,
+        directory: workspace90,
         time: item.ts ?? timestamp(id)
       },
       source: { id, dir: dir2, item, namespace, mtime: valid5.mtime }
@@ -60274,13 +60274,13 @@ async function selectPrevious(count2) {
   await vscode52.commands.executeCommand("workbench.action.terminal.selectToPreviousCommand");
   await selectPrevious(count2 - 1);
 }
-async function getTerminalContents(commands37 = -1, opts) {
+async function getTerminalContents(commands38 = -1, opts) {
   const saved = await vscode52.env.clipboard.readText();
   try {
-    if (commands37 < 0) {
+    if (commands38 < 0) {
       await vscode52.commands.executeCommand("workbench.action.terminal.selectAll");
     } else {
-      await selectPrevious(commands37);
+      await selectPrevious(commands38);
     }
     await vscode52.commands.executeCommand("workbench.action.terminal.copySelection");
     await vscode52.commands.executeCommand("workbench.action.terminal.clearSelection");
@@ -62127,14 +62127,14 @@ var ChatTextAreaAutocomplete = class {
   async handle(message6, sender) {
     const { text: text7, requestId } = message6;
     if (!text7 || !requestId) return;
-    const workspace89 = vscode59.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
-    if (!this.ignore || this.dir !== workspace89) {
+    const workspace90 = vscode59.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
+    if (!this.ignore || this.dir !== workspace90) {
       this.ignore?.dispose();
-      this.ignore = new FileIgnoreController(workspace89);
+      this.ignore = new FileIgnoreController(workspace90);
       await this.ignore.initialize();
-      this.dir = workspace89;
+      this.dir = workspace90;
     }
-    const tracker2 = new VisibleCodeTracker(workspace89, this.ignore);
+    const tracker2 = new VisibleCodeTracker(workspace90, this.ignore);
     const context2 = await tracker2.captureVisibleCode();
     const { suggestion } = await this.getCompletion(text7, context2);
     sender.postMessage({ type: "chatCompletionResult", text: suggestion, requestId });
@@ -69360,169 +69360,41 @@ Object.assign(DiffViewerProvider.prototype, diffViewerMethods);
 
 // src/DocumentViewerProvider.ts
 var vscode70 = __toESM(require("vscode"));
-
-// src/documents/document-reader.ts
-var fs19 = __toESM(require("fs"));
-var path39 = __toESM(require("path"));
-var MAX_TEXT_BYTES = 2e6;
-var MAX_IMAGE_BYTES2 = 5e6;
-function isInsideWorktree(root2, resolved, platform = process.platform) {
-  const fold = platform === "win32" || platform === "darwin";
-  const sep12 = platform === "win32" ? path39.win32.sep : path39.sep;
-  const base4 = fold ? root2.toLowerCase() : root2;
-  const target5 = fold ? resolved.toLowerCase() : resolved;
-  return target5 === base4 || target5.startsWith(base4 + sep12);
-}
-function mime(file4) {
-  const ext = path39.extname(file4).toLowerCase();
-  if (ext === ".png") return "image/png";
-  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
-  if (ext === ".gif") return "image/gif";
-  if (ext === ".webp") return "image/webp";
-  if (ext === ".svg") return "image/svg+xml";
-  return void 0;
-}
-function readDocument(root2, file4) {
-  if (!file4) return { error: "Invalid document path." };
-  try {
-    const base4 = fs19.realpathSync(root2);
-    const target5 = path39.isAbsolute(file4) ? file4 : path39.resolve(root2, file4);
-    const resolved = fs19.realpathSync(target5);
-    if (!isInsideWorktree(base4, resolved)) return { error: "Document is outside the worktree." };
-    const stat8 = fs19.statSync(resolved);
-    if (!stat8.isFile()) return { error: "Document is not a file." };
-    const type = mime(resolved);
-    const limit6 = type ? MAX_IMAGE_BYTES2 : MAX_TEXT_BYTES;
-    if (stat8.size > limit6) return { error: "Document is too large to preview." };
-    const relative9 = path39.relative(base4, resolved).split(path39.sep).join("/");
-    if (type) return { file: relative9, kind: "image", mime: type, data: fs19.readFileSync(resolved).toString("base64") };
-    const content2 = fs19.readFileSync(resolved);
-    if (content2.includes(0)) return { error: "Binary files cannot be previewed." };
-    return { file: relative9, kind: "text", content: content2.toString("utf8") };
-  } catch (error47) {
-    console.error("[aks-copilot New] AgentManagerProvider: Cannot read document:", error47);
-    return { error: "Document could not be read." };
-  }
-}
-
-// src/DocumentViewerProvider.ts
-var DocumentViewerProvider = class _DocumentViewerProvider {
-  constructor(extensionUri, connection, options2) {
+var DocumentViewerProvider = class {
+  constructor(extensionUri) {
     this.extensionUri = extensionUri;
-    this.connection = connection;
-    this.options = options2;
+    void this.extensionUri;
   }
   extensionUri;
-  connection;
-  options;
   static viewType = "aks-copilot.new.DocumentsPanel";
-  panel;
-  pending;
-  contexts = /* @__PURE__ */ new Map();
-  currentKey = "";
-  disposables = [];
   openFromCommand(input) {
-    const contextKey = this.contextKey(input.sessionId, input.directory);
-    this.contexts.set(contextKey, { sessionId: input.sessionId, directory: input.directory });
-    this.currentKey = contextKey;
-    const next = { ...input, contextKey };
-    if (this.panel) {
-      this.panel.reveal(this.panel.viewColumn ?? vscode70.ViewColumn.One);
-      void this.panel.webview.postMessage({ type: "document.open", ...next });
-      return;
+    void this.open(input);
+  }
+  async open(input) {
+    const uri = this.resolve(input);
+    try {
+      const document2 = await vscode70.workspace.openTextDocument(uri);
+      const options2 = { preview: true };
+      if (input.line !== void 0 && input.line > 0) {
+        const column = input.column !== void 0 && input.column > 0 ? input.column - 1 : 0;
+        const position3 = new vscode70.Position(input.line - 1, column);
+        options2.selection = new vscode70.Range(position3, position3);
+      }
+      await vscode70.window.showTextDocument(document2, options2);
+    } catch {
+      await vscode70.commands.executeCommand("vscode.open", uri);
     }
-    this.pending = input;
-    this.createPanel();
+  }
+  resolve(input) {
+    if (input.file.startsWith("file:")) {
+      return vscode70.Uri.parse(input.file);
+    }
+    if (input.directory) {
+      return vscode70.Uri.joinPath(vscode70.Uri.file(input.directory), input.file);
+    }
+    return vscode70.Uri.file(input.file);
   }
   dispose() {
-    this.panel?.dispose();
-    for (const item of this.disposables) item.dispose();
-    this.disposables.length = 0;
-    this.contexts.clear();
-  }
-  contextKey(sessionId, directory5) {
-    return `${sessionId ?? "local"}:${directory5 ?? ""}`;
-  }
-  createPanel() {
-    const panel = vscode70.window.createWebviewPanel(
-      _DocumentViewerProvider.viewType,
-      "Documents",
-      vscode70.ViewColumn.One,
-      {
-        enableScripts: true,
-        retainContextWhenHidden: true,
-        localResourceRoots: [this.extensionUri]
-      }
-    );
-    panel.iconPath = {
-      light: vscode70.Uri.joinPath(this.extensionUri, "assets", "icons", "aks-light.svg"),
-      dark: vscode70.Uri.joinPath(this.extensionUri, "assets", "icons", "aks-dark.svg")
-    };
-    panel.webview.html = this.html(panel.webview);
-    this.panel = panel;
-    this.disposables.push(
-      panel.webview.onDidReceiveMessage((message6) => this.message(message6)),
-      panel.onDidDispose(() => {
-        this.panel = void 0;
-        this.pending = void 0;
-        this.currentKey = "";
-      })
-    );
-  }
-  message(message6) {
-    if (message6.type === "webviewReady") return this.ready();
-    if (message6.type === "document.request") {
-      return this.request(message6);
-    }
-    if (message6.type === "document.sendComments" && Array.isArray(message6.comments)) {
-      this.options.onComments(message6.comments, message6.autoSend === true);
-      return;
-    }
-    if (message6.type === "document.openFile" && typeof message6.file === "string") {
-      const context2 = this.contexts.get(this.currentKey);
-      openRelativeFile(
-        context2?.directory,
-        message6.file,
-        typeof message6.line === "number" ? message6.line : void 0,
-        typeof message6.column === "number" ? message6.column : void 0
-      );
-      return;
-    }
-    if (message6.type === "document.close") this.panel?.dispose();
-  }
-  ready() {
-    if (!this.pending || !this.panel) return;
-    const input = this.pending;
-    this.pending = void 0;
-    void this.panel.webview.postMessage({
-      type: "document.open",
-      ...input,
-      contextKey: this.contextKey(input.sessionId, input.directory)
-    });
-  }
-  request(message6) {
-    const file4 = typeof message6.file === "string" ? message6.file : void 0;
-    const contextKey = typeof message6.contextKey === "string" ? message6.contextKey : void 0;
-    if (!file4 || !contextKey) return;
-    const context2 = this.contexts.get(contextKey);
-    const result2 = context2?.directory ? readDocument(context2.directory, file4) : { error: "The document context is no longer available." };
-    this.panel?.webview.postMessage({
-      type: "document.result",
-      sessionId: context2?.sessionId ?? "",
-      contextKey,
-      requestedFile: file4,
-      ...result2
-    });
-  }
-  html(webview) {
-    return buildWebviewHtml(webview, {
-      scriptUri: webview.asWebviewUri(vscode70.Uri.joinPath(this.extensionUri, "dist", "documents.js")),
-      styleUri: webview.asWebviewUri(vscode70.Uri.joinPath(this.extensionUri, "dist", "documents.css")),
-      iconsBaseUri: webview.asWebviewUri(vscode70.Uri.joinPath(this.extensionUri, "assets", "icons")),
-      workerUri: webview.asWebviewUri(vscode70.Uri.joinPath(this.extensionUri, "dist", "shiki-worker.js")),
-      title: "Documents",
-      port: this.connection.getServerInfo()?.port
-    });
   }
 };
 
@@ -69533,7 +69405,7 @@ var vscode73 = __toESM(require("vscode"));
 var vscode71 = __toESM(require("vscode"));
 
 // src/diff/sources/git-status.ts
-var fs20 = __toESM(require("fs/promises"));
+var fs19 = __toESM(require("fs/promises"));
 async function applyGeneratedAttributes(git4, dir2, entries, cached7 = false) {
   const configured = await gitGeneratedFiles(
     git4,
@@ -69639,16 +69511,16 @@ async function showBlobBytes(git4, dir2, ref, file4) {
 async function readDisk(dir2, file4) {
   const full = resolveInside(dir2, file4);
   if (!full) return "";
-  const lstat9 = await fs20.lstat(full).catch(() => void 0);
+  const lstat9 = await fs19.lstat(full).catch(() => void 0);
   if (!lstat9) return "";
-  if (lstat9.isSymbolicLink()) return fs20.readlink(full).catch(() => "");
+  if (lstat9.isSymbolicLink()) return fs19.readlink(full).catch(() => "");
   if (!lstat9.isFile()) return "";
-  return fs20.readFile(full, "utf-8").catch(() => "");
+  return fs19.readFile(full, "utf-8").catch(() => "");
 }
 async function readDiskBytes(dir2, file4) {
   const full = resolveInside(dir2, file4);
   if (!full) return void 0;
-  const stat8 = await fs20.lstat(full).catch(() => void 0);
+  const stat8 = await fs19.lstat(full).catch(() => void 0);
   if (!stat8?.isFile()) return void 0;
   return readImageFile(full);
 }
@@ -69664,7 +69536,7 @@ async function blobOid(git4, dir2, ref, file4) {
 async function diskStamp(dir2, file4) {
   const full = resolveInside(dir2, file4);
   if (!full) return "missing";
-  const stat8 = await fs20.lstat(full).catch(() => void 0);
+  const stat8 = await fs19.lstat(full).catch(() => void 0);
   if (!stat8) return "missing";
   return `${stat8.size}:${stat8.mtimeMs}`;
 }
@@ -69810,7 +69682,7 @@ async function fileEntry(git4, dir2, file4, log) {
 }
 
 // src/diff/sources/unstaged.ts
-var fs21 = __toESM(require("fs/promises"));
+var fs20 = __toESM(require("fs/promises"));
 var vscode72 = __toESM(require("vscode"));
 var UNSTAGED_SOURCE_ID = "unstaged";
 var UNSTAGED_DESCRIPTOR = {
@@ -69869,7 +69741,7 @@ function createUnstagedDiffSource(opts = {}) {
       if (!file4.trim()) continue;
       const full = resolveInside(dir2, file4);
       if (!full) continue;
-      const stat8 = await fs21.lstat(full).catch(() => void 0);
+      const stat8 = await fs20.lstat(full).catch(() => void 0);
       if (!stat8) continue;
       out2.push({
         file: file4,
@@ -69997,7 +69869,7 @@ async function fileEntry2(git4, dir2, file4, log) {
   }
   const untracked = await git4.execGit(["ls-files", "--others", "--exclude-standard", "--", file4], dir2);
   if (untracked.code !== 0 || !untracked.stdout.split("\n").includes(file4)) return void 0;
-  const stat8 = await fs21.lstat(full).catch(() => void 0);
+  const stat8 = await fs20.lstat(full).catch(() => void 0);
   if (!stat8) {
     log("Unstaged file not found", { file: file4 });
     return void 0;
@@ -73410,7 +73282,7 @@ function localPathOrUriToPath(localPathOrUri) {
 }
 
 // src/services/autocomplete/continuedev/core/autocomplete/context/static-context/tree-sitter-utils.ts
-var fs23 = __toESM(require("fs/promises"));
+var fs22 = __toESM(require("fs/promises"));
 function findEnclosingTypeDeclaration(sourceCode, cursorLine, cursorColumn, ast) {
   const point = { row: cursorLine, column: cursorColumn };
   let node = ast.rootNode.descendantForPosition(point);
@@ -73433,7 +73305,7 @@ function findEnclosingTypeDeclaration(sourceCode, cursorLine, cursorColumn, ast)
   };
 }
 async function extractTopLevelDecls(currentFile) {
-  const ast = await getAst(currentFile, await fs23.readFile(currentFile, "utf8"));
+  const ast = await getAst(currentFile, await fs22.readFile(currentFile, "utf8"));
   if (!ast) {
     throw new Error(`failed to get ast for file ${currentFile}`);
   }
@@ -73482,7 +73354,7 @@ function unwrapToBaseType(node) {
 }
 
 // src/services/autocomplete/continuedev/core/autocomplete/context/static-context/static-context-types.ts
-var fs24 = __toESM(require("fs/promises"));
+var fs23 = __toESM(require("fs/promises"));
 async function extractRelevantTypes(ide, declText, typeName, startLine, currentFile, foundContents) {
   const foundSoFar = /* @__PURE__ */ new Map();
   await extractRelevantTypesHelper(ide, declText, typeName, startLine, foundSoFar, currentFile, foundContents);
@@ -73524,7 +73396,7 @@ async function extractRelevantTypesHelper(ide, declText, typeName, startLine, fo
           if (foundContents.has(tdLocation.filepath)) {
             content2 = foundContents.get(tdLocation.filepath);
           } else {
-            content2 = await fs24.readFile(localPathOrUriToPath(tdLocation.filepath), "utf8");
+            content2 = await fs23.readFile(localPathOrUriToPath(tdLocation.filepath), "utf8");
             foundContents.set(tdLocation.filepath, content2);
           }
           const ast2 = await getAst(tdLocation.filepath, content2);
@@ -73796,7 +73668,7 @@ async function extractRelevantHeadersHelper(originalDeclText, node, targetTypes,
 }
 
 // src/services/autocomplete/continuedev/core/autocomplete/context/static-context/static-context-files.ts
-var fs25 = __toESM(require("fs/promises"));
+var fs24 = __toESM(require("fs/promises"));
 var import_path13 = __toESM(require("path"));
 function insertAtPosition(contents2, cursorPosition, insertText) {
   const lines6 = contents2.split(/\r?\n/);
@@ -73846,7 +73718,7 @@ async function scanDirectoryForTypeScriptFiles(dirPath, tsExtensions) {
   };
   async function scanRecursively(currentPath) {
     try {
-      const entries = await fs25.readdir(currentPath, {
+      const entries = await fs24.readdir(currentPath, {
         withFileTypes: true
       });
       for (const entry of entries) {
@@ -77263,13 +77135,13 @@ function message3(err2) {
 var vscode130 = __toESM(require("vscode"));
 
 // src/services/browser-automation/browser-automation-service.ts
-var path46 = __toESM(require("path"));
+var path45 = __toESM(require("path"));
 var vscode110 = __toESM(require("vscode"));
 
 // src/services/browser-automation/settings.ts
 var os9 = __toESM(require("os"));
-var path43 = __toESM(require("path"));
-var BROWSER_OUTPUT_DIR = path43.join(os9.tmpdir(), "aks-copilot-patchright-mcp");
+var path42 = __toESM(require("path"));
+var BROWSER_OUTPUT_DIR = path42.join(os9.tmpdir(), "aks-copilot-patchright-mcp");
 function browserCommand(input) {
   const command = [process.execPath, input.script];
   if (input.bridge) {
@@ -77286,7 +77158,7 @@ function browserCommand(input) {
 // src/services/browser-automation/detect.ts
 var import_node_fs3 = require("node:fs");
 var os10 = __toESM(require("node:os"));
-var path44 = __toESM(require("node:path"));
+var path43 = __toESM(require("node:path"));
 var LINUX_CANDIDATES = [
   "/usr/bin/vivaldi",
   "/usr/bin/vivaldi-stable",
@@ -77300,29 +77172,29 @@ var MAC_CANDIDATES = [
 ];
 var FLATPAK_APP = "com.vivaldi.Vivaldi";
 function flatpakRoot(home) {
-  return path44.join(home, ".var", "app", FLATPAK_APP);
+  return path43.join(home, ".var", "app", FLATPAK_APP);
 }
 function linuxProfileDir(deps) {
-  const config3 = deps.env.XDG_CONFIG_HOME || path44.join(deps.home, ".config");
-  const native = path44.join(config3, "vivaldi");
+  const config3 = deps.env.XDG_CONFIG_HOME || path43.join(deps.home, ".config");
+  const native = path43.join(config3, "vivaldi");
   if (deps.exists(native)) return native;
-  const flatpak = path44.join(flatpakRoot(deps.home), "config", "vivaldi");
+  const flatpak = path43.join(flatpakRoot(deps.home), "config", "vivaldi");
   if (deps.exists(flatpak)) return flatpak;
   return void 0;
 }
 function macProfileDir(deps) {
-  return path44.join(deps.home, "Library", "Application Support", "Vivaldi");
+  return path43.join(deps.home, "Library", "Application Support", "Vivaldi");
 }
 function windowsProfileDir(deps) {
   const local3 = deps.env.LOCALAPPDATA;
-  return local3 ? path44.join(local3, "Vivaldi", "User Data") : void 0;
+  return local3 ? path43.join(local3, "Vivaldi", "User Data") : void 0;
 }
 function first2(candidates, deps) {
   return candidates.find((file4) => deps.exists(file4));
 }
 function flatpakExecutable(deps) {
   if (deps.platform !== "linux") return void 0;
-  const installed = deps.exists(path44.join(flatpakRoot(deps.home), "current", "active")) || deps.exists("/var/lib/flatpak/app/" + FLATPAK_APP) || deps.exists(path44.join(deps.home, ".local", "share", "flatpak", "app", FLATPAK_APP));
+  const installed = deps.exists(path43.join(flatpakRoot(deps.home), "current", "active")) || deps.exists("/var/lib/flatpak/app/" + FLATPAK_APP) || deps.exists(path43.join(deps.home, ".local", "share", "flatpak", "app", FLATPAK_APP));
   if (!installed) return void 0;
   return deps.which("flatpak") ?? (deps.exists("/usr/bin/flatpak") ? "/usr/bin/flatpak" : void 0);
 }
@@ -77335,7 +77207,7 @@ function detectVivaldi(deps) {
       return {
         executable: flatpak,
         args: ["run", FLATPAK_APP],
-        profileDir: path44.join(flatpakRoot(deps.home), "config", "vivaldi"),
+        profileDir: path43.join(flatpakRoot(deps.home), "config", "vivaldi"),
         source: "flatpak"
       };
     }
@@ -77349,9 +77221,9 @@ function detectVivaldi(deps) {
     const programFiles = deps.env["PROGRAMFILES"];
     const programFilesX86 = deps.env["PROGRAMFILES(X86)"];
     const candidates = [
-      deps.env.LOCALAPPDATA ? path44.join(deps.env.LOCALAPPDATA, "Vivaldi", "Application", "vivaldi.exe") : void 0,
-      programFiles ? path44.join(programFiles, "Vivaldi", "Application", "vivaldi.exe") : void 0,
-      programFilesX86 ? path44.join(programFilesX86, "Vivaldi", "Application", "vivaldi.exe") : void 0
+      deps.env.LOCALAPPDATA ? path43.join(deps.env.LOCALAPPDATA, "Vivaldi", "Application", "vivaldi.exe") : void 0,
+      programFiles ? path43.join(programFiles, "Vivaldi", "Application", "vivaldi.exe") : void 0,
+      programFilesX86 ? path43.join(programFilesX86, "Vivaldi", "Application", "vivaldi.exe") : void 0
     ].filter((file4) => Boolean(file4));
     const executable3 = first2(candidates, deps) ?? deps.which("vivaldi.exe") ?? deps.which("vivaldi");
     return executable3 ? { executable: executable3, profileDir: windowsProfileDir(deps), source: "windows" } : null;
@@ -77396,11 +77268,11 @@ async function probe2(port) {
   }
 }
 function which(name3) {
-  const dirs = (process.env.PATH ?? "").split(path44.delimiter);
+  const dirs = (process.env.PATH ?? "").split(path43.delimiter);
   const extensions11 = process.platform === "win32" ? [".exe", ".cmd", ".bat", ""] : [""];
   for (const dir2 of dirs) {
     for (const extension2 of extensions11) {
-      const candidate = path44.join(dir2, name3 + extension2);
+      const candidate = path43.join(dir2, name3 + extension2);
       if ((0, import_node_fs3.existsSync)(candidate)) return candidate;
     }
   }
@@ -77551,14 +77423,14 @@ var BACKEND_CONFIG_KEYS = [
 
 // src/services/browser-automation/nodriver.ts
 var import_node_fs4 = require("node:fs");
-var path45 = __toESM(require("node:path"));
+var path44 = __toESM(require("node:path"));
 var vscode109 = __toESM(require("vscode"));
 var CONFIG3 = "aks-copilot.new";
 var PYTHON_SETTING = "nodriver.interpreter";
 var CHROME_SETTING = "nodriver.chromePath";
 var PYTHON_ENV = "aks_nodriver_python";
 function nodriverScript(extensionPath, name3) {
-  return path45.join(extensionPath, "vendor", "python", "nodriver_backend", name3);
+  return path44.join(extensionPath, "vendor", "python", "nodriver_backend", name3);
 }
 function nodriverRuntimePresent(extensionPath) {
   return (0, import_node_fs4.existsSync)(nodriverScript(extensionPath, "mcp_automation.py"));
@@ -77571,11 +77443,11 @@ function executable(file4) {
   }
 }
 function which2(name3) {
-  const dirs = (process.env.PATH ?? "").split(path45.delimiter).filter(Boolean);
+  const dirs = (process.env.PATH ?? "").split(path44.delimiter).filter(Boolean);
   const extensions11 = process.platform === "win32" ? [".exe", ".cmd", ".bat", ""] : [""];
   for (const dir2 of dirs) {
     for (const extension2 of extensions11) {
-      const candidate = path45.join(dir2, name3 + extension2);
+      const candidate = path44.join(dir2, name3 + extension2);
       if (executable(candidate)) return candidate;
     }
   }
@@ -77597,7 +77469,7 @@ function nodriverChromePath() {
   return configured || void 0;
 }
 function nodriverProfileDir(globalStoragePath, kind) {
-  return path45.join(globalStoragePath, "nodriver", kind, "profile");
+  return path44.join(globalStoragePath, "nodriver", kind, "profile");
 }
 function nodriverEnvironment(input) {
   const env27 = {
@@ -77768,7 +77640,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
       headless: config3.get("headless", false),
       useSystemChrome: config3.get("useSystemChrome", true),
       bridge: this.bridge(),
-      script: path46.join(this.context.extensionPath, "dist", "browser-mcp.js"),
+      script: path45.join(this.context.extensionPath, "dist", "browser-mcp.js"),
       executable: this.bridge() ? this.vivaldi() : void 0
     });
   }
@@ -79017,7 +78889,7 @@ var vscode112 = __toESM(require("vscode"));
 
 // src/services/browser-automation/cua.ts
 var import_node_fs5 = require("node:fs");
-var path48 = __toESM(require("node:path"));
+var path47 = __toESM(require("node:path"));
 var vscode111 = __toESM(require("vscode"));
 var CUA_CONFIG = "aks-copilot.new.cua";
 var DRIVER_PATH_SETTING = "driverPath";
@@ -79033,18 +78905,18 @@ function executable2(file4) {
   }
 }
 function which3(name3) {
-  const dirs = (process.env.PATH ?? "").split(path48.delimiter).filter(Boolean);
+  const dirs = (process.env.PATH ?? "").split(path47.delimiter).filter(Boolean);
   const extensions11 = process.platform === "win32" ? [".exe", ".cmd", ".bat", ""] : [""];
   for (const dir2 of dirs) {
     for (const extension2 of extensions11) {
-      const candidate = path48.join(dir2, name3 + extension2);
+      const candidate = path47.join(dir2, name3 + extension2);
       if (executable2(candidate)) return candidate;
     }
   }
   return void 0;
 }
 function bundledDriver(extensionPath) {
-  return path48.join(extensionPath, "bin", process.platform === "win32" ? "cua-driver.exe" : "cua-driver");
+  return path47.join(extensionPath, "bin", process.platform === "win32" ? "cua-driver.exe" : "cua-driver");
 }
 function cuaDriverPath(extensionPath) {
   const configured = vscode111.workspace.getConfiguration(CUA_CONFIG).get(DRIVER_PATH_SETTING, "").trim();
@@ -79066,10 +78938,10 @@ function cuaCommand(driver) {
 }
 function cuaEnvironment(context2) {
   const config3 = vscode111.workspace.getConfiguration(CUA_CONFIG);
-  const home = path48.join(context2.globalStorageUri.fsPath, "cua");
+  const home = path47.join(context2.globalStorageUri.fsPath, "cua");
   const env27 = {
     CUA_DRIVER_HOME: home,
-    CUA_DRIVER_BROWSER_PROFILE_ROOT: path48.join(home, "browser-profiles"),
+    CUA_DRIVER_BROWSER_PROFILE_ROOT: path47.join(home, "browser-profiles"),
     CUA_DRIVER_PERMISSION_MODE: config3.get(PERMISSION_MODE_SETTING, "standard"),
     CUA_DRIVER_RS_TELEMETRY_ENABLED: config3.get(TELEMETRY_SETTING, false) ? "1" : "0",
     PYTHONUNBUFFERED: "1"
@@ -79273,7 +79145,7 @@ var CuaDriverService = class _CuaDriverService {
 };
 
 // src/services/browser-search/service.ts
-var path49 = __toESM(require("node:path"));
+var path48 = __toESM(require("node:path"));
 var vscode113 = __toESM(require("vscode"));
 
 // src/services/browser-search/overlay.ts
@@ -79405,7 +79277,7 @@ var BrowserSearchService = class _BrowserSearchService {
       if (!python) throw missingPythonError();
       return [python, nodriverScript(this.context.extensionPath, "mcp_search.py")];
     }
-    const script = path49.join(this.context.extensionPath, "dist", "browser-search-mcp.js");
+    const script = path48.join(this.context.extensionPath, "dist", "browser-search-mcp.js");
     return [process.execPath, script];
   }
   environment() {
@@ -79653,7 +79525,7 @@ async function aks_copilot_reply_to_confirmations(client2, replies) {
 }
 
 // src/chat/aks-copilot-edits.ts
-var path50 = __toESM(require("node:path"));
+var path49 = __toESM(require("node:path"));
 var vscode114 = __toESM(require("vscode"));
 var PATCH_HEADERS = ["*** Add File:", "*** Delete File:", "*** Update File:", "*** Move to:"];
 function aks_copilot_create_pending_edits() {
@@ -79691,7 +79563,7 @@ function aks_copilot_edit_targets(part) {
   return [];
 }
 function to_uri(file4, directory5) {
-  return vscode114.Uri.file(path50.isAbsolute(file4) ? file4 : path50.join(directory5, file4));
+  return vscode114.Uri.file(path49.isAbsolute(file4) ? file4 : path49.join(directory5, file4));
 }
 function part_key(part) {
   return part.callID ?? part.id;
@@ -79825,8 +79697,8 @@ function aks_copilot_reference_parts(request4) {
     if (!uri || uri.scheme !== "file") {
       continue;
     }
-    const workspace89 = vscode115.workspace.getWorkspaceFolder(uri);
-    if (!workspace89) {
+    const workspace90 = vscode115.workspace.getWorkspaceFolder(uri);
+    if (!workspace90) {
       continue;
     }
     parts2.push({
@@ -81931,8 +81803,8 @@ function createNotebookBridge(connection) {
 Object.assign(NotebookBridge.prototype, bridgeRequestMethods);
 
 // src/util/spotlight.ts
-var fs27 = __toESM(require("fs"));
-var path53 = __toESM(require("path"));
+var fs26 = __toESM(require("fs"));
+var path52 = __toESM(require("path"));
 
 // ../../reference-extensions/kilocode/packages/core/src/kilocode/spotlight.ts
 function exists4(err2) {
@@ -81948,20 +81820,20 @@ function message4(err2) {
 var marker = ".metadata_never_index";
 async function markNoIndex(dir2, log) {
   if (process.platform !== "darwin") return;
-  const file4 = path53.join(dir2, marker);
-  await fs27.promises.writeFile(file4, "", { flag: "wx" }).catch((err2) => {
+  const file4 = path52.join(dir2, marker);
+  await fs26.promises.writeFile(file4, "", { flag: "wx" }).catch((err2) => {
     if (exists4(err2)) return;
     log(`Warning: Failed to mark ${dir2} as Spotlight-excluded: ${message4(err2)}`);
   });
 }
 async function directory(dir2) {
-  return fs27.promises.stat(dir2).then((stat8) => stat8.isDirectory()).catch(() => false);
+  return fs26.promises.stat(dir2).then((stat8) => stat8.isDirectory()).catch(() => false);
 }
 function parent(dir2) {
-  const parts2 = path53.resolve(dir2).split(path53.sep);
+  const parts2 = path52.resolve(dir2).split(path52.sep);
   for (let i3 = 0; i3 < parts2.length - 1; i3++) {
     const hidden = parts2[i3] === ".kilo" || parts2[i3] === ".aks-copilot";
-    if (hidden && parts2[i3 + 1] === "worktrees") return parts2.slice(0, i3 + 2).join(path53.sep) || path53.sep;
+    if (hidden && parts2[i3 + 1] === "worktrees") return parts2.slice(0, i3 + 2).join(path52.sep) || path52.sep;
   }
   return void 0;
 }
@@ -81969,7 +81841,7 @@ async function markWorkspace(root2, log) {
   const ancestor2 = parent(root2);
   if (ancestor2) await markNoIndex(ancestor2, log);
   for (const name3 of [".kilo", ".aks-copilot"]) {
-    const dir2 = path53.join(root2, name3, "worktrees");
+    const dir2 = path52.join(root2, name3, "worktrees");
     if (await directory(dir2)) await markNoIndex(dir2, log);
   }
 }
@@ -82084,8 +81956,8 @@ var fs50 = __toESM(require("fs"));
 var path77 = __toESM(require("path"));
 
 // src/agent-manager/worktree-file-path.ts
-var fs28 = __toESM(require("fs"));
-var path54 = __toESM(require("path"));
+var fs27 = __toESM(require("fs"));
+var path53 = __toESM(require("path"));
 function resolveWorktreeFile(state, id, file4, root2) {
   if (isAbsolutePath(file4)) return file4;
   if (!state) return;
@@ -82094,9 +81966,9 @@ function resolveWorktreeFile(state, id, file4, root2) {
   const base4 = worktree2?.path ?? (session?.worktreeId ? state.getWorktree(session.worktreeId)?.path : root2);
   if (!base4) return;
   try {
-    const dir2 = fs28.realpathSync(base4);
-    const resolved = fs28.realpathSync(path54.resolve(base4, file4));
-    if (resolved !== dir2 && !resolved.startsWith(dir2 + path54.sep)) return;
+    const dir2 = fs27.realpathSync(base4);
+    const resolved = fs27.realpathSync(path53.resolve(base4, file4));
+    if (resolved !== dir2 && !resolved.startsWith(dir2 + path53.sep)) return;
     return resolved;
   } catch (err2) {
     console.error("[aks-copilot New] AgentManagerProvider: Cannot resolve file path:", err2);
@@ -82142,7 +82014,7 @@ async function revealManagedSession(sessionId, contexts, deps) {
 
 // src/agent-manager/git-transfer.ts
 var nodePath3 = __toESM(require("path"));
-var fs29 = __toESM(require("fs/promises"));
+var fs28 = __toESM(require("fs/promises"));
 var cp = __toESM(require("child_process"));
 var MAX_FILE = 10 * 1024 * 1024;
 function git(args3, cwd, stdin, binary4 = "git") {
@@ -82194,12 +82066,12 @@ async function capture2(cwd, log, binary4 = "git") {
   for (const rel of untrackedRaw) {
     const full = nodePath3.resolve(cwd, rel);
     try {
-      const stat8 = await fs29.stat(full);
+      const stat8 = await fs28.stat(full);
       if (stat8.size > MAX_FILE) {
         log(`Skipping untracked file ${rel}: ${(stat8.size / 1024 / 1024).toFixed(1)} MB exceeds limit`);
         continue;
       }
-      const content2 = await fs29.readFile(full);
+      const content2 = await fs28.readFile(full);
       untracked.push({ path: rel, content: content2 });
     } catch (err2) {
       log(`Failed to read untracked file ${rel}:`, err2);
@@ -82231,8 +82103,8 @@ async function apply2(snapshot2, target5, log, binary4 = "git") {
   for (const file4 of snapshot2.untracked) {
     const full = nodePath3.resolve(target5, file4.path);
     try {
-      await fs29.mkdir(nodePath3.dirname(full), { recursive: true });
-      await fs29.writeFile(full, file4.content);
+      await fs28.mkdir(nodePath3.dirname(full), { recursive: true });
+      await fs28.writeFile(full, file4.content);
     } catch (err2) {
       log(`Failed to write untracked file ${file4.path}:`, err2);
     }
@@ -82438,7 +82310,7 @@ function show3(host, text7) {
 }
 
 // src/agent-manager/project/init.ts
-var fs31 = __toESM(require("fs"));
+var fs30 = __toESM(require("fs"));
 
 // src/agent-manager/state-recovery.ts
 function restoreWorktrees(state, infos) {
@@ -82468,9 +82340,9 @@ function restoreWorktrees(state, infos) {
 }
 
 // src/agent-manager/worktree-reconcile.ts
-var path55 = __toESM(require("path"));
-function resolve21(root2, target5) {
-  return path55.isAbsolute(target5) ? target5 : path55.join(root2, target5);
+var path54 = __toESM(require("path"));
+function resolve20(root2, target5) {
+  return path54.isAbsolute(target5) ? target5 : path54.join(root2, target5);
 }
 function degraded(rows, sessions) {
   return rows.map((row2) => ({
@@ -82491,7 +82363,7 @@ async function reconcileWorktrees(deps) {
   const entries = [];
   const claimed = /* @__PURE__ */ new Set();
   for (const row2 of rows) {
-    const abs = resolve21(deps.root, row2.path);
+    const abs = resolve20(deps.root, row2.path);
     claimed.add(pathKey(abs));
     const present = await deps.exists(abs);
     const health = await (async () => {
@@ -82512,7 +82384,7 @@ async function reconcileWorktrees(deps) {
   }
   const candidates = [];
   for (const name3 of await deps.dirs()) {
-    const abs = path55.join(deps.dir, name3);
+    const abs = path54.join(deps.dir, name3);
     const key6 = pathKey(abs);
     if (claimed.has(key6) || registered.has(key6)) continue;
     candidates.push(abs);
@@ -82522,7 +82394,7 @@ async function reconcileWorktrees(deps) {
   if (!current) deps.log("worktree health: could not re-check git worktrees, reporting no orphans");
   for (const abs of candidates) {
     if (!current || current.has(pathKey(abs))) continue;
-    const kind = await deps.exists(path55.join(abs, ".git")) ? "broken" : "leftover";
+    const kind = await deps.exists(path54.join(abs, ".git")) ? "broken" : "leftover";
     orphans.push({ path: abs, kind });
   }
   if (orphans.length > 0) {
@@ -82545,21 +82417,21 @@ function summarize5(report2) {
 }
 
 // src/agent-manager/orphans/size.ts
-var fs30 = __toESM(require("fs"));
-var path56 = __toESM(require("path"));
+var fs29 = __toESM(require("fs"));
+var path55 = __toESM(require("path"));
 async function readInto(dir2, pending3, signal) {
   let total = 0;
-  const entries = await fs30.promises.opendir(dir2);
+  const entries = await fs29.promises.opendir(dir2);
   for await (const entry of entries) {
     if (signal?.aborted) break;
     if (entry.isSymbolicLink()) continue;
-    const full = path56.join(dir2, entry.name);
+    const full = path55.join(dir2, entry.name);
     if (entry.isDirectory()) {
       pending3.push(full);
       continue;
     }
     if (!entry.isFile()) continue;
-    const stat8 = await fs30.promises.lstat(full).catch(() => void 0);
+    const stat8 = await fs29.promises.lstat(full).catch(() => void 0);
     if (stat8) total += stat8.size;
   }
   return total;
@@ -82723,7 +82595,7 @@ async function reconcileProject(ctx, log) {
     sessions: (id) => state.getSessions(id).length,
     registered: () => manager.registeredPaths(),
     dirs: () => manager.worktreeDirs(),
-    exists: (target5) => fs31.promises.access(target5).then(
+    exists: (target5) => fs30.promises.access(target5).then(
       () => true,
       () => false
     ),
@@ -83025,9 +82897,9 @@ var OrchestrationError = class extends Error {
 };
 
 // src/agent-manager/orchestration-domain/shared.ts
-var fs32 = __toESM(require("fs"));
+var fs31 = __toESM(require("fs"));
 async function canonical(value2) {
-  return fs32.promises.realpath(value2).catch(() => value2);
+  return fs31.promises.realpath(value2).catch(() => value2);
 }
 async function sameManagedDirectory(a, b3) {
   const [left, right] = await Promise.all([canonical(a), canonical(b3)]);
@@ -83089,7 +82961,7 @@ function truncate(value2, max) {
 }
 
 // src/agent-manager/orchestration-domain/session-ops.ts
-var fs33 = __toESM(require("fs"));
+var fs32 = __toESM(require("fs"));
 async function locate2(input) {
   const managed = input.state.getSession(input.sessionID) ?? input.managed;
   if (managed && managed.id !== input.sessionID)
@@ -83097,7 +82969,7 @@ async function locate2(input) {
   const dir2 = input.directory ?? (managed ? directory2(input.root, input.state, managed) : void 0);
   if (!managed && !input.directory)
     throw new OrchestrationError("unknown_session", "The session is not managed by this Agent Manager workspace");
-  if (!dir2 || !await fs33.promises.access(dir2).then(
+  if (!dir2 || !await fs32.promises.access(dir2).then(
     () => true,
     () => false
   )) {
@@ -83448,22 +83320,22 @@ async function handleBaseUpdate(msg, ctx, host, push = false) {
 }
 
 // src/agent-manager/project/onboarding.ts
-var path59 = __toESM(require("node:path"));
+var path58 = __toESM(require("node:path"));
 
 // src/agent-manager/home-workspace.ts
 var import_node_os3 = require("node:os");
-var path57 = __toESM(require("node:path"));
+var path56 = __toESM(require("node:path"));
 function isRestrictedRoot(dir2) {
   if (!dir2) return false;
   const resolved = canonicalizePath(dir2);
-  const root2 = path57.parse(resolved).root;
+  const root2 = path56.parse(resolved).root;
   const same = (a, b3) => process.platform === "darwin" || process.platform === "win32" ? a.toLowerCase() === b3.toLowerCase() : a === b3;
   return same(resolved, canonicalizePath((0, import_node_os3.homedir)())) || same(resolved, root2);
 }
 
 // src/agent-manager/project/prepare.ts
-var fs34 = __toESM(require("node:fs/promises"));
-var path58 = __toESM(require("node:path"));
+var fs33 = __toESM(require("node:fs/promises"));
+var path57 = __toESM(require("node:path"));
 
 // src/agent-manager/git-errors.ts
 var MISSING_GIT = "Git is not installed or not found in PATH. Please install Git (https://git-scm.com) and restart VS Code.";
@@ -83516,15 +83388,15 @@ function runner(git4) {
   };
 }
 async function directory3(dir2) {
-  const real = await fs34.realpath(dir2);
-  if (!(await fs34.stat(real)).isDirectory()) throw new Error(`Not a directory: ${dir2}`);
-  return real === path58.parse(real).root ? real : canonicalizePath(real);
+  const real = await fs33.realpath(dir2);
+  if (!(await fs33.stat(real)).isDirectory()) throw new Error(`Not a directory: ${dir2}`);
+  return real === path57.parse(real).root ? real : canonicalizePath(real);
 }
 function target3(dir2) {
   if (isRestrictedRoot(dir2)) throw new Error(`Cannot initialize a project in a home folder or filesystem root: ${dir2}`);
 }
 async function exists5(file4) {
-  return fs34.lstat(file4).then(
+  return fs33.lstat(file4).then(
     () => true,
     (err2) => {
       if (err2.code === "ENOENT") return false;
@@ -83544,11 +83416,11 @@ async function inspect5(dir2, git4) {
       if (/\bENOENT\b/.test(result2.stderr)) throw new Error(MISSING_GIT);
       throw new Error(result2.stderr.trim() || `Cannot inspect Git repository: ${real}`);
     }
-    for (let parent2 = real; ; parent2 = path58.dirname(parent2)) {
-      if (path58.basename(parent2).toLowerCase() === ".git" || await exists5(path58.join(parent2, ".git")) || await exists5(path58.join(parent2, "HEAD")) && await exists5(path58.join(parent2, "objects"))) {
+    for (let parent2 = real; ; parent2 = path57.dirname(parent2)) {
+      if (path57.basename(parent2).toLowerCase() === ".git" || await exists5(path57.join(parent2, ".git")) || await exists5(path57.join(parent2, "HEAD")) && await exists5(path57.join(parent2, "objects"))) {
         throw new Error(`Cannot initialize a folder with existing or broken Git metadata: ${parent2}`);
       }
-      if (path58.dirname(parent2) === parent2) break;
+      if (path57.dirname(parent2) === parent2) break;
     }
     return { root: void 0, empty: true };
   }
@@ -83586,14 +83458,14 @@ async function initialize(dir2, git4) {
 async function create(parent2, name3, git4) {
   if (!validName(name3)) throw new Error("Invalid project folder name");
   const real = await directory3(parent2);
-  const dir2 = path58.join(real, name3);
+  const dir2 = path57.join(real, name3);
   target3(dir2);
   if ((await inspect5(real, git4)).root) throw new Error(`Cannot create a nested Git repository: ${dir2}`);
   try {
-    await fs34.mkdir(dir2);
+    await fs33.mkdir(dir2);
   } catch (err2) {
     if (err2?.code !== "EEXIST") throw err2;
-    const stats = await fs34.stat(dir2).catch(() => void 0);
+    const stats = await fs33.stat(dir2).catch(() => void 0);
     if (!stats?.isDirectory()) throw err2;
     return { root: await directory3(dir2), created: false };
   }
@@ -83717,7 +83589,7 @@ function trusted(deps) {
 async function defaultParent(primary, git4) {
   if (!primary) return void 0;
   const root2 = await resolveProjectRoot(primary, runner(git4));
-  return path59.dirname(root2 ?? primary);
+  return path58.dirname(root2 ?? primary);
 }
 async function identify(root2, deps) {
   const host = deps.host;
@@ -83748,7 +83620,7 @@ async function prepareTarget(dir2, kind, deps, created = false) {
   const host = deps.host;
   try {
     const state = await inspect5(dir2, deps.git);
-    if (isRestrictedRoot(state.root ?? (canonicalizePath(dir2) || path59.parse(dir2).root))) {
+    if (isRestrictedRoot(state.root ?? (canonicalizePath(dir2) || path58.parse(dir2).root))) {
       throw new Error("Select a project folder, not your home folder or a filesystem root.");
     }
     if (state.root && !state.empty) return state.root;
@@ -83787,7 +83659,7 @@ async function onboard(deps) {
 async function cloneProject(url3, parent2, deps) {
   trusted(deps);
   const name3 = repoName(url3);
-  const candidate = name3 ? path59.join(parent2, name3) : void 0;
+  const candidate = name3 ? path58.join(parent2, name3) : void 0;
   if (candidate && deps.registered(candidate)) return candidate;
   const dir2 = await deps.host.cloneRepository(url3, parent2);
   if (!dir2 || !deps.enabled()) return;
@@ -84286,15 +84158,15 @@ function createSetupScriptTask(input) {
 }
 
 // src/agent-manager/env-copy.ts
-var fs35 = __toESM(require("node:fs"));
+var fs34 = __toESM(require("node:fs"));
 var import_node_fs6 = require("node:fs");
-var path60 = __toESM(require("node:path"));
+var path59 = __toESM(require("node:path"));
 function isEnvFile(name3) {
   return name3 === ".env" || name3.startsWith(".env.");
 }
 function listEnvFiles(dir2) {
   try {
-    const entries = fs35.readdirSync(dir2, { withFileTypes: true });
+    const entries = fs34.readdirSync(dir2, { withFileTypes: true });
     return entries.filter((e2) => e2.isFile() && isEnvFile(e2.name)).map((e2) => e2.name);
   } catch {
     return [];
@@ -84309,10 +84181,10 @@ async function copyEnvFiles(repoPath, worktreePath, log = () => {
   }
   const result2 = { copied: [], skipped: [] };
   for (const name3 of names4) {
-    const src = path60.join(repoPath, name3);
-    const dst = path60.join(worktreePath, name3);
+    const src = path59.join(repoPath, name3);
+    const dst = path59.join(worktreePath, name3);
     try {
-      await fs35.promises.copyFile(src, dst, import_node_fs6.constants.COPYFILE_EXCL);
+      await fs34.promises.copyFile(src, dst, import_node_fs6.constants.COPYFILE_EXCL);
       log(`Copied ${name3}`);
       result2.copied.push(name3);
     } catch (err2) {
@@ -85387,12 +85259,12 @@ function watchTerminalFont(callback) {
 }
 
 // src/agent-manager/run/controller.ts
-var fs37 = __toESM(require("node:fs"));
-var path63 = __toESM(require("node:path"));
-
-// src/agent-manager/run/service.ts
 var fs36 = __toESM(require("node:fs"));
 var path62 = __toESM(require("node:path"));
+
+// src/agent-manager/run/service.ts
+var fs35 = __toESM(require("node:fs"));
+var path61 = __toESM(require("node:path"));
 var RUN_SCRIPT_FILENAME = "run-script";
 var RUN_SCRIPT_SHELL_FILENAME = "run-script.sh";
 var RUN_SCRIPT_POWERSHELL_FILENAME = "run-script.ps1";
@@ -85426,12 +85298,12 @@ var TEMPLATE_POWERSHELL = `# Run script for Agent Manager.
 `;
 function validated(file4, dir2) {
   try {
-    const lstat9 = fs36.lstatSync(file4);
+    const lstat9 = fs35.lstatSync(file4);
     if (lstat9.isSymbolicLink()) {
-      const real = fs36.realpathSync(file4);
-      const expected = fs36.realpathSync(dir2);
-      if (!real.startsWith(expected + path62.sep)) return false;
-      const target5 = fs36.statSync(real);
+      const real = fs35.realpathSync(file4);
+      const expected = fs35.realpathSync(dir2);
+      if (!real.startsWith(expected + path61.sep)) return false;
+      const target5 = fs35.statSync(real);
       return target5.isFile();
     }
     return lstat9.isFile();
@@ -85460,12 +85332,12 @@ function buildRunTaskCommand(script) {
 var RunScriptService = class {
   dir;
   constructor(root2) {
-    this.dir = path62.join(root2, KILO_DIR);
+    this.dir = path61.join(root2, KILO_DIR);
   }
   resolveScript(platform = process.platform) {
     for (const candidate of this.candidates(platform)) {
       if (!ALLOWED.has(candidate.name)) continue;
-      const file4 = path62.join(this.dir, candidate.name);
+      const file4 = path61.join(this.dir, candidate.name);
       if (!validated(file4, this.dir)) continue;
       return { path: file4, kind: candidate.kind };
     }
@@ -85478,17 +85350,17 @@ var RunScriptService = class {
     return { ...script, command: cmd.command, args: cmd.args };
   }
   getScriptPath(platform = process.platform) {
-    return this.resolveScript(platform)?.path ?? path62.join(this.dir, this.defaultCandidate(platform).name);
+    return this.resolveScript(platform)?.path ?? path61.join(this.dir, this.defaultCandidate(platform).name);
   }
   hasScript(platform = process.platform) {
     return this.resolveScript(platform) !== void 0;
   }
   async createDefaultScript(platform = process.platform) {
-    if (!fs36.existsSync(this.dir)) await fs36.promises.mkdir(this.dir, { recursive: true });
+    if (!fs35.existsSync(this.dir)) await fs35.promises.mkdir(this.dir, { recursive: true });
     const script = this.defaultCandidate(platform);
-    const file4 = path62.join(this.dir, script.name);
-    if (fs36.existsSync(file4)) return;
-    await fs36.promises.writeFile(file4, this.template(script.kind), { encoding: "utf-8", mode: 420 });
+    const file4 = path61.join(this.dir, script.name);
+    if (fs35.existsSync(file4)) return;
+    await fs35.promises.writeFile(file4, this.template(script.kind), { encoding: "utf-8", mode: 420 });
   }
   candidates(platform) {
     if (platform === "win32") {
@@ -85557,12 +85429,12 @@ var RunController = class {
       return;
     }
     const cwd = local3 ? root2 : worktree2.path;
-    if (!cwd || !path63.isAbsolute(cwd)) {
+    if (!cwd || !path62.isAbsolute(cwd)) {
       this.opts.error("Invalid working directory");
       return;
     }
     try {
-      if (!fs37.statSync(cwd).isDirectory()) {
+      if (!fs36.statSync(cwd).isDirectory()) {
         this.opts.error("Working directory is not a directory");
         return;
       }
@@ -88122,22 +87994,22 @@ var WorktreeImporter = class {
 };
 
 // src/agent-manager/project/contexts.ts
-var fs46 = __toESM(require("fs"));
-var path74 = __toESM(require("path"));
+var fs45 = __toESM(require("fs"));
+var path73 = __toESM(require("path"));
 
 // src/agent-manager/project/context.ts
-var fs45 = __toESM(require("fs"));
+var fs44 = __toESM(require("fs"));
 
 // src/agent-manager/WorktreeManager.ts
-var path72 = __toESM(require("path"));
+var path71 = __toESM(require("path"));
 
 // src/agent-manager/worktree-pool.ts
-var path66 = __toESM(require("path"));
-var fs39 = __toESM(require("fs"));
+var path65 = __toESM(require("path"));
+var fs38 = __toESM(require("fs"));
 
 // src/agent-manager/worktree-pool/runtime.ts
-var fs38 = __toESM(require("fs"));
-var path65 = __toESM(require("path"));
+var fs37 = __toESM(require("fs"));
+var path64 = __toESM(require("path"));
 
 // src/agent-manager/worktree-pool/types.ts
 var METADATA_FILE = "aks-copilot-agent-manager-metadata.json";
@@ -88170,33 +88042,33 @@ var WorktreePoolRuntime = class {
   }
   /** Resolve symlinked temp paths (macOS /var) before comparing worktree paths. */
   async canonical(target5) {
-    return fs38.promises.realpath(target5).catch(() => normalizePath(target5));
+    return fs37.promises.realpath(target5).catch(() => normalizePath(target5));
   }
   async dirNames() {
-    if (!fs38.existsSync(this.deps.dir)) return [];
-    const entries = await fs38.promises.readdir(this.deps.dir, { withFileTypes: true });
+    if (!fs37.existsSync(this.deps.dir)) return [];
+    const entries = await fs37.promises.readdir(this.deps.dir, { withFileTypes: true });
     return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
   }
   async metaPath(wtPath) {
     const dir2 = await this.attemptValue(() => this.deps.gitdir(wtPath), `resolve gitdir ${wtPath}`);
-    return dir2 ? path65.join(dir2, METADATA_FILE) : void 0;
+    return dir2 ? path64.join(dir2, METADATA_FILE) : void 0;
   }
   async writeMeta(wtPath, meta) {
     const file4 = await this.metaPath(wtPath);
     if (!file4) return;
-    await fs38.promises.writeFile(file4, JSON.stringify(meta), "utf-8");
+    await fs37.promises.writeFile(file4, JSON.stringify(meta), "utf-8");
   }
   async clearMeta(wtPath) {
     const file4 = await this.metaPath(wtPath);
     if (!file4) return;
-    await fs38.promises.writeFile(file4, "{}", "utf-8");
+    await fs37.promises.writeFile(file4, "{}", "utf-8");
   }
   async readMeta(wtPath) {
     return this.readMetaFile(await this.metaPath(wtPath));
   }
   async readMetaFile(file4) {
     if (!file4) return void 0;
-    const content2 = await fs38.promises.readFile(file4, "utf-8").catch((e2) => {
+    const content2 = await fs37.promises.readFile(file4, "utf-8").catch((e2) => {
       if (e2.code !== "ENOENT") this.deps.log(`worktree pool: read metadata ${file4}: ${e2}`);
       return void 0;
     });
@@ -88224,8 +88096,8 @@ var WorktreePoolRuntime = class {
     await this.raw(["worktree", "remove", "--force", "--force", wtPath]).catch((e2) => {
       this.deps.log(`worktree pool: remove failed for ${wtPath}: ${e2}`);
     });
-    if (fs38.existsSync(wtPath)) {
-      await fs38.promises.rm(wtPath, { recursive: true, force: true }).catch((e2) => {
+    if (fs37.existsSync(wtPath)) {
+      await fs37.promises.rm(wtPath, { recursive: true, force: true }).catch((e2) => {
         this.deps.log(`worktree pool: rm failed for ${wtPath}: ${e2}`);
       });
     }
@@ -88306,7 +88178,7 @@ var WorktreePool = class extends WorktreePoolRuntime {
   }
   async fill(point, oid2) {
     if (this.size() <= 0) return;
-    await fs39.promises.mkdir(this.deps.dir, { recursive: true });
+    await fs38.promises.mkdir(this.deps.dir, { recursive: true });
     await this.prune();
     await this.retarget(point, oid2);
     const missing4 = this.size() - this.slots.length;
@@ -88315,13 +88187,13 @@ var WorktreePool = class extends WorktreePoolRuntime {
     for (let i3 = 0; i3 < missing4; i3++) {
       const slot = await this.build(point, oid2, names4);
       if (!slot) continue;
-      names4.push(path66.basename(slot.path));
+      names4.push(path65.basename(slot.path));
       this.slots.push(slot);
     }
   }
   async build(point, oid2, names4) {
     const name3 = generateBranchName("pool", names4);
-    const slotPath = path66.join(this.deps.dir, name3);
+    const slotPath = path65.join(this.deps.dir, name3);
     const ok = await this.attempt(async () => {
       await this.raw(["worktree", "add", "--detach", slotPath, oid2]);
       await this.writeMeta(slotPath, { pooled: true, owner: process.pid, baseRef: point.ref, baseOid: oid2 });
@@ -88347,7 +88219,7 @@ var WorktreePool = class extends WorktreePoolRuntime {
   }
   async take(slot, requested, oid2, exact, auto) {
     const git4 = this.deps.client(slot.path);
-    const name3 = path66.basename(slot.path);
+    const name3 = path65.basename(slot.path);
     const own2 = auto && name3 !== requested;
     const make = (branch3) => exact ? this.attempt(() => git4.raw(["branch", branch3, "HEAD"]), `branch ${branch3}`) : this.attempt(() => git4.raw(["checkout", "-b", branch3, oid2]), `checkout ${branch3}`);
     const first3 = own2 && await make(name3);
@@ -88388,12 +88260,12 @@ var WorktreePool = class extends WorktreePoolRuntime {
     return ok === true;
   }
   async adopt() {
-    if (!fs39.existsSync(this.deps.dir)) return;
+    if (!fs38.existsSync(this.deps.dir)) return;
     const known2 = new Set(this.slots.map((slot) => normalizePath(slot.path)));
-    const entries = await fs39.promises.readdir(this.deps.dir, { withFileTypes: true });
+    const entries = await fs38.promises.readdir(this.deps.dir, { withFileTypes: true });
     for (const entry of entries) {
       if (!entry.isDirectory() || entry.name.startsWith(".aks-copilot-delete-")) continue;
-      const slotPath = path66.join(this.deps.dir, entry.name);
+      const slotPath = path65.join(this.deps.dir, entry.name);
       if (known2.has(normalizePath(slotPath))) continue;
       const meta = await this.readMeta(slotPath);
       if (!meta?.pooled) continue;
@@ -88457,7 +88329,7 @@ var WorktreePool = class extends WorktreePoolRuntime {
     this.slots = alive2;
   }
   async registered(wtPath) {
-    if (!fs39.existsSync(path66.join(wtPath, ".git"))) return false;
+    if (!fs38.existsSync(path65.join(wtPath, ".git"))) return false;
     const raw2 = await this.raw(["worktree", "list", "--porcelain"]).catch((e2) => {
       this.deps.log(`worktree pool: worktree list failed: ${e2}`);
       return "";
@@ -88475,7 +88347,7 @@ var WorktreePool = class extends WorktreePoolRuntime {
 };
 
 // src/agent-manager/worktree-manager/creation.ts
-var path71 = __toESM(require("path"));
+var path70 = __toESM(require("path"));
 
 // src/agent-manager/worktree-manager/shared.ts
 var import_crypto9 = require("crypto");
@@ -88504,20 +88376,20 @@ var FETCH_CACHE_TTL = 6e4;
 var LFS_PROBE_TTL = 3e5;
 
 // src/agent-manager/worktree-manager/ops.ts
-var path70 = __toESM(require("path"));
-var fs43 = __toESM(require("fs"));
-
-// src/agent-manager/worktree-manager/scan.ts
 var path69 = __toESM(require("path"));
 var fs42 = __toESM(require("fs"));
 
-// src/agent-manager/worktree-manager/git.ts
-var fs41 = __toESM(require("fs"));
+// src/agent-manager/worktree-manager/scan.ts
 var path68 = __toESM(require("path"));
+var fs41 = __toESM(require("fs"));
 
-// src/agent-manager/worktree-manager/base.ts
+// src/agent-manager/worktree-manager/git.ts
 var fs40 = __toESM(require("fs"));
 var path67 = __toESM(require("path"));
+
+// src/agent-manager/worktree-manager/base.ts
+var fs39 = __toESM(require("fs"));
+var path66 = __toESM(require("path"));
 var import_crypto10 = require("crypto");
 var WorktreeManagerBase = class {
   migrated = false;
@@ -88579,8 +88451,8 @@ var WorktreeManagerBase = class {
   // Helpers
   // ---------------------------------------------------------------------------
   async ensureDir() {
-    if (!fs40.existsSync(this.dir)) {
-      await fs40.promises.mkdir(this.dir, { recursive: true });
+    if (!fs39.existsSync(this.dir)) {
+      await fs39.promises.mkdir(this.dir, { recursive: true });
     }
     await markNoIndex(this.dir, this.log);
   }
@@ -88589,12 +88461,12 @@ var WorktreeManagerBase = class {
    * Prevents sibling-prefix confusion such as "/worktrees-evil".
    */
   isManagedPath(target5) {
-    const root2 = path67.resolve(this.dir);
-    const child = path67.resolve(target5);
-    const rel = normalizePath(path67.relative(root2, child));
+    const root2 = path66.resolve(this.dir);
+    const child = path66.resolve(target5);
+    const rel = normalizePath(path66.relative(root2, child));
     if (!rel || rel === ".") return false;
     if (rel.startsWith("../")) return false;
-    if (path67.isAbsolute(rel)) return false;
+    if (path66.isAbsolute(rel)) return false;
     return true;
   }
   async exec(cmd, args3, timeout2 = 12e4) {
@@ -88668,30 +88540,30 @@ var WorktreeManagerBase = class {
     }
   }
   async worktreeGitDir(worktreePath) {
-    const gitPath = path67.join(worktreePath, ".git");
+    const gitPath = path66.join(worktreePath, ".git");
     let stat8;
     try {
-      stat8 = await fs40.promises.stat(gitPath);
+      stat8 = await fs39.promises.stat(gitPath);
     } catch {
       return void 0;
     }
     if (stat8.isDirectory()) return gitPath;
     if (!stat8.isFile()) return void 0;
-    const content2 = await fs40.promises.readFile(gitPath, "utf-8");
+    const content2 = await fs39.promises.readFile(gitPath, "utf-8");
     const match = content2.match(/^gitdir:\s*(.+)$/m);
     if (!match) return void 0;
-    return path67.resolve(worktreePath, match[1].trim());
+    return path66.resolve(worktreePath, match[1].trim());
   }
   async gitMetadataPath(worktreePath) {
     const dir2 = await this.worktreeGitDir(worktreePath);
     if (!dir2) return void 0;
-    return path67.join(dir2, GIT_METADATA_FILE);
+    return path66.join(dir2, GIT_METADATA_FILE);
   }
   async readCurrentMetadata(worktreePath) {
     try {
       const file4 = await this.gitMetadataPath(worktreePath);
       if (!file4) return void 0;
-      const content2 = await fs40.promises.readFile(file4, "utf-8");
+      const content2 = await fs39.promises.readFile(file4, "utf-8");
       const data2 = JSON.parse(content2);
       if (data2.pooled) {
         return {
@@ -88716,9 +88588,9 @@ var WorktreeManagerBase = class {
     }
   }
   async readMetadataFrom(worktreePath, dirName) {
-    const dir2 = path67.join(worktreePath, dirName);
+    const dir2 = path66.join(worktreePath, dirName);
     try {
-      const content2 = await fs40.promises.readFile(path67.join(dir2, METADATA_FILE3), "utf-8");
+      const content2 = await fs39.promises.readFile(path66.join(dir2, METADATA_FILE3), "utf-8");
       const data2 = JSON.parse(content2);
       if (data2.sessionId) {
         return {
@@ -88731,7 +88603,7 @@ var WorktreeManagerBase = class {
       this.log(`readMetadata: metadata.json unreadable in ${worktreePath}: ${e2}`);
     }
     try {
-      const content2 = await fs40.promises.readFile(path67.join(dir2, SESSION_ID_FILE), "utf-8");
+      const content2 = await fs39.promises.readFile(path66.join(dir2, SESSION_ID_FILE), "utf-8");
       const id = content2.trim();
       if (id) return { sessionId: id };
     } catch (e2) {
@@ -88753,17 +88625,17 @@ var WorktreeManagerBase = class {
     if (remote2) meta.remote = remote2;
     const file4 = await this.gitMetadataPath(worktreePath);
     if (!file4) throw new Error(`Could not resolve git metadata directory for ${worktreePath}`);
-    await fs40.promises.writeFile(file4, JSON.stringify(meta), "utf-8");
+    await fs39.promises.writeFile(file4, JSON.stringify(meta), "utf-8");
     this.log(`Wrote metadata for session ${sessionId} to ${worktreePath}`);
   }
   /** Remove orphaned .aks-copilot-delete-* temp dirs left by interrupted deletions. */
   cleanupOrphanedTempDirs() {
-    if (!fs40.existsSync(this.dir)) return;
-    fs40.promises.readdir(this.dir, { withFileTypes: true }).then((entries) => {
+    if (!fs39.existsSync(this.dir)) return;
+    fs39.promises.readdir(this.dir, { withFileTypes: true }).then((entries) => {
       for (const e2 of entries) {
         if (e2.isDirectory() && e2.name.startsWith(TEMP_PREFIX)) {
-          const stale = path67.join(this.dir, e2.name);
-          fs40.promises.rm(stale, RM_OPTS).catch((err2) => {
+          const stale = path66.join(this.dir, e2.name);
+          fs39.promises.rm(stale, RM_OPTS).catch((err2) => {
             this.log(`Failed to clean orphaned temp dir ${stale}: ${err2}`);
           });
         }
@@ -88778,8 +88650,8 @@ var WorktreeManagerBase = class {
    */
   async detach(worktreePath) {
     this.pool.release(worktreePath);
-    const temp = path67.join(path67.dirname(worktreePath), `${TEMP_PREFIX}${(0, import_crypto10.randomUUID)()}`);
-    return fs40.promises.rename(worktreePath, temp).then(
+    const temp = path66.join(path66.dirname(worktreePath), `${TEMP_PREFIX}${(0, import_crypto10.randomUUID)()}`);
+    return fs39.promises.rename(worktreePath, temp).then(
       () => temp,
       (err2) => {
         this.log(`Rename failed for ${worktreePath}: ${err2}`);
@@ -88795,14 +88667,14 @@ var WorktreeManagerBase = class {
    * looping forever: anything that survives the retry simply reappears in the next reconcile.
    */
   async reapOrphan(original, temp) {
-    await fs40.promises.rm(temp, RM_OPTS).catch((err2) => {
+    await fs39.promises.rm(temp, RM_OPTS).catch((err2) => {
       this.log(`Background cleanup failed for ${temp}: ${err2}`);
     });
-    if (!fs40.existsSync(original)) return;
+    if (!fs39.existsSync(original)) return;
     this.log(`Orphaned directory reappeared after removal, retrying once: ${original}`);
     const retry2 = await this.detach(original);
     if (!retry2) return;
-    await fs40.promises.rm(retry2, RM_OPTS).catch((err2) => {
+    await fs39.promises.rm(retry2, RM_OPTS).catch((err2) => {
       this.log(`Background cleanup failed for ${retry2}: ${err2}`);
     });
   }
@@ -88812,7 +88684,7 @@ var WorktreeManagerBase = class {
     });
     this.log(`Removed worktree (rename+prune): ${worktreePath}`);
     if (branch2) await this.deleteBranch(branch2);
-    fs40.promises.rm(temp, RM_OPTS).catch((err2) => {
+    fs39.promises.rm(temp, RM_OPTS).catch((err2) => {
       this.log(`Background cleanup failed for ${temp}: ${err2}`);
     });
   }
@@ -88859,15 +88731,15 @@ var WorktreeGitBase = class extends WorktreeManagerBase {
   }
   async repoUsesLfs() {
     const gitDir = await resolveGitDir(this.root);
-    if (fs41.existsSync(path68.join(gitDir, "lfs"))) return true;
+    if (fs40.existsSync(path67.join(gitDir, "lfs"))) return true;
     try {
-      const attributes = await fs41.promises.readFile(path68.join(this.root, ".gitattributes"), "utf-8");
+      const attributes = await fs40.promises.readFile(path67.join(this.root, ".gitattributes"), "utf-8");
       if (attributes.includes("filter=lfs")) return true;
     } catch (e2) {
       this.log(`repoUsesLfs: failed to read .gitattributes: ${e2}`);
     }
     try {
-      const infoAttributes = await fs41.promises.readFile(path68.join(gitDir, "info", "attributes"), "utf-8");
+      const infoAttributes = await fs40.promises.readFile(path67.join(gitDir, "info", "attributes"), "utf-8");
       if (infoAttributes.includes("filter=lfs")) return true;
     } catch (e2) {
       this.log(`repoUsesLfs: failed to read info/attributes: ${e2}`);
@@ -89017,8 +88889,8 @@ var WorktreeGitBase = class extends WorktreeManagerBase {
   availableBranch(base4, existing) {
     const branches = new Set(existing);
     const available = (branch2) => {
-      const dir2 = path68.join(this.dir, directory4(branch2));
-      return !branches.has(branch2) && !fs41.existsSync(dir2);
+      const dir2 = path67.join(this.dir, directory4(branch2));
+      return !branches.has(branch2) && !fs40.existsSync(dir2);
     };
     if (available(base4)) return base4;
     for (let suffix = 2; ; suffix++) {
@@ -89035,10 +88907,10 @@ var WorktreeScanBase = class extends WorktreeGitBase {
    * directory from a broken worktree from a git that would not answer.
    */
   async worktreeInfo(wtPath, registered) {
-    const gitFile = path69.join(wtPath, ".git");
-    if (!fs42.existsSync(gitFile)) return { ok: false, path: wtPath, reason: "leftover" };
+    const gitFile = path68.join(wtPath, ".git");
+    if (!fs41.existsSync(gitFile)) return { ok: false, path: wtPath, reason: "leftover" };
     try {
-      const stat8 = await fs42.promises.stat(gitFile);
+      const stat8 = await fs41.promises.stat(gitFile);
       if (!stat8.isFile()) return { ok: false, path: wtPath, reason: "leftover" };
     } catch {
       return { ok: false, path: wtPath, reason: "leftover" };
@@ -89050,7 +88922,7 @@ var WorktreeScanBase = class extends WorktreeGitBase {
       const git4 = this.client(wtPath);
       const [branch2, stat8, meta] = await Promise.all([
         git4.revparse(["--abbrev-ref", "HEAD"]),
-        fs42.promises.stat(wtPath),
+        fs41.promises.stat(wtPath),
         this.readMetadata(wtPath)
       ]);
       if (meta?.pooled) return { ok: false, path: wtPath, reason: "pooled" };
@@ -89196,8 +89068,8 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
     const slot = await this.pool.claim(branch2, oid2, auto);
     if (!slot) return void 0;
     setTimeout(() => this.pool.warm(base4), this.rewarmDelay);
-    const target5 = path70.join(this.dir, directory4(slot.branch));
-    if (target5 === slot.path || fs43.existsSync(target5)) {
+    const target5 = path69.join(this.dir, directory4(slot.branch));
+    if (target5 === slot.path || fs42.existsSync(target5)) {
       this.log(`Reused pooled worktree: ${slot.path} (branch: ${slot.branch})`);
       return slot;
     }
@@ -89224,17 +89096,17 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
     });
   }
   async prepareWorktreePath(worktreePath, branch2) {
-    if (!fs43.existsSync(worktreePath)) return worktreePath;
+    if (!fs42.existsSync(worktreePath)) return worktreePath;
     if (!branch2) throw new Error(`Worktree path already exists: ${worktreePath}`);
     const entries = parseWorktreeList(await this.git.raw(["worktree", "list", "--porcelain"]));
     const registered = new Set(entries.map((entry2) => pathKey(entry2.path)));
     const canonical2 = pathKey(worktreePath);
     const entry = entries.find((entry2) => pathKey(entry2.path) === canonical2);
     if (entry && (entry.branch !== branch2 || entry.detached || entry.bare)) {
-      const parent2 = await fs43.promises.realpath(path70.dirname(worktreePath));
+      const parent2 = await fs42.promises.realpath(path69.dirname(worktreePath));
       for (let suffix = 2; ; suffix++) {
         const candidate = `${worktreePath}-${suffix}`;
-        if (!fs43.existsSync(candidate) && !registered.has(pathKey(path70.join(parent2, path70.basename(candidate))))) {
+        if (!fs42.existsSync(candidate) && !registered.has(pathKey(path69.join(parent2, path69.basename(candidate))))) {
           return candidate;
         }
       }
@@ -89295,8 +89167,8 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
    * user can see is confusing in the UI and flaky in tests that assert on it.
    */
   async worktreeDirs() {
-    if (!fs43.existsSync(this.dir)) return [];
-    const entries = await fs43.promises.readdir(this.dir, { withFileTypes: true });
+    if (!fs42.existsSync(this.dir)) return [];
+    const entries = await fs42.promises.readdir(this.dir, { withFileTypes: true });
     return entries.filter((e2) => e2.isDirectory() && !e2.name.startsWith(TEMP_PREFIX)).map((e2) => e2.name).sort();
   }
   /**
@@ -89309,7 +89181,7 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
     if (!this.isManagedPath(worktreePath)) {
       throw new Error(`Refusing to restore a path outside the worktrees directory: ${worktreePath}`);
     }
-    if (fs43.existsSync(worktreePath)) throw new Error(`Path already exists: ${worktreePath}`);
+    if (fs42.existsSync(worktreePath)) throw new Error(`Path already exists: ${worktreePath}`);
     validateGitRef(branch2, "branch");
     await this.ensureGitAvailable();
     await this.withGitLock(async () => {
@@ -89346,7 +89218,7 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
     return { done: this.defer(target5, this.reapOrphan(target5, temp)) };
   }
   async removeWorktreeImpl(worktreePath, branch2) {
-    if (!fs43.existsSync(worktreePath)) {
+    if (!fs42.existsSync(worktreePath)) {
       await this.git.raw(["worktree", "prune", "--expire", "now"]).catch(() => {
       });
       this.log(`Worktree directory already absent, pruned metadata: ${worktreePath}`);
@@ -89363,7 +89235,7 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
       await this.git.raw(["worktree", "remove", "--force", worktreePath]).catch((error47) => {
         this.log(`Git worktree removal failed for ${worktreePath}: ${error47}`);
       });
-      if (fs43.existsSync(worktreePath)) await fs43.promises.rm(worktreePath, RM_OPTS);
+      if (fs42.existsSync(worktreePath)) await fs42.promises.rm(worktreePath, RM_OPTS);
       await this.git.raw(["worktree", "prune", "--expire", "now"]).catch((error47) => {
         this.log(`Failed to prune worktree metadata for ${worktreePath}: ${error47}`);
       });
@@ -89395,7 +89267,7 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
    * need the bookkeeping first use `removeWorktree`.
    */
   async detachWorktree(worktreePath, branch2) {
-    if (!fs43.existsSync(worktreePath) || !this.isManagedPath(worktreePath))
+    if (!fs42.existsSync(worktreePath) || !this.isManagedPath(worktreePath))
       return { done: this.defer(worktreePath, this.removeWorktree(worktreePath, branch2)) };
     const temp = await this.detach(worktreePath);
     if (!temp) {
@@ -89418,13 +89290,13 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
    */
   async scanWorktrees() {
     await this.ensureMigrated();
-    if (!fs43.existsSync(this.dir)) return [];
+    if (!fs42.existsSync(this.dir)) return [];
     await markNoIndex(this.dir, this.log);
     const names4 = await this.worktreeDirs();
     this.cleanupOrphanedTempDirs();
     const registered = await this.registeredPaths();
     return await Promise.all(
-      names4.map((name3) => this.scanGate.run(() => this.worktreeInfo(path70.join(this.dir, name3), registered)))
+      names4.map((name3) => this.scanGate.run(() => this.worktreeInfo(path69.join(this.dir, name3), registered)))
     );
   }
   // ---------------------------------------------------------------------------
@@ -89475,18 +89347,18 @@ var WorktreeOpsBase = class extends WorktreeScanBase {
     const exclude = (await this.git.raw(["rev-parse", "--git-path", "info/exclude"])).trim();
     if (!exclude || exclude.startsWith("--")) throw new Error("git rev-parse did not return an exclude path");
     const prefix = (await this.git.raw(["rev-parse", "--show-prefix"])).trim();
-    return { file: path70.resolve(this.root, exclude), prefix };
+    return { file: path69.resolve(this.root, exclude), prefix };
   }
   async addExcludeEntry(excludePath, entry, comment) {
-    const infoDir = path70.dirname(excludePath);
-    if (!fs43.existsSync(infoDir)) await fs43.promises.mkdir(infoDir, { recursive: true });
+    const infoDir = path69.dirname(excludePath);
+    if (!fs42.existsSync(infoDir)) await fs42.promises.mkdir(infoDir, { recursive: true });
     let content2 = "";
-    if (fs43.existsSync(excludePath)) {
-      content2 = await fs43.promises.readFile(excludePath, "utf-8");
+    if (fs42.existsSync(excludePath)) {
+      content2 = await fs42.promises.readFile(excludePath, "utf-8");
       if (content2.split(/\r?\n/).includes(entry)) return;
     }
     const pad = content2.endsWith("\n") || content2 === "" ? "" : "\n";
-    await fs43.promises.appendFile(excludePath, `${pad}
+    await fs42.promises.appendFile(excludePath, `${pad}
 # ${comment}
 ${entry}
 `);
@@ -89645,7 +89517,7 @@ var WorktreeCreationBase = class extends WorktreeOpsBase {
       };
     }
     const dirName = directory4(branch2);
-    let worktreePath = path71.join(this.dir, dirName);
+    let worktreePath = path70.join(this.dir, dirName);
     worktreePath = await this.prepareWorktreePath(worktreePath, params.existingBranch);
     params.onProgress?.("creating", `Creating worktree for ${branch2}...`);
     try {
@@ -89663,7 +89535,7 @@ var WorktreeCreationBase = class extends WorktreeOpsBase {
       }
       branch2 = await this.resolveBranch(params);
       const retryDir = directory4(branch2);
-      worktreePath = path71.join(this.dir, retryDir);
+      worktreePath = path70.join(this.dir, retryDir);
       const retryArgs = params.existingBranch ? ["worktree", "add", worktreePath, branch2] : ["worktree", "add", "-b", branch2, worktreePath, startRef];
       await this.runWorktreeAdd(retryArgs, worktreePath);
     }
@@ -89707,7 +89579,7 @@ var WorktreeManager = class extends WorktreeCreationBase {
   constructor(root2, log, ops2, binary4, poolSize = 1) {
     super();
     this.root = root2;
-    this.dir = path72.join(root2, KILO_DIR, "worktrees");
+    this.dir = path71.join(root2, KILO_DIR, "worktrees");
     this.ops = ops2;
     this.binary = binary4 ?? ops2?.path ?? "git";
     this.git = this.client(root2);
@@ -89771,8 +89643,8 @@ var WorktreeManager = class extends WorktreeCreationBase {
 };
 
 // src/agent-manager/SetupScriptService.ts
-var fs44 = __toESM(require("node:fs"));
-var path73 = __toESM(require("node:path"));
+var fs43 = __toESM(require("node:fs"));
+var path72 = __toESM(require("node:path"));
 
 // src/agent-manager/setup-script-template.ts
 var SETUP_SCRIPT_TEMPLATE = `#!/bin/sh
@@ -89872,13 +89744,13 @@ var SETUP_SCRIPT_BAT_FILENAME = "setup-script.bat";
 var SetupScriptService = class {
   dir;
   constructor(root2) {
-    this.dir = path73.join(root2, KILO_DIR);
+    this.dir = path72.join(root2, KILO_DIR);
   }
   /** Resolve the setup script path and interpreter type for the current platform. */
   resolveScript(platform = process.platform) {
     for (const candidate of this.candidates(platform)) {
-      const scriptPath = path73.join(this.dir, candidate.name);
-      if (!fs44.existsSync(scriptPath)) continue;
+      const scriptPath = path72.join(this.dir, candidate.name);
+      if (!fs43.existsSync(scriptPath)) continue;
       return {
         path: scriptPath,
         kind: candidate.kind
@@ -89890,7 +89762,7 @@ var SetupScriptService = class {
   getScriptPath(platform = process.platform) {
     const resolved = this.resolveScript(platform);
     if (resolved) return resolved.path;
-    return path73.join(this.dir, this.defaultCandidate(platform).name);
+    return path72.join(this.dir, this.defaultCandidate(platform).name);
   }
   /** Check if a setup script exists */
   hasScript(platform = process.platform) {
@@ -89898,13 +89770,13 @@ var SetupScriptService = class {
   }
   /** Create a default setup script with helpful comments for the current platform. */
   async createDefaultScript(platform = process.platform) {
-    if (!fs44.existsSync(this.dir)) {
-      await fs44.promises.mkdir(this.dir, { recursive: true });
+    if (!fs43.existsSync(this.dir)) {
+      await fs43.promises.mkdir(this.dir, { recursive: true });
     }
     const script = this.defaultCandidate(platform);
-    const scriptPath = path73.join(this.dir, script.name);
+    const scriptPath = path72.join(this.dir, script.name);
     const content2 = this.defaultTemplate(script.kind);
-    await fs44.promises.writeFile(scriptPath, content2, "utf-8");
+    await fs43.promises.writeFile(scriptPath, content2, "utf-8");
   }
   candidates(platform) {
     if (platform === "win32") {
@@ -90101,7 +89973,7 @@ var ProjectContext = class {
     return this.listed > 0 && Date.now() - this.listed < ms;
   }
   missing() {
-    return !(this.deps.exists ?? fs45.existsSync)(this.root);
+    return !(this.deps.exists ?? fs44.existsSync)(this.root);
   }
   async dispose() {
     if (this.phase === "disposed") return;
@@ -90306,11 +90178,11 @@ var ProjectContexts = class {
     const id = ctx?.id ?? stored2.id;
     const root2 = ctx?.root ?? stored2.root;
     const pinned = ctx?.pinned ?? false;
-    const missing4 = ctx ? ctx.missing() : !(this.opts.deps.exists ?? fs46.existsSync)(root2);
+    const missing4 = ctx ? ctx.missing() : !(this.opts.deps.exists ?? fs45.existsSync)(root2);
     return {
       id,
       root: root2,
-      label: stored2?.label || path74.basename(root2) || root2,
+      label: stored2?.label || path73.basename(root2) || root2,
       pinned,
       active: this.isActive(id),
       expanded: !missing4 && this.isExpanded(id),
@@ -90679,6 +90551,50 @@ var BranchNamingController = class {
     this.deps.log(`Automatically named branch from session ${sessionID}: ${renamed}`);
   }
 };
+
+// src/documents/document-reader.ts
+var fs46 = __toESM(require("fs"));
+var path74 = __toESM(require("path"));
+var MAX_TEXT_BYTES = 2e6;
+var MAX_IMAGE_BYTES2 = 5e6;
+function isInsideWorktree(root2, resolved, platform = process.platform) {
+  const fold = platform === "win32" || platform === "darwin";
+  const sep12 = platform === "win32" ? path74.win32.sep : path74.sep;
+  const base4 = fold ? root2.toLowerCase() : root2;
+  const target5 = fold ? resolved.toLowerCase() : resolved;
+  return target5 === base4 || target5.startsWith(base4 + sep12);
+}
+function mime(file4) {
+  const ext = path74.extname(file4).toLowerCase();
+  if (ext === ".png") return "image/png";
+  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
+  if (ext === ".gif") return "image/gif";
+  if (ext === ".webp") return "image/webp";
+  if (ext === ".svg") return "image/svg+xml";
+  return void 0;
+}
+function readDocument(root2, file4) {
+  if (!file4) return { error: "Invalid document path." };
+  try {
+    const base4 = fs46.realpathSync(root2);
+    const target5 = path74.isAbsolute(file4) ? file4 : path74.resolve(root2, file4);
+    const resolved = fs46.realpathSync(target5);
+    if (!isInsideWorktree(base4, resolved)) return { error: "Document is outside the worktree." };
+    const stat8 = fs46.statSync(resolved);
+    if (!stat8.isFile()) return { error: "Document is not a file." };
+    const type = mime(resolved);
+    const limit6 = type ? MAX_IMAGE_BYTES2 : MAX_TEXT_BYTES;
+    if (stat8.size > limit6) return { error: "Document is too large to preview." };
+    const relative9 = path74.relative(base4, resolved).split(path74.sep).join("/");
+    if (type) return { file: relative9, kind: "image", mime: type, data: fs46.readFileSync(resolved).toString("base64") };
+    const content2 = fs46.readFileSync(resolved);
+    if (content2.includes(0)) return { error: "Binary files cannot be previewed." };
+    return { file: relative9, kind: "text", content: content2.toString("utf8") };
+  } catch (error47) {
+    console.error("[aks-copilot New] AgentManagerProvider: Cannot read document:", error47);
+    return { error: "Document could not be read." };
+  }
+}
 
 // src/agent-manager/delete-worktree.ts
 function shouldStopDiffPolling(worktreePath, orphaned, diffTarget, diffCtx) {
@@ -96818,14 +96734,6 @@ function registerSerializers(deps) {
     })
   );
   context2.subscriptions.push(
-    vscode140.window.registerWebviewPanelSerializer(DocumentViewerProvider.viewType, {
-      deserializeWebviewPanel(panel) {
-        panel.dispose();
-        return Promise.resolve();
-      }
-    })
-  );
-  context2.subscriptions.push(
     vscode140.window.registerWebviewPanelSerializer(DiffViewerProvider.viewType, {
       deserializeWebviewPanel(panel) {
         diffViewerProvider.deserializePanel(panel);
@@ -96845,11 +96753,11 @@ function registerSerializers(deps) {
 
 // src/extension/commands.ts
 var vscode141 = __toESM(require("vscode"));
-function ensureCommandsSkipShell(commands37) {
+function ensureCommandsSkipShell(commands38) {
   const config3 = vscode141.workspace.getConfiguration("terminal.integrated");
   const info2 = config3.inspect("commandsToSkipShell");
   const [existing, target5] = info2?.workspaceFolderValue ? [info2.workspaceFolderValue, vscode141.ConfigurationTarget.WorkspaceFolder] : info2?.workspaceValue ? [info2.workspaceValue, vscode141.ConfigurationTarget.Workspace] : [info2?.globalValue ?? [], vscode141.ConfigurationTarget.Global];
-  const missing4 = commands37.filter((cmd) => !existing.includes(cmd));
+  const missing4 = commands38.filter((cmd) => !existing.includes(cmd));
   if (missing4.length === 0) return;
   config3.update("commandsToSkipShell", [...existing, ...missing4], target5);
 }
@@ -97442,8 +97350,8 @@ async function activate(context2) {
       provider.rememberSession(sessionID, directory5);
       const session = await provider.getSessionInfo(sessionID);
       const dir2 = directory5 ?? session?.directory;
-      const workspace89 = dir2 ? vscode145.workspace.getWorkspaceFolder(vscode145.Uri.file(dir2))?.name ?? (0, import_node_path12.basename)(dir2) : vscode145.workspace.name ?? "Workspace";
-      return { workspace: workspace89, session: session?.title ?? session?.slug ?? sessionID };
+      const workspace90 = dir2 ? vscode145.workspace.getWorkspaceFolder(vscode145.Uri.file(dir2))?.name ?? (0, import_node_path12.basename)(dir2) : vscode145.workspace.name ?? "Workspace";
+      return { workspace: workspace90, session: session?.title ?? session?.slug ?? sessionID };
     },
     focused: () => vscode145.window.state.focused,
     // Every surface already reports the session it displays, gated on its own
@@ -97471,9 +97379,7 @@ async function activate(context2) {
   });
   provider.setDiffViewerProvider(diffViewerProvider);
   context2.subscriptions.push(diffViewerProvider);
-  const documentViewerProvider = new DocumentViewerProvider(context2.extensionUri, connectionService, {
-    onComments: (comments, autoSend) => void provider.appendReviewComments(comments, autoSend)
-  });
+  const documentViewerProvider = new DocumentViewerProvider(context2.extensionUri);
   provider.setDocumentViewerProvider(documentViewerProvider);
   context2.subscriptions.push(documentViewerProvider);
   const settingsEditorProvider = new SettingsEditorProvider(context2.extensionUri, connectionService, context2, {

@@ -5,7 +5,6 @@
 import * as vscode from "vscode"
 import { AgentManagerProvider } from "../agent-manager/AgentManagerProvider"
 import type { VscodeHost } from "../agent-manager/vscode-host"
-import { DocumentViewerProvider } from "../DocumentViewerProvider"
 import { DiffViewerProvider } from "../diff/DiffViewerProvider"
 import { MarketplacePanelProvider } from "../MarketplacePanelProvider"
 import type { SettingsEditorProvider } from "../SettingsEditorProvider"
@@ -66,15 +65,6 @@ export function registerSerializers(deps: {
     vscode.window.registerWebviewPanelSerializer(MarketplacePanelProvider.viewType, {
       deserializeWebviewPanel(panel: vscode.WebviewPanel) {
         marketplacePanelProvider.deserializePanel(panel)
-        return Promise.resolve()
-      },
-    }),
-  )
-
-  context.subscriptions.push(
-    vscode.window.registerWebviewPanelSerializer(DocumentViewerProvider.viewType, {
-      deserializeWebviewPanel(panel: vscode.WebviewPanel) {
-        panel.dispose()
         return Promise.resolve()
       },
     }),
