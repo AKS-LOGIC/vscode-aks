@@ -85,6 +85,10 @@ const SURFACES = [
 		// which has no proposal requirement.
 		primitive: "window.withProgress / quick pick",
 		proposal: null,
+		// Native path exists: the same detect -> select -> runSessionBatch flow
+		// driven by window APIs instead of the wizard webview.
+		nativeModule: "src/chat/aks-copilot-legacy-migration.ts",
+		nativeRegistration: "registerAksCopilotLegacyMigration",
 	},
 	{
 		id: "history",

@@ -597,6 +597,11 @@
         "command": "aks-copilot.new.chooseDefaultModel",
         "title": "aks-copilot: Choose Default Model",
         "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.migrateLegacySessions",
+        "title": "aks-copilot: Import Legacy Sessions",
+        "category": "aks-copilot"
       }
     ],
     "submenus": [
