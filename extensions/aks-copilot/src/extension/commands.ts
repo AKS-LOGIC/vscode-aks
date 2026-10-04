@@ -7,7 +7,6 @@ import type { aks_copilot_provider } from "../aks-copilot-provider"
 import type { AgentManagerProvider } from "../agent-manager/AgentManagerProvider"
 import type { BrowserAutomationService } from "../services/browser-automation"
 import type { CaffeinationService } from "../services/caffeination"
-import type { DiffViewerProvider } from "../diff/DiffViewerProvider"
 import type { SubAgentViewerProvider } from "../SubAgentViewerProvider"
 import { setBridgeToken } from "../services/browser-automation/token"
 import { TelemetryEventName, TelemetryProxy } from "../services/telemetry"
@@ -17,7 +16,6 @@ export interface CommandDeps {
   provider: aks_copilot_provider
   agentManagerProvider: AgentManagerProvider
   subAgentViewerProvider: SubAgentViewerProvider
-  diffViewerProvider: DiffViewerProvider
   browserAutomationService: BrowserAutomationService
   awake: CaffeinationService
   toggle: (enabled: boolean) => Promise<void>
@@ -49,7 +47,6 @@ export function registerCommands(deps: CommandDeps): void {
     provider,
     agentManagerProvider,
     subAgentViewerProvider,
-    diffViewerProvider,
     browserAutomationService,
     awake,
     toggle,
@@ -165,12 +162,11 @@ export function registerCommands(deps: CommandDeps): void {
     vscode.commands.registerCommand("aks-copilot.new.openInTab", () => {
       return vscode.commands.executeCommand("workbench.action.openChat")
     }),
-    vscode.commands.registerCommand(
-      "aks-copilot.new.showChanges",
-      (arg?: Parameters<DiffViewerProvider["openFromCommand"]>[0]) => {
-        diffViewerProvider.openFromCommand(arg)
-      },
-    ),
+    vscode.commands.registerCommand("aks-copilot.new.showChanges", () => {
+      // Native Source Control view, as GitHub Copilot uses, instead of the
+      // custom Changes webview panel.
+      void vscode.commands.executeCommand("workbench.view.scm")
+    }),
     vscode.commands.registerCommand(
       "aks-copilot.new.openSubAgentViewer",
       (sessionID: string, title?: string, directory?: string) => {

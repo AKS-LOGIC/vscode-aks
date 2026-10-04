@@ -105204,7 +105204,6 @@ function registerCommands(deps) {
     provider,
     agentManagerProvider,
     subAgentViewerProvider,
-    diffViewerProvider,
     browserAutomationService,
     awake,
     toggle
@@ -105309,12 +105308,9 @@ function registerCommands(deps) {
     vscode141.commands.registerCommand("aks-copilot.new.openInTab", () => {
       return vscode141.commands.executeCommand("workbench.action.openChat");
     }),
-    vscode141.commands.registerCommand(
-      "aks-copilot.new.showChanges",
-      (arg) => {
-        diffViewerProvider.openFromCommand(arg);
-      }
-    ),
+    vscode141.commands.registerCommand("aks-copilot.new.showChanges", () => {
+      void vscode141.commands.executeCommand("workbench.view.scm");
+    }),
     vscode141.commands.registerCommand(
       "aks-copilot.new.openSubAgentViewer",
       (sessionID, title, directory5) => {
