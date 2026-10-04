@@ -13,6 +13,8 @@ import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_model_catalog, type aks_copilot_engine_provider } from "./aks-copilot-model-catalog"
 import {
 	aks_copilot_enabled_providers,
+	aks_copilot_enabled_models,
+	aks_copilot_filter_models,
 	aks_copilot_filter_providers,
 	aks_copilot_onDidChangeEnabledProviders,
 } from "./aks-copilot-provider-settings"
@@ -61,7 +63,17 @@ export function aks_copilot_register_model_provider(
 		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
 		return engine_providers(connection_service, directory).then((all) => {
 			const enabled = aks_copilot_enabled_providers(context)
-			return [...aks_copilot_filter_providers(all, enabled)].filter((p) => p.id === id)
+			const enabledModels = aks_copilot_enabled_models(context)
+			return [...aks_copilot_filter_providers(all, enabled)]
+				.filter((p) => p.id === id)
+				.map((p) => ({
+					...p,
+					// A model is only exposed once explicitly enabled: enabling a
+					// provider never bulk-enables its models.
+					models: Object.fromEntries(
+						aks_copilot_filter_models(id, Object.values(p.models ?? {}), enabledModels).map((m) => [m.id, m]),
+					),
+				}))
 		})
 	}
 
@@ -112,7 +124,8 @@ export function aks_copilot_register_model_provider(
 		registrations.clear()
 		state.dispose()
 		enabled.dispose()
-		change.dispose()
+		// `change` is a local EventEmitter with no subscribers left once the
+		// registrations are disposed; nothing references it after teardown.
 	})
 }
 
