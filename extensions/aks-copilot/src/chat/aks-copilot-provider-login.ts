@@ -32,7 +32,7 @@ interface auth_client {
 	readonly provider: {
 		auth(input: unknown, options?: unknown): Promise<{ data?: Record<string, readonly auth_method[]> }>
 		readonly oauth: {
-			authorize(input: unknown, options?: unknown): Promise<{ data?: { url?: string; method?: string } }>
+			authorize(input: unknown, options?: unknown): Promise<{ data?: { url?: string; method?: string; instructions?: string } }>
 			callback(input: unknown, options?: unknown): Promise<{ data?: unknown }>
 		}
 	}
@@ -150,6 +150,12 @@ async function login_oauth(client: auth_client, providerID: string, method: auth
 	const { data } = await client.provider.oauth.authorize({ providerID, method: method_id, inputs })
 	if (!data?.url) {
 		throw new Error("The engine did not return an authorization URL.")
+	}
+	// Device flows ("auto") hand the user a code in `instructions` that they must
+	// enter on the provider's page; without showing it the flow cannot complete.
+	// "code" flows instead redirect back with a code the user pastes below.
+	if (data.instructions) {
+		await vscode.window.showInformationMessage(data.instructions, { modal: true })
 	}
 	await vscode.env.openExternal(vscode.Uri.parse(data.url))
 	if (data.method === "code") {

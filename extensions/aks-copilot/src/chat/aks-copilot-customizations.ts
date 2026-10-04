@@ -141,6 +141,7 @@ export class aks_copilot_customization_provider implements vscode.Disposable {
 	constructor(
 		private readonly context: vscode.ExtensionContext,
 		private readonly connection_service: aks_copilot_connection_service,
+		private readonly log?: vscode.OutputChannel,
 	) {}
 
 	/** Signal the management UI to re-query this provider. */
@@ -169,6 +170,9 @@ export class aks_copilot_customization_provider implements vscode.Disposable {
 			this.skill_items(api, client, directory, token),
 			this.instruction_items(api, client, directory),
 		])
+		this.log?.appendLine(
+			`[customizations] agents=${agents.length} skills=${skills.length} instructions=${instructions.length} for ${directory}`,
+		)
 		return [...agents, ...skills, ...instructions]
 	}
 
@@ -296,7 +300,8 @@ export function aks_copilot_register_customization_provider(
 	if (!api) {
 		return new vscode.Disposable(() => undefined)
 	}
-	const provider = new aks_copilot_customization_provider(context, connection_service)
+	const log = vscode.window.createOutputChannel("aks_copilot Customizations")
+	const provider = new aks_copilot_customization_provider(context, connection_service, log)
 	const registration = api.registerChatSessionCustomizationProvider(
 		AKS_CHAT_SESSION_TYPE,
 		{
@@ -310,8 +315,16 @@ export function aks_copilot_register_customization_provider(
 		},
 		provider,
 	)
+	log.appendLine(`[customizations] registered provider for session type '${AKS_CHAT_SESSION_TYPE}'`)
+	// Enumerate once at startup so the log records whether the engine actually
+	// yields customizations, and so the workbench caches a populated result
+	// before the management editor is first opened.
+	const cancellation = new vscode.CancellationTokenSource()
+	void provider
+		.provideChatSessionCustomizations(vscode.Uri.parse("aks-copilot-session:/startup"), cancellation.token)
+		.catch((error: unknown) => log.appendLine(`[customizations] startup enumeration failed: ${String(error)}`))
 	// onStateChange returns an unsubscribe function, not a Disposable; wrap it so
 	// the subscription is torn down when the extension deactivates.
 	const state = new vscode.Disposable(connection_service.onStateChange(() => provider.refresh()))
-	return vscode.Disposable.from(registration, state, provider)
+	return vscode.Disposable.from(registration, state, provider, log, cancellation)
 }
