@@ -39,6 +39,49 @@ interface auth_client {
 	readonly auth: {
 		set(input: unknown, options: unknown): Promise<{ error?: unknown }>
 	}
+	readonly global: {
+		readonly config: {
+			get(options: unknown): Promise<{ data?: { disabled_providers?: string[] } }>
+			update(input: unknown, options: unknown): Promise<{ data?: unknown; error?: unknown }>
+		}
+	}
+}
+
+
+/**
+ * Register a template provider with the engine so it becomes a real provider.
+ *
+ * Storing a credential is not enough: the engine only instantiates providers it
+ * has a definition for, and it implements none of the template providers
+ * (devpass, commandcode). Without this the key sits on a provider the engine
+ * does not know, so no provider, no models, and no working requests appear.
+ *
+ * Mirrors saveCustomProvider, which is how the custom-provider dialog makes a
+ * provider known to the engine.
+ */
+async function register_template_provider(client: auth_client, id: string): Promise<void> {
+	const template = PROVIDER_TEMPLATES[id as keyof typeof PROVIDER_TEMPLATES]
+	if (!template) {
+		return
+	}
+	const existing = (await client.global.config.get({})).data ?? {}
+	const disabled = (existing.disabled_providers ?? []).filter((item) => item !== id)
+	await client.global.config.update(
+		{
+			config: {
+				provider: {
+					[id]: {
+						name: template.name,
+						npm: template.npm,
+						options: { baseURL: template.baseURL },
+						env: template.env,
+					},
+				},
+				disabled_providers: disabled,
+			},
+		},
+		{ throwOnError: true },
+	)
 }
 
 function workspace_directory(): string {
@@ -178,6 +221,11 @@ export async function aks_copilot_login_provider(
 				? await login_api(engine, provider_pick.id, method)
 				: await login_oauth(engine, provider_pick.id, method, method_index)
 		if (done) {
+			// Make the provider real to the engine, then enable it. Both are
+			// required: without the definition the key belongs to a provider the
+			// engine never instantiates, and without enabling it the provider is
+			// filtered out of everything the extension renders.
+			await register_template_provider(engine, provider_pick.id)
 			// Signing in must also ENABLE the provider. Otherwise the credential is
 			// stored but the provider is filtered out of the model list, so its
 			// models never appear and the user sees nothing after a successful
