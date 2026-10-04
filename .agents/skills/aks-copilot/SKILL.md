@@ -192,6 +192,18 @@ click the returned centre. Always `session_stop` when done; delete leftover
 - **`client.app` vs `client.config` in the engine SDK.** `agents`/`skills` are on
   `app`, but project `rules` is on `config` (`KiloClient.config` -> `Config2`). A
   wrong namespace throws `... is not a function` only at first call.
+- **Registering a language-model provider does not resolve it.** The workbench
+  resolves a vendor's models only when the provider's `onDidChange` fires or
+  `selectLanguageModels` runs (`registerLanguageModelProvider` only sets
+  `_providers`). A provider registered after the state change that fired the
+  event stays unresolved and the picker shows "No models available". Fire the
+  change event once registration succeeds.
+- **Keyboard input is inconsistent in the virtual session, so check before relying
+  on it.** `keyboard_type_unicode` reliably enters text (wtype/clipboard path;
+  typing reaches the app). `keyboard_key` delivered `Return` — which submitted a
+  chat message — but F1/Ctrl+P did not open the command palette, and chords such
+  as Ctrl+I could not be driven, so inline chat cannot be exercised by keyboard.
+  Drive such surfaces by mouse (menu bar, title-bar buttons) instead.
 
 ---
 
