@@ -15,6 +15,7 @@ import {
 } from "./chat/aks-copilot-edits"
 import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
+import { emit_aks_copilot_reasoning } from "./chat/aks-copilot-reasoning"
 
 /**
  * Native chat participant for aks-copilot.
@@ -276,11 +277,7 @@ async function aks_copilot_handle_request(
 					emitted.set(part.id, part.text.length)
 				}
 			} else if (part.type === "reasoning" && typeof part.text === "string" && part.id) {
-				const previous = emitted.get(`reasoning:${part.id}`) ?? 0
-				if (part.text.length > previous) {
-					stream.progress(part.text.slice(previous, previous + 160))
-					emitted.set(`reasoning:${part.id}`, part.text.length)
-				}
+				emit_aks_copilot_reasoning(stream, part.id, part.text, emitted)
 			} else if (part.type === "tool" && part.tool) {
 				if (part.state?.status === "running" || part.state?.status === "pending") {
 					aks_copilot_edits_begin(stream, part, pending_edits, directory)
