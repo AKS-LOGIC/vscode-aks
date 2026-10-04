@@ -136,17 +136,27 @@ const SURFACES = [
 		nativeRegistration: "aks_copilot_register_customization_provider",
 		partial: true,
 	},
-	// Diff and documents now use the built-in editors; the Agent Manager panel
-	// still has no native primitive.
+	// The in-editor diff for suggested edits is native. The separate "Changes"
+	// panel (DiffViewerProvider, frontend webview-ui/diff-viewer) is still a
+	// webview; VS Code's SCM / vscode.diff are its native target. Documents open
+	// in the built-in editor; the Agent Manager panel still has no primitive.
 	{
-		id: "diff",
-		label: "Diff viewer panel",
+		id: "diff-virtual",
+		label: "Inline diff (approval dock)",
 		dir: null,
 		panelView: null,
-		primitive: "vscode.diff / workspace.getTextDiff",
+		primitive: "vscode.diff",
 		proposal: null,
 		nativeModule: "src/chat/aks-copilot-native-diff.ts",
 		nativeRegistration: "createNativeDiff",
+	},
+	{
+		id: "diff-viewer",
+		label: "Changes diff panel",
+		dir: join(root, "webview-ui", "diff-viewer"),
+		panelView: null,
+		primitive: "vscode.diff / SCM",
+		proposal: null,
 	},
 	{
 		id: "document-viewer",
