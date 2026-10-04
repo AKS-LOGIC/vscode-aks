@@ -9,10 +9,10 @@
 import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import {
-	aks_copilot_agent_file_content,
 	aks_copilot_selectable_agents,
 	type aks_copilot_engine_agent,
 } from "./aks-copilot-mode-agent-files"
+import { aks_copilot_materialize_agents } from "./aks-copilot-agent-materialize"
 import { aks_copilot_set_known_modes } from "./aks-copilot-mode-registry"
 
 interface aks_copilot_agents_client {
@@ -42,19 +42,6 @@ function aks_copilot_custom_agent_api(): chat_api_with_providers | undefined {
 	return chat && typeof chat.registerCustomAgentProvider === "function"
 		? (chat as chat_api_with_providers)
 		: undefined
-}
-
-/** Read the previous file and write only on change, to avoid watcher loops. */
-async function aks_copilot_write_if_changed(uri: vscode.Uri, content: string): Promise<void> {
-	try {
-		const previous = await vscode.workspace.fs.readFile(uri)
-		if (Buffer.from(previous).toString("utf8") === content) {
-			return
-		}
-	} catch {
-		// Missing file: fall through and create it.
-	}
-	await vscode.workspace.fs.writeFile(uri, Buffer.from(content, "utf8"))
 }
 
 export class aks_copilot_mode_provider implements vscode.Disposable {
@@ -93,16 +80,8 @@ export class aks_copilot_mode_provider implements vscode.Disposable {
 		)
 
 		const folder = vscode.Uri.joinPath(this.context.globalStorageUri, "agents")
-		const resources: chat_resource[] = []
-		for (const agent of agents) {
-			if (token.isCancellationRequested) {
-				break
-			}
-			const uri = vscode.Uri.joinPath(folder, `${agent.name}.agent.md`)
-			await aks_copilot_write_if_changed(uri, aks_copilot_agent_file_content(agent))
-			resources.push({ uri })
-		}
-		return resources
+		const uris = await aks_copilot_materialize_agents(folder, agents, token)
+		return uris.map((uri) => ({ uri }))
 	}
 
 	dispose(): void {
@@ -124,7 +103,9 @@ export function aks_copilot_register_mode_provider(
 	}
 	const provider = new aks_copilot_mode_provider(context, connection_service)
 	const registration = api.registerCustomAgentProvider(provider)
-	const state = connection_service.onStateChange(() => provider.refresh())
+	// onStateChange returns an unsubscribe function, which Disposable.from does
+	// not accept; wrap it so the subscription is actually torn down.
+	const state = new vscode.Disposable(connection_service.onStateChange(() => provider.refresh()))
 	// Materialize agent files eagerly so modes exist before the picker is first
 	// opened, and so the known-mode registry is populated for early prompts.
 	const cancellation = new vscode.CancellationTokenSource()

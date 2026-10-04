@@ -124,12 +124,17 @@ const SURFACES = [
 		label: "Marketplace panel",
 		dir: join(webviewUi, "components/marketplace"),
 		panelView: null,
-		// Sells skills/MCP servers/plugins, which is what
-		// chatSessionCustomizationProvider surfaces through the workbench's own
-		// aiCustomization editor. The provider is already in enabledApiProposals;
-		// the port has not been done.
+		// PARTIAL. The read-only management half is native: the engine's agents,
+		// skills and instructions are enumerated through
+		// chatSessionCustomizationProvider and appear in the workbench's own
+		// aiCustomization editor, with native creation locations. Install/remove
+		// and the remote catalog have no workbench primitive and stay in the
+		// webview panel, like diff/document/agent-manager.
 		primitive: "chatSessionCustomizationProvider",
 		proposal: "chatSessionCustomizationProvider",
+		nativeModule: "src/chat/aks-copilot-customizations.ts",
+		nativeRegistration: "aks_copilot_register_customization_provider",
+		partial: true,
 	},
 	// No workbench primitive exists for these; they stay webview panels.
 	{

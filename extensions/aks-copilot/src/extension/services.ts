@@ -14,6 +14,7 @@ import {
   aks_copilot_participant_id,
 } from "../aks-copilot-chat-participant"
 import { aks_copilot_register_mode_provider } from "../chat/aks-copilot-mode-provider"
+import { aks_copilot_register_customization_provider } from "../chat/aks-copilot-customizations"
 import { aks_copilot_register_model_provider } from "../chat/aks-copilot-model-provider"
 import { aks_copilot_manage_models } from "../chat/aks-copilot-manage-models"
 import { aks_copilot_login_provider, aks_copilot_manage_credentials } from "../chat/aks-copilot-provider-login"
@@ -89,6 +90,11 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
 
   // Expose the engine's agents as native chat modes in the workbench picker.
   context.subscriptions.push(aks_copilot_register_mode_provider(context, connectionService))
+
+  // Enumerate the engine's agents, skills and instructions in the native chat
+  // customization management UI, replacing the marketplace webview's read-only
+  // management half. Install/remove and the remote catalog stay in the webview.
+  context.subscriptions.push(aks_copilot_register_customization_provider(context, connectionService))
 
   // Expose the engine's models to the native model picker.
   context.subscriptions.push(aks_copilot_register_model_provider(context, connectionService))
