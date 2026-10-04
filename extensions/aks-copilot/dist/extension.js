@@ -23521,11 +23521,11 @@ var CodingPlanQuotaWindowSchema = external_exports.object({
 });
 var CodingPlanQuotaWindowsSchema = external_exports.array(CodingPlanQuotaWindowSchema).min(1).max(16).superRefine((windows, ctx) => {
   const ids2 = /* @__PURE__ */ new Set();
-  for (const [index, window64] of windows.entries()) {
-    if (ids2.has(window64.id)) {
+  for (const [index, window63] of windows.entries()) {
+    if (ids2.has(window63.id)) {
       ctx.addIssue({ code: "custom", message: "Quota window IDs must be unique.", path: [index, "id"] });
     }
-    ids2.add(window64.id);
+    ids2.add(window63.id);
   }
 });
 var CodingPlanUsageSchema = external_exports.object({
@@ -28352,9 +28352,9 @@ var init_simple_git_options = __esm2({
     };
   }
 });
-function appendTaskOptions(options2, commands38 = []) {
+function appendTaskOptions(options2, commands39 = []) {
   if (!filterPlainObject(options2)) {
-    return commands38;
+    return commands39;
   }
   return Object.keys(options2).reduce((commands210, key6) => {
     const value2 = options2[key6];
@@ -28372,7 +28372,7 @@ function appendTaskOptions(options2, commands38 = []) {
       commands210.push(key6);
     }
     return commands210;
-  }, commands38);
+  }, commands39);
 }
 function getTrailingOptions(args3, initialPrimitive = 0, objectOnly = false) {
   const command = [];
@@ -28502,18 +28502,18 @@ function checkIsRepoTask(action3) {
     case "root":
       return checkIsRepoRootTask();
   }
-  const commands38 = ["rev-parse", "--is-inside-work-tree"];
+  const commands39 = ["rev-parse", "--is-inside-work-tree"];
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     onError,
     parser
   };
 }
 function checkIsRepoRootTask() {
-  const commands38 = ["rev-parse", "--git-dir"];
+  const commands39 = ["rev-parse", "--git-dir"];
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     onError,
     parser(path80) {
@@ -28522,9 +28522,9 @@ function checkIsRepoRootTask() {
   };
 }
 function checkIsBareRepoTask() {
-  const commands38 = ["rev-parse", "--is-bare-repository"];
+  const commands39 = ["rev-parse", "--is-bare-repository"];
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     onError,
     parser
@@ -28614,18 +28614,18 @@ function configurationErrorTask(error47) {
     }
   };
 }
-function straightThroughStringTask(commands38, trimmed2 = false) {
+function straightThroughStringTask(commands39, trimmed2 = false) {
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser(text7) {
       return trimmed2 ? String(text7).trim() : text7;
     }
   };
 }
-function straightThroughBufferTask(commands38) {
+function straightThroughBufferTask(commands39) {
   return {
-    commands: commands38,
+    commands: commands39,
     format: "buffer",
     parser(buffer) {
       return buffer;
@@ -28671,9 +28671,9 @@ function cleanWithOptionsTask(mode2, customArgs) {
   return cleanTask(cleanMode, options2);
 }
 function cleanTask(mode2, customArgs) {
-  const commands38 = ["clean", `-${mode2}`, ...customArgs];
+  const commands39 = ["clean", `-${mode2}`, ...customArgs];
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser(text7) {
       return cleanSummaryParser(mode2 === "n", text7);
@@ -28836,13 +28836,13 @@ function asConfigScope(scope3, fallback) {
   return fallback;
 }
 function addConfigTask(key6, value2, append22, scope3) {
-  const commands38 = ["config", `--${scope3}`];
+  const commands39 = ["config", `--${scope3}`];
   if (append22) {
-    commands38.push("--add");
+    commands39.push("--add");
   }
-  commands38.push(key6, value2);
+  commands39.push(key6, value2);
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser(text7) {
       return text7;
@@ -28850,12 +28850,12 @@ function addConfigTask(key6, value2, append22, scope3) {
   };
 }
 function getConfigTask(key6, scope3) {
-  const commands38 = ["config", "--null", "--show-origin", "--get-all", key6];
+  const commands39 = ["config", "--null", "--show-origin", "--get-all", key6];
   if (scope3) {
-    commands38.splice(1, 0, `--${scope3}`);
+    commands39.splice(1, 0, `--${scope3}`);
   }
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser(text7) {
       return configGetParser(text7, key6);
@@ -28863,12 +28863,12 @@ function getConfigTask(key6, scope3) {
   };
 }
 function listConfigTask(scope3) {
-  const commands38 = ["config", "--list", "--show-origin", "--null"];
+  const commands39 = ["config", "--list", "--show-origin", "--null"];
   if (scope3) {
-    commands38.push(`--${scope3}`);
+    commands39.push(`--${scope3}`);
   }
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser(text7) {
       return configListParser(text7);
@@ -28980,10 +28980,10 @@ function grep_default() {
       if (typeof searchTerm === "string") {
         searchTerm = grepQueryBuilder().param(searchTerm);
       }
-      const commands38 = ["grep", "--null", "-n", "--full-name", ...options2, ...searchTerm];
+      const commands39 = ["grep", "--null", "-n", "--full-name", ...options2, ...searchTerm];
       return this._runTask(
         {
-          commands: commands38,
+          commands: commands39,
           format: "utf-8",
           parser(stdOut) {
             return parseGrep(stdOut);
@@ -29032,12 +29032,12 @@ __export2(reset_exports, {
   resetTask: () => resetTask
 });
 function resetTask(mode2, customArgs) {
-  const commands38 = ["reset"];
+  const commands39 = ["reset"];
   if (isValidResetMode(mode2)) {
-    commands38.push(`--${mode2}`);
+    commands39.push(`--${mode2}`);
   }
-  commands38.push(...customArgs);
-  return straightThroughStringTask(commands38);
+  commands39.push(...customArgs);
+  return straightThroughStringTask(commands39);
 }
 function getResetMode(mode2) {
   if (isValidResetMode(mode2)) {
@@ -29206,10 +29206,10 @@ var init_tasks_pending_queue = __esm2({
     };
   }
 });
-function pluginContext(task3, commands38) {
+function pluginContext(task3, commands39) {
   return {
     method: first(task3.commands) || "",
-    commands: commands38
+    commands: commands39
   };
 }
 function onErrorReceived(target5, logger) {
@@ -29510,11 +29510,11 @@ var init_change_working_directory = __esm2({
   }
 });
 function checkoutTask(args3) {
-  const commands38 = ["checkout", ...args3];
-  if (commands38[1] === "-b" && commands38.includes("-B")) {
-    commands38[1] = remove(commands38, "-B");
+  const commands39 = ["checkout", ...args3];
+  if (commands39[1] === "-b" && commands39.includes("-B")) {
+    commands39[1] = remove(commands39, "-B");
   }
-  return straightThroughStringTask(commands38);
+  return straightThroughStringTask(commands39);
 }
 function checkout_default() {
   return {
@@ -29646,7 +29646,7 @@ var init_parse_commit = __esm2({
   }
 });
 function commitTask(message6, files3, customArgs) {
-  const commands38 = [
+  const commands39 = [
     "-c",
     "core.abbrev=40",
     "commit",
@@ -29655,7 +29655,7 @@ function commitTask(message6, files3, customArgs) {
     ...customArgs
   ];
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser: parseCommitResult
   };
@@ -29707,11 +29707,11 @@ var init_first_commit = __esm2({
   }
 });
 function hashObjectTask(filePath, write2) {
-  const commands38 = ["hash-object", filePath];
+  const commands39 = ["hash-object", filePath];
   if (write2) {
-    commands38.push("-w");
+    commands39.push("-w");
   }
-  return straightThroughStringTask(commands38, true);
+  return straightThroughStringTask(commands39, true);
 }
 var init_hash_object = __esm2({
   "src/lib/tasks/hash-object.ts"() {
@@ -29761,15 +29761,15 @@ function hasBareCommand(command) {
   return command.includes(bareCommand);
 }
 function initTask(bare = false, path80, customArgs) {
-  const commands38 = ["init", ...customArgs];
-  if (bare && !hasBareCommand(commands38)) {
-    commands38.splice(1, 0, bareCommand);
+  const commands39 = ["init", ...customArgs];
+  if (bare && !hasBareCommand(commands39)) {
+    commands39.splice(1, 0, bareCommand);
   }
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser(text7) {
-      return parseInit(commands38.includes("--bare"), path80, text7);
+      return parseInit(commands39.includes("--bare"), path80, text7);
     }
   };
 }
@@ -30001,14 +30001,14 @@ __export2(diff_exports, {
 });
 function diffSummaryTask(customArgs) {
   let logFormat = logFormatFromCommand(customArgs);
-  const commands38 = ["diff"];
+  const commands39 = ["diff"];
   if (logFormat === "") {
     logFormat = "--stat";
-    commands38.push("--stat=4096");
+    commands39.push("--stat=4096");
   }
-  commands38.push(...customArgs);
-  return validateLogFormatConfig(commands38) || {
-    commands: commands38,
+  commands39.push(...customArgs);
+  return validateLogFormatConfig(commands39) || {
+    commands: commands39,
     format: "utf-8",
     parser: getDiffParser(logFormat)
   };
@@ -30526,18 +30526,18 @@ function pushTagsTask(ref = {}, customArgs) {
   return pushTask(ref, customArgs);
 }
 function pushTask(ref = {}, customArgs) {
-  const commands38 = ["push", ...customArgs];
+  const commands39 = ["push", ...customArgs];
   if (ref.branch) {
-    commands38.splice(1, 0, ref.branch);
+    commands39.splice(1, 0, ref.branch);
   }
   if (ref.remote) {
-    commands38.splice(1, 0, ref.remote);
+    commands39.splice(1, 0, ref.remote);
   }
-  remove(commands38, "-v");
-  append(commands38, "--verbose");
-  append(commands38, "--porcelain");
+  remove(commands39, "-v");
+  append(commands39, "--verbose");
+  append(commands39, "--porcelain");
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser: parsePushResult
   };
@@ -30552,19 +30552,19 @@ var init_push = __esm2({
 function show_default() {
   return {
     showBuffer() {
-      const commands38 = ["show", ...getTrailingOptions(arguments, 1)];
-      if (!commands38.includes("--binary")) {
-        commands38.splice(1, 0, "--binary");
+      const commands39 = ["show", ...getTrailingOptions(arguments, 1)];
+      if (!commands39.includes("--binary")) {
+        commands39.splice(1, 0, "--binary");
       }
       return this._runTask(
-        straightThroughBufferTask(commands38),
+        straightThroughBufferTask(commands39),
         trailingFunctionArgument(arguments)
       );
     },
     show() {
-      const commands38 = ["show", ...getTrailingOptions(arguments, 1)];
+      const commands39 = ["show", ...getTrailingOptions(arguments, 1)];
       return this._runTask(
-        straightThroughStringTask(commands38),
+        straightThroughStringTask(commands39),
         trailingFunctionArgument(arguments)
       );
     }
@@ -30774,7 +30774,7 @@ var init_StatusSummary = __esm2({
   }
 });
 function statusTask(customArgs) {
-  const commands38 = [
+  const commands39 = [
     "status",
     "--porcelain",
     "-b",
@@ -30784,7 +30784,7 @@ function statusTask(customArgs) {
   ];
   return {
     format: "utf-8",
-    commands: commands38,
+    commands: commands39,
     parser(text7) {
       return parseStatusSummary(text7);
     }
@@ -30899,10 +30899,10 @@ var init_clone = __esm2({
     init_task();
     init_utils();
     cloneTask = (repo2, directory5, customArgs) => {
-      const commands38 = ["clone", ...customArgs];
-      filterString(repo2) && commands38.push(c2(repo2));
-      filterString(directory5) && commands38.push(c2(directory5));
-      return straightThroughStringTask(commands38);
+      const commands39 = ["clone", ...customArgs];
+      filterString(repo2) && commands39.push(c2(repo2));
+      filterString(directory5) && commands39.push(c2(directory5));
+      return straightThroughStringTask(commands39);
     };
     cloneMirrorTask = (repo2, directory5, customArgs) => {
       append(customArgs, "--mirror");
@@ -31256,23 +31256,23 @@ __export2(branch_exports, {
   deleteBranchTask: () => deleteBranchTask,
   deleteBranchesTask: () => deleteBranchesTask
 });
-function containsDeleteBranchCommand(commands38) {
+function containsDeleteBranchCommand(commands39) {
   const deleteCommands = ["-d", "-D", "--delete"];
-  return commands38.some((command) => deleteCommands.includes(command));
+  return commands39.some((command) => deleteCommands.includes(command));
 }
 function branchTask(customArgs) {
   const isDelete = containsDeleteBranchCommand(customArgs);
   const isCurrentOnly = customArgs.includes("--show-current");
-  const commands38 = ["branch", ...customArgs];
-  if (commands38.length === 1) {
-    commands38.push("-a");
+  const commands39 = ["branch", ...customArgs];
+  if (commands39.length === 1) {
+    commands39.push("-a");
   }
-  if (!commands38.includes("-v")) {
-    commands38.splice(1, 0, "-v");
+  if (!commands39.includes("-v")) {
+    commands39.splice(1, 0, "-v");
   }
   return {
     format: "utf-8",
-    commands: commands38,
+    commands: commands39,
     parser(stdOut, stdErr) {
       if (isDelete) {
         return parseBranchDeletions(stdOut, stdErr).all[0];
@@ -31422,16 +31422,16 @@ function disallowedCommand(command) {
   return /^--upload-pack(=|$)/.test(command);
 }
 function fetchTask(remote2, branch2, customArgs) {
-  const commands38 = ["fetch", ...customArgs];
+  const commands39 = ["fetch", ...customArgs];
   if (remote2 && branch2) {
-    commands38.push(remote2, branch2);
+    commands39.push(remote2, branch2);
   }
-  const banned = commands38.find(disallowedCommand);
+  const banned = commands39.find(disallowedCommand);
   if (banned) {
     return configurationErrorTask(`git.fetch: potential exploit argument blocked.`);
   }
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser: parseFetchResult
   };
@@ -31481,12 +31481,12 @@ __export2(pull_exports, {
   pullTask: () => pullTask
 });
 function pullTask(remote2, branch2, customArgs) {
-  const commands38 = ["pull", ...customArgs];
+  const commands39 = ["pull", ...customArgs];
   if (remote2 && branch2) {
-    commands38.splice(1, 0, remote2, branch2);
+    commands39.splice(1, 0, remote2, branch2);
   }
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser(stdOut, stdErr) {
       return parsePullResult(stdOut, stdErr);
@@ -31552,29 +31552,29 @@ function addRemoteTask(remoteName, remoteRepo, customArgs) {
   return straightThroughStringTask(["remote", "add", ...customArgs, remoteName, remoteRepo]);
 }
 function getRemotesTask(verbose) {
-  const commands38 = ["remote"];
+  const commands39 = ["remote"];
   if (verbose) {
-    commands38.push("-v");
+    commands39.push("-v");
   }
   return {
-    commands: commands38,
+    commands: commands39,
     format: "utf-8",
     parser: verbose ? parseGetRemotesVerbose : parseGetRemotes
   };
 }
 function listRemotesTask(customArgs) {
-  const commands38 = [...customArgs];
-  if (commands38[0] !== "ls-remote") {
-    commands38.unshift("ls-remote");
+  const commands39 = [...customArgs];
+  if (commands39[0] !== "ls-remote") {
+    commands39.unshift("ls-remote");
   }
-  return straightThroughStringTask(commands38);
+  return straightThroughStringTask(commands39);
 }
 function remoteTask(customArgs) {
-  const commands38 = [...customArgs];
-  if (commands38[0] !== "remote") {
-    commands38.unshift("remote");
+  const commands39 = [...customArgs];
+  if (commands39[0] !== "remote") {
+    commands39.unshift("remote");
   }
-  return straightThroughStringTask(commands38);
+  return straightThroughStringTask(commands39);
 }
 function removeRemoteTask(remoteName) {
   return straightThroughStringTask(["remote", "remove", remoteName]);
@@ -31592,14 +31592,14 @@ __export2(stash_list_exports, {
 });
 function stashListTask(opt = {}, customArgs) {
   const options2 = parseLogOptions(opt);
-  const commands38 = ["stash", "list", ...options2.commands, ...customArgs];
+  const commands39 = ["stash", "list", ...options2.commands, ...customArgs];
   const parser4 = createListLogSummaryParser(
     options2.splitter,
     options2.fields,
-    logFormatFromCommand(commands38)
+    logFormatFromCommand(commands39)
   );
-  return validateLogFormatConfig(commands38) || {
-    commands: commands38,
+  return validateLogFormatConfig(commands39) || {
+    commands: commands39,
     format: "utf-8",
     parser: parser4
   };
@@ -31627,11 +31627,11 @@ function initSubModuleTask(customArgs) {
   return subModuleTask(["init", ...customArgs]);
 }
 function subModuleTask(customArgs) {
-  const commands38 = [...customArgs];
-  if (commands38[0] !== "submodule") {
-    commands38.unshift("submodule");
+  const commands39 = [...customArgs];
+  if (commands39[0] !== "submodule") {
+    commands39.unshift("submodule");
   }
-  return straightThroughStringTask(commands38);
+  return straightThroughStringTask(commands39);
 }
 function updateSubModuleTask(customArgs) {
   return subModuleTask(["update", ...customArgs]);
@@ -31916,9 +31916,9 @@ var require_git = __commonJS2({
     Git2.prototype.branchLocal = function(then) {
       return this._runTask(branchLocalTask2(), trailingFunctionArgument2(arguments));
     };
-    Git2.prototype.raw = function(commands38) {
-      const createRestCommands = !Array.isArray(commands38);
-      const command = [].slice.call(createRestCommands ? arguments : commands38, 0);
+    Git2.prototype.raw = function(commands39) {
+      const createRestCommands = !Array.isArray(commands39);
+      const command = [].slice.call(createRestCommands ? arguments : commands39, 0);
       for (let i3 = 0; i3 < command.length && createRestCommands; i3++) {
         if (!filterPrimitives2(command[i3])) {
           command.splice(i3, command.length - i3);
@@ -32053,9 +32053,9 @@ var require_git = __commonJS2({
       return this._runTask(task3, trailingFunctionArgument2(arguments));
     };
     Git2.prototype.revparse = function() {
-      const commands38 = ["rev-parse", ...getTrailingOptions2(arguments, true)];
+      const commands39 = ["rev-parse", ...getTrailingOptions2(arguments, true)];
       return this._runTask(
-        straightThroughStringTask2(commands38, true),
+        straightThroughStringTask2(commands39, true),
         trailingFunctionArgument2(arguments)
       );
     };
@@ -43161,8 +43161,8 @@ function resolveSoundID(value2) {
   if (value2 === "system" || value2 === "default" || value2 && ids.has(value2)) return value2;
   return "default";
 }
-async function run2(commands38) {
-  for (const command of commands38) {
+async function run2(commands39) {
+  for (const command of commands39) {
     const ok = await exec(command.cmd, command.args, command.env ? { env: command.env } : {}).then(
       () => true,
       (error47) => {
@@ -60274,13 +60274,13 @@ async function selectPrevious(count2) {
   await vscode52.commands.executeCommand("workbench.action.terminal.selectToPreviousCommand");
   await selectPrevious(count2 - 1);
 }
-async function getTerminalContents(commands38 = -1, opts) {
+async function getTerminalContents(commands39 = -1, opts) {
   const saved = await vscode52.env.clipboard.readText();
   try {
-    if (commands38 < 0) {
+    if (commands39 < 0) {
       await vscode52.commands.executeCommand("workbench.action.terminal.selectAll");
     } else {
-      await selectPrevious(commands38);
+      await selectPrevious(commands39);
     }
     await vscode52.commands.executeCommand("workbench.action.terminal.copySelection");
     await vscode52.commands.executeCommand("workbench.action.terminal.clearSelection");
@@ -70593,97 +70593,141 @@ var MarketplaceNotifier = class {
 };
 
 // src/SubAgentViewerProvider.ts
+var vscode80 = __toESM(require("vscode"));
+
+// src/chat/aks-copilot-sessions.ts
 var vscode79 = __toESM(require("vscode"));
-var SubAgentViewerProvider = class {
-  constructor(extensionUri, connectionService, context2) {
-    this.extensionUri = extensionUri;
-    this.connectionService = connectionService;
-    this.context = context2;
+var AKS_CHAT_SESSION_TYPE = "aks-copilot.session";
+var AKS_SESSION_SCHEME = "aks-copilot-session";
+function sessionResource(sessionId, dir2) {
+  return vscode79.Uri.from({
+    scheme: AKS_SESSION_SCHEME,
+    path: `/${sessionId}`,
+    query: encodeURIComponent(dir2)
+  });
+}
+function parseSessionResource(uri) {
+  if (uri.scheme !== AKS_SESSION_SCHEME) return void 0;
+  const sessionId = uri.path.replace(/^\//, "");
+  if (!sessionId) return void 0;
+  let dir2 = "";
+  try {
+    dir2 = decodeURIComponent(uri.query);
+  } catch {
+    dir2 = uri.query;
   }
-  extensionUri;
-  connectionService;
-  context;
-  panels = /* @__PURE__ */ new Map();
-  providers = /* @__PURE__ */ new Map();
-  openPanel(sessionID, title, directory5) {
-    const existing = this.panels.get(sessionID);
-    if (existing) {
-      if (directory5) this.providers.get(sessionID)?.setSessionDirectory(sessionID, directory5);
-      existing.reveal(vscode79.ViewColumn.One);
-      return;
-    }
-    const label3 = title ? `Sub-agent: ${title}` : "Sub-agent Viewer";
-    const panel = vscode79.window.createWebviewPanel("aks-copilot.new.SubAgentViewerPanel", label3, vscode79.ViewColumn.One, {
-      enableScripts: true,
-      retainContextWhenHidden: true,
-      localResourceRoots: [this.extensionUri]
-    });
-    panel.iconPath = {
-      light: vscode79.Uri.joinPath(this.extensionUri, "assets", "icons", "aks-light.svg"),
-      dark: vscode79.Uri.joinPath(this.extensionUri, "assets", "icons", "aks-dark.svg")
-    };
-    const provider = new aks_copilot_provider(this.extensionUri, this.connectionService, this.context, {
-      hideTopBar: true,
-      tabTitle: (title2) => {
-        panel.title = title2;
-      },
-      tabLabel: label3
-    });
-    if (directory5) provider.setSessionDirectory(sessionID, directory5);
-    provider.trackSession(sessionID);
-    provider.resolveWebviewPanel(panel);
-    const readyDisposable = panel.webview.onDidReceiveMessage((msg) => {
-      if (msg.type !== "webviewReady") return;
-      readyDisposable.dispose();
-      provider.postMessage({ type: "viewSubAgentSession", sessionID });
-      void provider.loadMessages(sessionID);
+  return { sessionId, dir: dir2 };
+}
+async function collectSessions(source4, token) {
+  const dirs = [...new Set(source4.directories().filter((d5) => !!d5))];
+  const results = await Promise.all(
+    dirs.map(async (dir2) => {
       try {
-        const client2 = this.connectionService.getClient();
-        void client2.session.get({ sessionID, directory: directory5 }, { throwOnError: true }).then(({ data: session }) => provider.registerSession(session)).catch((err2) => {
-          console.error("[aks-copilot New] SubAgentViewerProvider: Failed to load session metadata:", err2);
-        });
+        const sessions = await source4.listSessions(dir2);
+        return sessions.map((session) => ({ session, dir: dir2 }));
       } catch (err2) {
-        console.error("[aks-copilot New] SubAgentViewerProvider: Failed to load session metadata:", err2);
+        console.warn(`[aks-copilot] listing sessions for ${dir2} failed:`, err2);
+        return [];
       }
-    });
-    const closeDisposable = panel.webview.onDidReceiveMessage((msg) => {
-      if (msg.type === "closePanel") {
-        panel.dispose();
+    })
+  );
+  if (token.isCancellationRequested) return [];
+  const seen = /* @__PURE__ */ new Set();
+  const out2 = [];
+  for (const located of results.flat()) {
+    const { id, parentID } = located.session;
+    if (parentID !== void 0 && parentID !== null) continue;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out2.push(located);
+  }
+  return out2;
+}
+function statusFor(goal) {
+  if (!goal || typeof goal !== "object" || !("status" in goal)) return void 0;
+  const status2 = goal.status;
+  switch (status2) {
+    case "active":
+      return vscode79.ChatSessionStatus.InProgress;
+    case "complete":
+      return vscode79.ChatSessionStatus.Completed;
+    case "blocked":
+      return vscode79.ChatSessionStatus.Failed;
+    default:
+      return void 0;
+  }
+}
+function registerAksCopilotSessions(source4, onOpen) {
+  let pending3;
+  const controller = vscode79.chat.createChatSessionItemController(AKS_CHAT_SESSION_TYPE, async (token) => {
+    pending3?.cancel();
+    pending3 = new vscode79.CancellationTokenSource();
+    const cancellation = pending3.token;
+    const located = await collectSessions(source4, cancellation);
+    if (cancellation.isCancellationRequested || token.isCancellationRequested) return;
+    const items = located.map(({ session, dir: dir2 }) => {
+      const resource2 = sessionResource(session.id, dir2);
+      const goal = session.metadata?.["kilo.goal"];
+      const item = controller.createChatSessionItem(
+        resource2,
+        session.title?.trim() || goal?.text?.trim() || "Untitled session"
+      );
+      const created = typeof session.time?.created === "number" ? session.time.created : void 0;
+      if (created !== void 0) {
+        item.timing = {
+          created,
+          ...typeof session.time?.updated === "number" ? { lastRequestEnded: session.time.updated } : {}
+        };
       }
+      const status2 = statusFor(goal);
+      if (status2 !== void 0) {
+        item.status = status2;
+      }
+      if (goal?.text) {
+        item.description = goal.text;
+      }
+      return item;
     });
-    this.panels.set(sessionID, panel);
-    this.providers.set(sessionID, provider);
-    panel.onDidDispose(() => {
-      console.log("[aks-copilot New] Sub-agent viewer panel disposed:", sessionID);
-      closeDisposable.dispose();
-      provider.dispose();
-      this.panels.delete(sessionID);
-      this.providers.delete(sessionID);
-    });
+    controller.items.replace(items);
+  });
+  const openCommand = vscode79.commands.registerCommand("aks-copilot.session.open", async (uri) => {
+    await openAksCopilotSession(uri, onOpen);
+  });
+  return new vscode79.Disposable(() => {
+    pending3?.cancel();
+    openCommand.dispose();
+    controller.dispose();
+  });
+}
+async function openAksCopilotSession(uri, onOpen) {
+  const parsed = parseSessionResource(uri);
+  if (!parsed) return;
+  await onOpen(parsed.sessionId, parsed.dir);
+}
+
+// src/SubAgentViewerProvider.ts
+var SubAgentViewerProvider = class {
+  openPanel(sessionID, _title, directory5) {
+    void vscode80.commands.executeCommand("vscode.open", sessionResource(sessionID, directory5 ?? ""));
   }
   dispose() {
-    for (const [, panel] of this.panels) {
-      panel.dispose();
-    }
-    this.panels.clear();
-    this.providers.clear();
   }
 };
 
 // src/services/autocomplete/index.ts
-var vscode100 = __toESM(require("vscode"));
+var vscode101 = __toESM(require("vscode"));
 
 // src/services/autocomplete/AutocompleteServiceManager.ts
-var vscode97 = __toESM(require("vscode"));
+var vscode98 = __toESM(require("vscode"));
 
 // src/services/autocomplete/AutocompleteCodeActionProvider.ts
-var vscode80 = __toESM(require("vscode"));
+var vscode81 = __toESM(require("vscode"));
 var AutocompleteCodeActionProvider = class {
   providedCodeActionKinds = {
-    quickfix: vscode80.CodeActionKind.QuickFix
+    quickfix: vscode81.CodeActionKind.QuickFix
   };
   provideCodeActions(document2, range, _context, _token) {
-    const action3 = new vscode80.CodeAction(
+    const action3 = new vscode81.CodeAction(
       t2("aks-copilot:autocomplete.codeAction.title"),
       this.providedCodeActionKinds["quickfix"]
     );
@@ -70703,7 +70747,7 @@ var AutocompleteCodeActionProvider = class {
 };
 
 // src/services/autocomplete/classic-auto-complete/provider/base.ts
-var vscode86 = __toESM(require("vscode"));
+var vscode87 = __toESM(require("vscode"));
 
 // src/services/autocomplete/classic-auto-complete/inline-utils.ts
 var MIN_DEBOUNCE_DELAY_MS = 150;
@@ -70771,7 +70815,7 @@ function calcDebounceDelay(latencyHistory) {
 }
 
 // src/services/autocomplete/classic-auto-complete/getProcessedSnippets.ts
-var vscode81 = __toESM(require("vscode"));
+var vscode82 = __toESM(require("vscode"));
 
 // ../../reference-extensions/kilocode/node_modules/.bun/js-tiktoken@1.0.21/node_modules/js-tiktoken/dist/chunk-VL2OQCWN.js
 var import_base64_js = __toESM(require_base64_js(), 1);
@@ -72849,7 +72893,7 @@ var getSnippets = (helper, payload) => {
 // src/services/autocomplete/classic-auto-complete/getProcessedSnippets.ts
 function uriToFsPath(filepath) {
   if (filepath.startsWith("file://")) {
-    return vscode81.Uri.parse(filepath).fsPath;
+    return vscode82.Uri.parse(filepath).fsPath;
   }
   return filepath;
 }
@@ -72886,7 +72930,7 @@ async function filterSnippetsByAccess(snippets, ignoreController) {
   }
 }
 async function getProcessedSnippets(autocompleteInput, filepath, contextService, modelId, ide, ignoreController) {
-  const filepathUri = filepath.startsWith("file://") ? filepath : vscode81.Uri.file(filepath).toString();
+  const filepathUri = filepath.startsWith("file://") ? filepath : vscode82.Uri.file(filepath).toString();
   await contextService.initializeForFile(filepathUri);
   const helperInput = {
     ...autocompleteInput,
@@ -72903,7 +72947,7 @@ async function getProcessedSnippets(autocompleteInput, filepath, contextService,
   const accessibleSnippets = await filterSnippetsByAccess(filteredSnippets, ignoreController);
   const snippetsWithUris = accessibleSnippets.map((snippet) => ({
     ...snippet,
-    filepath: snippet.filepath?.startsWith("file://") ? snippet.filepath : vscode81.Uri.file(snippet.filepath).toString()
+    filepath: snippet.filepath?.startsWith("file://") ? snippet.filepath : vscode82.Uri.file(snippet.filepath).toString()
   }));
   const workspaceDirs = await ide.getWorkspaceDirs();
   return { filepathUri, helper, snippetsWithUris, workspaceDirs };
@@ -73974,11 +74018,11 @@ var ContextRetrievalService = class {
 };
 
 // src/services/autocomplete/continuedev/core/vscode-test-harness/src/VSCodeIde.ts
-var vscode83 = __toESM(require("vscode"));
+var vscode84 = __toESM(require("vscode"));
 var URI = __toESM(require_uri_all());
 
 // src/services/autocomplete/continuedev/core/vscode-test-harness/src/autocomplete/lsp.ts
-var vscode82 = __toESM(require("vscode"));
+var vscode83 = __toESM(require("vscode"));
 function gotoInputKey(input) {
   return `${input.name}${input.uri.toString()}${input.line}${input.character}`;
 }
@@ -73995,10 +74039,10 @@ async function executeSignatureHelpProvider(input) {
     return cached7;
   }
   try {
-    const definitions = await vscode82.commands.executeCommand(
+    const definitions = await vscode83.commands.executeCommand(
       input.name,
       input.uri,
-      new vscode82.Position(input.line, input.character)
+      new vscode83.Position(input.line, input.character)
     );
     if (signatureHelpCache.size >= MAX_CACHE_SIZE2) {
       const oldestKey = signatureHelpCache.keys().next().value;
@@ -74020,10 +74064,10 @@ async function executeGotoProvider(input) {
     return cached7;
   }
   try {
-    const definitions = await vscode82.commands.executeCommand(
+    const definitions = await vscode83.commands.executeCommand(
       input.name,
       input.uri,
-      new vscode82.Position(input.line, input.character)
+      new vscode83.Position(input.line, input.character)
     );
     const results = definitions.filter((d5) => (d5.targetUri || d5.uri) && (d5.targetRange || d5.range)).map((d5) => ({
       filepath: (d5.targetUri || d5.uri).toString(),
@@ -74054,7 +74098,7 @@ async function executeSymbolProvider(input) {
     return cached7;
   }
   try {
-    const symbols = await vscode82.commands.executeCommand(
+    const symbols = await vscode83.commands.executeCommand(
       input.name,
       input.uri
       // )) as vscode.DocumentSymbol[] | vscode.SymbolInformation[];
@@ -74096,7 +74140,7 @@ async function executeSymbolProvider(input) {
 // src/services/autocomplete/continuedev/core/vscode-test-harness/src/VSCodeIde.ts
 async function stat3(uri) {
   try {
-    return await vscode83.workspace.fs.stat(uri);
+    return await vscode84.workspace.fs.stat(uri);
   } catch {
     return null;
   }
@@ -74105,7 +74149,7 @@ function areEqualURIs(uri1, uri2) {
   return URI.equal(uri1.toString(), uri2.toString());
 }
 async function readFile10(uri) {
-  const openDocuments = vscode83.workspace.textDocuments;
+  const openDocuments = vscode84.workspace.textDocuments;
   for (const document2 of openDocuments) {
     if (areEqualURIs(document2.uri, uri)) {
       const docText = document2.getText();
@@ -74113,7 +74157,7 @@ async function readFile10(uri) {
     }
   }
   try {
-    return await vscode83.workspace.fs.readFile(uri);
+    return await vscode84.workspace.fs.readFile(uri);
   } catch {
     return null;
   }
@@ -74139,23 +74183,23 @@ var VsCodeIde = class _VsCodeIde {
   }
   async getClipboardContent() {
     return {
-      text: await vscode83.env.clipboard.readText(),
+      text: await vscode84.env.clipboard.readText(),
       copiedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
   }
   getUniqueId() {
-    return Promise.resolve(vscode83.env.machineId);
+    return Promise.resolve(vscode84.env.machineId);
   }
   _workspaceDirectories = void 0;
   async getWorkspaceDirs() {
     if (!this._workspaceDirectories) {
-      this._workspaceDirectories = vscode83.workspace.workspaceFolders?.map((folder) => folder.uri);
+      this._workspaceDirectories = vscode84.workspace.workspaceFolders?.map((folder) => folder.uri);
     }
     return this._workspaceDirectories?.map((uri) => uri.toString()) ?? [];
   }
   async fileExists(fileUri) {
     try {
-      await stat3(vscode83.Uri.file(fileUri));
+      await stat3(vscode84.Uri.file(fileUri));
       return true;
     } catch {
       console.error(`File does not exist: ${fileUri}`);
@@ -74163,12 +74207,12 @@ var VsCodeIde = class _VsCodeIde {
     }
   }
   async writeFile(path80, contents2) {
-    await vscode83.workspace.fs.writeFile(vscode83.Uri.file(path80), Buffer.from(contents2));
+    await vscode84.workspace.fs.writeFile(vscode84.Uri.file(path80), Buffer.from(contents2));
   }
   async saveFile(fileUri) {
     console.log(`Saving file: ${fileUri}`);
-    const uri = vscode83.Uri.parse(fileUri);
-    vscode83.window.visibleTextEditors.forEach(async (editor) => {
+    const uri = vscode84.Uri.parse(fileUri);
+    vscode84.window.visibleTextEditors.forEach(async (editor) => {
       if (areEqualURIs(uri, editor.document.uri)) {
         await editor.document.save();
       }
@@ -74176,12 +74220,12 @@ var VsCodeIde = class _VsCodeIde {
   }
   async readFile(fileUri) {
     try {
-      const uri = vscode83.Uri.parse(fileUri);
-      const notebook = vscode83.workspace.notebookDocuments.find((doc) => URI.equal(doc.uri.toString(), uri.toString())) ?? (uri.path.endsWith("ipynb") ? await vscode83.workspace.openNotebookDocument(uri) : void 0);
+      const uri = vscode84.Uri.parse(fileUri);
+      const notebook = vscode84.workspace.notebookDocuments.find((doc) => URI.equal(doc.uri.toString(), uri.toString())) ?? (uri.path.endsWith("ipynb") ? await vscode84.workspace.openNotebookDocument(uri) : void 0);
       if (notebook) {
         return notebook.getCells().map((cell) => cell.document.getText()).join("\n\n");
       }
-      const openTextDocument = vscode83.workspace.textDocuments.find(
+      const openTextDocument = vscode84.workspace.textDocuments.find(
         (doc) => URI.equal(doc.uri.toString(), uri.toString())
       );
       if (openTextDocument !== void 0) {
@@ -74203,7 +74247,7 @@ var VsCodeIde = class _VsCodeIde {
     }
   }
   async readRangeInFile(fileUri, range) {
-    const buffer = await readFile10(vscode83.Uri.parse(fileUri));
+    const buffer = await readFile10(vscode84.Uri.parse(fileUri));
     if (buffer === null) {
       return "";
     }
@@ -74213,25 +74257,25 @@ var VsCodeIde = class _VsCodeIde {
 ${lines6[range.end.line < lines6.length - 1 ? range.end.line : lines6.length - 1].slice(0, range.end.character)}`;
   }
   async getOpenFiles() {
-    return vscode83.window.tabGroups.all.flatMap((group) => group.tabs).filter(
-      (tab) => tab.input instanceof vscode83.TabInputText && documentIsCode(tab.input.uri)
+    return vscode84.window.tabGroups.all.flatMap((group) => group.tabs).filter(
+      (tab) => tab.input instanceof vscode84.TabInputText && documentIsCode(tab.input.uri)
     ).map((tab) => tab.input.uri.toString());
   }
   async getCurrentFile() {
-    if (!vscode83.window.activeTextEditor) {
+    if (!vscode84.window.activeTextEditor) {
       return void 0;
     }
     return {
-      isUntitled: vscode83.window.activeTextEditor.document.isUntitled,
-      path: vscode83.window.activeTextEditor.document.uri.toString(),
-      contents: vscode83.window.activeTextEditor.document.getText()
+      isUntitled: vscode84.window.activeTextEditor.document.isUntitled,
+      path: vscode84.window.activeTextEditor.document.uri.toString(),
+      contents: vscode84.window.activeTextEditor.document.getText()
     };
   }
   async getFileStats(files3) {
     const pathToLastModified = {};
     await Promise.all(
       files3.map(async (file4) => {
-        const statx = await stat3(vscode83.Uri.parse(file4));
+        const statx = await stat3(vscode84.Uri.parse(file4));
         pathToLastModified[file4] = {
           lastModified: statx.mtime,
           size: statx.size
@@ -74242,7 +74286,7 @@ ${lines6[range.end.line < lines6.length - 1 ? range.end.line : lines6.length - 1
   }
   async gotoDefinition(location2) {
     const result2 = await executeGotoProvider({
-      uri: vscode83.Uri.parse(location2.filepath),
+      uri: vscode84.Uri.parse(location2.filepath),
       line: location2.position.line,
       character: location2.position.character,
       name: "vscode.executeDefinitionProvider"
@@ -74251,7 +74295,7 @@ ${lines6[range.end.line < lines6.length - 1 ? range.end.line : lines6.length - 1
   }
   async gotoTypeDefinition(location2) {
     const result2 = await executeGotoProvider({
-      uri: vscode83.Uri.parse(location2.filepath),
+      uri: vscode84.Uri.parse(location2.filepath),
       line: location2.position.line,
       character: location2.position.character,
       name: "vscode.executeTypeDefinitionProvider"
@@ -74260,7 +74304,7 @@ ${lines6[range.end.line < lines6.length - 1 ? range.end.line : lines6.length - 1
   }
   async getSignatureHelp(location2) {
     const result2 = await executeSignatureHelpProvider({
-      uri: vscode83.Uri.parse(location2.filepath),
+      uri: vscode84.Uri.parse(location2.filepath),
       line: location2.position.line,
       character: location2.position.character,
       name: "vscode.executeSignatureHelpProvider"
@@ -74269,7 +74313,7 @@ ${lines6[range.end.line < lines6.length - 1 ? range.end.line : lines6.length - 1
   }
   async getReferences(location2) {
     const result2 = await executeGotoProvider({
-      uri: vscode83.Uri.parse(location2.filepath),
+      uri: vscode84.Uri.parse(location2.filepath),
       line: location2.position.line,
       character: location2.position.character,
       name: "vscode.executeReferenceProvider"
@@ -74278,13 +74322,13 @@ ${lines6[range.end.line < lines6.length - 1 ? range.end.line : lines6.length - 1
   }
   async getDocumentSymbols(textDocumentIdentifier) {
     const result2 = await executeSymbolProvider({
-      uri: vscode83.Uri.parse(textDocumentIdentifier),
+      uri: vscode84.Uri.parse(textDocumentIdentifier),
       name: "vscode.executeDocumentSymbolProvider"
     });
     return result2;
   }
   onDidChangeActiveTextEditor(callback) {
-    return vscode83.window.onDidChangeActiveTextEditor((editor) => {
+    return vscode84.window.onDidChangeActiveTextEditor((editor) => {
       if (editor) {
         callback(editor.document.uri.toString());
       }
@@ -74293,7 +74337,7 @@ ${lines6[range.end.line < lines6.length - 1 ? range.end.line : lines6.length - 1
 };
 
 // src/services/autocomplete/continuedev/core/vscode-test-harness/src/autocomplete/RecentlyVisitedRangesService.ts
-var vscode84 = __toESM(require("vscode"));
+var vscode85 = __toESM(require("vscode"));
 var RecentlyVisitedRangesService = class {
   constructor(ide) {
     this.ide = ide;
@@ -74317,7 +74361,7 @@ var RecentlyVisitedRangesService = class {
       this.isEnabled = true;
       this.numSurroundingLines = recentlyVisitedRangesNumSurroundingLines;
     }
-    this.disposable = vscode84.window.onDidChangeTextEditorSelection(this.cacheCurrentSelectionContext);
+    this.disposable = vscode85.window.onDidChangeTextEditorSelection(this.cacheCurrentSelectionContext);
   }
   cacheCurrentSelectionContext = async (event) => {
     const fsPath = event.textEditor.document.fileName;
@@ -74355,7 +74399,7 @@ var RecentlyVisitedRangesService = class {
     if (!this.isEnabled) {
       return [];
     }
-    const currentFilepath = vscode84.window.activeTextEditor?.document.uri.toString();
+    const currentFilepath = vscode85.window.activeTextEditor?.document.uri.toString();
     let allSnippets = [];
     for (const filepath of Array.from(this.cache.keys())) {
       const snippets = (this.cache.get(filepath) || []).sort((a, b3) => b3.timestamp - a.timestamp).slice(0, this.maxSnippetsPerFile);
@@ -74374,17 +74418,17 @@ var RecentlyVisitedRangesService = class {
 };
 
 // src/services/autocomplete/continuedev/core/vscode-test-harness/src/autocomplete/recentlyEdited.ts
-var vscode85 = __toESM(require("vscode"));
+var vscode86 = __toESM(require("vscode"));
 var RecentlyEditedTracker = class _RecentlyEditedTracker {
   constructor(ide) {
     this.ide = ide;
-    this.disposable = vscode85.workspace.onDidChangeTextDocument((event) => {
+    this.disposable = vscode86.workspace.onDidChangeTextDocument((event) => {
       event.contentChanges.forEach((change) => {
         const editedRange = {
           uri: event.document.uri,
-          range: new vscode85.Range(
-            new vscode85.Position(change.range.start.line, 0),
-            new vscode85.Position(change.range.end.line + 1, 0)
+          range: new vscode86.Range(
+            new vscode86.Position(change.range.start.line, 0),
+            new vscode86.Position(change.range.end.line + 1, 0)
           ),
           timestamp: Date.now()
         };
@@ -74608,7 +74652,7 @@ function stringToInlineCompletions(text7, position3) {
   if (text7 === "") {
     return [];
   }
-  const item = new vscode86.InlineCompletionItem(text7, new vscode86.Range(position3, position3), {
+  const item = new vscode87.InlineCompletionItem(text7, new vscode87.Range(position3, position3), {
     command: INLINE_COMPLETION_ACCEPTED_COMMAND,
     title: "Autocomplete Accepted"
   });
@@ -74667,15 +74711,15 @@ var AutocompleteInlineCompletionProviderBase = class {
     this.fimPromptBuilder = new FimPromptBuilder(this.contextProvider);
     this.recentlyVisitedRangesService = new RecentlyVisitedRangesService(ide);
     this.recentlyEditedTracker = new RecentlyEditedTracker(ide);
-    this.acceptedCommand = vscode86.commands.registerCommand(INLINE_COMPLETION_ACCEPTED_COMMAND, () => {
+    this.acceptedCommand = vscode87.commands.registerCommand(INLINE_COMPLETION_ACCEPTED_COMMAND, () => {
       this.telemetry?.captureAcceptSuggestion(this.lastSuggestion?.length);
-      vscode86.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", false);
+      vscode87.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", false);
     });
   }
 };
 
 // src/services/autocomplete/classic-auto-complete/provider/completion.ts
-var vscode87 = __toESM(require("vscode"));
+var vscode88 = __toESM(require("vscode"));
 
 // src/services/autocomplete/types.ts
 function extractPrefixSuffix(document2, position3) {
@@ -74812,7 +74856,7 @@ function withCompletion(Base) {
       const recentlyEditedRanges = await this.recentlyEditedTracker.getRecentlyEditedRanges();
       const context2 = {
         document: document2,
-        range: new vscode87.Range(position3, position3),
+        range: new vscode88.Range(position3, position3),
         recentlyVisitedRanges,
         recentlyEditedRanges
       };
@@ -74849,7 +74893,7 @@ function withCompletion(Base) {
       return this.provideInlineCompletionItems_Internal(document2, position3, _context, _token);
     }
     async provideInlineCompletionItems_Internal(document2, position3, _context, _token) {
-      vscode87.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", false);
+      vscode88.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", false);
       if (!supportsNotebook(document2)) return [];
       const telemetryContext = {
         languageId: document2.languageId,
@@ -74902,7 +74946,7 @@ function withCompletion(Base) {
           };
           this.telemetry?.captureCacheHit(matchingResult.matchType, telemetryContext, matchingResult.text.length);
           this.telemetry?.startVisibilityTracking(matchingResult.fillInAtCursor, "cache", telemetryContext);
-          vscode87.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", true);
+          vscode88.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", true);
           return stringToInlineCompletions(matchingResult.text, position3);
         }
         this.telemetry?.cancelVisibilityTracking();
@@ -74922,7 +74966,7 @@ function withCompletion(Base) {
           };
           this.telemetry?.captureLlmSuggestionReturned(telemetryContext, cachedResult.text.length);
           this.telemetry?.startVisibilityTracking(cachedResult.fillInAtCursor, "llm", telemetryContext);
-          vscode87.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", true);
+          vscode88.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", true);
         } else {
           this.telemetry?.cancelVisibilityTracking();
         }
@@ -75171,7 +75215,7 @@ var AutocompleteInlineCompletionProvider = class extends withProviderLifecycle(
 };
 
 // src/services/autocomplete/next-edit/NextEditInlineCompletionProvider.ts
-var vscode90 = __toESM(require("vscode"));
+var vscode91 = __toESM(require("vscode"));
 
 // src/services/autocomplete/next-edit/constants.ts
 var DEFAULT_EDITABLE_REGION_TOP_MARGIN = 5;
@@ -75229,7 +75273,7 @@ function pickRenderEndLine(document2, cursorLine, diffEndLine, insertText) {
 }
 
 // src/services/autocomplete/next-edit/editHistoryTracker.ts
-var vscode88 = __toESM(require("vscode"));
+var vscode89 = __toESM(require("vscode"));
 var DEFAULT_DEBOUNCE_MS = 1500;
 var DEFAULT_MAX_DIFFS = 5;
 var EditHistoryTracker = class {
@@ -75237,23 +75281,23 @@ var EditHistoryTracker = class {
     this.options = options2;
     const debounceMs = options2.debounceMs ?? DEFAULT_DEBOUNCE_MS;
     this.subscriptions.push(
-      vscode88.workspace.onDidOpenTextDocument((doc) => {
+      vscode89.workspace.onDidOpenTextDocument((doc) => {
         if (doc.uri.scheme !== "file") return;
         void this.seed(doc);
       })
     );
-    for (const doc of vscode88.workspace.textDocuments) {
+    for (const doc of vscode89.workspace.textDocuments) {
       if (doc.uri.scheme === "file") void this.seed(doc);
     }
     this.subscriptions.push(
-      vscode88.workspace.onDidChangeTextDocument((event) => {
+      vscode89.workspace.onDidChangeTextDocument((event) => {
         if (event.document.uri.scheme !== "file") return;
         if (event.contentChanges.length === 0) return;
         void this.scheduleSnapshotDiff(event.document, debounceMs);
       })
     );
     this.subscriptions.push(
-      vscode88.workspace.onDidCloseTextDocument((doc) => {
+      vscode89.workspace.onDidCloseTextDocument((doc) => {
         const key6 = doc.uri.fsPath;
         const t4 = this.pendingTimers.get(key6);
         if (t4) clearTimeout(t4);
@@ -75332,7 +75376,7 @@ var EditHistoryTracker = class {
     if (previous === void 0) return;
     const current = document2.getText();
     if (current === previous) return;
-    const filename = vscode88.workspace.asRelativePath(document2.uri, false);
+    const filename = vscode89.workspace.asRelativePath(document2.uri, false);
     const patch4 = createPatch(filename, previous, current, void 0, void 0, { context: 1 });
     if (patch4 && patch4.trim().length > 0) {
       this.diffs.push({ key: key6, patch: patch4 });
@@ -75357,11 +75401,11 @@ var EditHistoryTracker = class {
 };
 
 // src/services/autocomplete/next-edit/log.ts
-var vscode89 = __toESM(require("vscode"));
+var vscode90 = __toESM(require("vscode"));
 var CHANNEL_NAME = "aks-copilot \xB7 Next Edit";
 var channel = null;
 function getChannel() {
-  if (!channel) channel = vscode89.window.createOutputChannel(CHANNEL_NAME);
+  if (!channel) channel = vscode90.window.createOutputChannel(CHANNEL_NAME);
   return channel;
 }
 function debugEnabled() {
@@ -75482,7 +75526,7 @@ var NextEditInlineCompletionProvider = class {
     if (document2.uri.scheme !== "file") return void 0;
     if (this.deps.suggestionManager?.isPending()) return void 0;
     if (!await this.allowed(document2.uri.fsPath)) return void 0;
-    const isExplicit = context2.triggerKind === vscode90.InlineCompletionTriggerKind.Invoke;
+    const isExplicit = context2.triggerKind === vscode91.InlineCompletionTriggerKind.Invoke;
     if (!isExplicit) {
       await this.debounce(DEFAULT_DEBOUNCE_MS2, token);
       if (token.isCancellationRequested) return void 0;
@@ -75529,7 +75573,7 @@ var NextEditInlineCompletionProvider = class {
       // Mirror classic autocomplete's policy: never send an absolute fsPath upstream.
       // Mercury only needs the path for language/context hints, and the workspace-relative
       // form is what `recentlyViewedSnippets` already uses (see recentSnippetsAdapter.ts).
-      currentFilePath: vscode90.workspace.asRelativePath(document2.uri, false),
+      currentFilePath: vscode91.workspace.asRelativePath(document2.uri, false),
       currentFileContent: document2.getText(),
       cursorLine: position3.line,
       cursorCharacter: position3.character,
@@ -75541,8 +75585,8 @@ var NextEditInlineCompletionProvider = class {
   }
   toCompletionItems(document2, position3, suggestion) {
     const endLine = Math.min(suggestion.editableRegionEndLine, document2.lineCount - 1);
-    const fullRange = new vscode90.Range(
-      new vscode90.Position(suggestion.editableRegionStartLine, 0),
+    const fullRange = new vscode91.Range(
+      new vscode91.Position(suggestion.editableRegionStartLine, 0),
       document2.lineAt(endLine).range.end
     );
     const currentText = document2.getText(fullRange);
@@ -75604,12 +75648,12 @@ var NextEditInlineCompletionProvider = class {
       this.stashOffCursorSuggestion(document2, diffStartLine, diffEndLine, trimmedReplacement, false, false, suggestion);
       return void 0;
     }
-    const renderRange = new vscode90.Range(
+    const renderRange = new vscode91.Range(
       position3,
-      new vscode90.Position(renderEndLine, document2.lineAt(renderEndLine).range.end.character)
+      new vscode91.Position(renderEndLine, document2.lineAt(renderEndLine).range.end.character)
     );
     if (document2.getText(renderRange) === cursorLineCurrent && cursorLineCurrent === insertText) return void 0;
-    const item = new vscode90.InlineCompletionItem(insertText, renderRange, {
+    const item = new vscode91.InlineCompletionItem(insertText, renderRange, {
       command: INLINE_COMPLETION_ACCEPTED_COMMAND2,
       title: "Next Edit Accepted"
     });
@@ -75655,9 +75699,9 @@ var NextEditInlineCompletionProvider = class {
         `insert suggestion stashed at line ${diffStartLine} (anchor=${anchorLine}, eof=${isEof}, ${trimmedReplacement.length} chars)`
       );
     } else {
-      const originalRange = new vscode90.Range(
-        new vscode90.Position(diffStartLine, 0),
-        new vscode90.Position(diffEndLine, document2.lineAt(diffEndLine).range.end.character)
+      const originalRange = new vscode91.Range(
+        new vscode91.Position(diffStartLine, 0),
+        new vscode91.Position(diffEndLine, document2.lineAt(diffEndLine).range.end.character)
       );
       mgr.setPending({
         kind: "replace",
@@ -75698,7 +75742,7 @@ var NextEditInlineCompletionProvider = class {
 };
 
 // src/services/autocomplete/next-edit/NextEditSuggestionManager.ts
-var vscode91 = __toESM(require("vscode"));
+var vscode92 = __toESM(require("vscode"));
 
 // src/services/autocomplete/next-edit/pendingEdit.ts
 function planInsertion(input, document2) {
@@ -75740,29 +75784,29 @@ var NextEditSuggestionManager = class {
   proposedLineDecoration;
   hintDecoration;
   constructor() {
-    this.removedLineDecoration = vscode91.window.createTextEditorDecorationType({
+    this.removedLineDecoration = vscode92.window.createTextEditorDecorationType({
       isWholeLine: true,
-      backgroundColor: new vscode91.ThemeColor("diffEditor.removedLineBackground"),
-      overviewRulerColor: new vscode91.ThemeColor("editorInfo.foreground"),
-      overviewRulerLane: vscode91.OverviewRulerLane.Left,
+      backgroundColor: new vscode92.ThemeColor("diffEditor.removedLineBackground"),
+      overviewRulerColor: new vscode92.ThemeColor("editorInfo.foreground"),
+      overviewRulerLane: vscode92.OverviewRulerLane.Left,
       textDecoration: "line-through; opacity: 0.65;"
     });
-    this.proposedLineDecoration = vscode91.window.createTextEditorDecorationType({
+    this.proposedLineDecoration = vscode92.window.createTextEditorDecorationType({
       after: {
         margin: "0 0 0 2em",
-        color: new vscode91.ThemeColor("editorInfo.foreground"),
+        color: new vscode92.ThemeColor("editorInfo.foreground"),
         fontStyle: "italic"
       }
     });
-    this.hintDecoration = vscode91.window.createTextEditorDecorationType({
+    this.hintDecoration = vscode92.window.createTextEditorDecorationType({
       after: {
         margin: "0 0 0 2em",
-        color: new vscode91.ThemeColor("editorCodeLens.foreground"),
+        color: new vscode92.ThemeColor("editorCodeLens.foreground"),
         fontStyle: "italic"
       }
     });
     this.subscriptions.push(
-      vscode91.workspace.onDidChangeTextDocument((e2) => {
+      vscode92.workspace.onDidChangeTextDocument((e2) => {
         const p2 = this.pending;
         if (!p2) return;
         if (e2.document !== p2.document) return;
@@ -75770,9 +75814,9 @@ var NextEditSuggestionManager = class {
         try {
           if (p2.kind === "replace") {
             const text7 = e2.document.getText(
-              new vscode91.Range(
-                new vscode91.Position(p2.diffStartLine, 0),
-                new vscode91.Position(p2.diffEndLine, e2.document.lineAt(p2.diffEndLine).range.end.character)
+              new vscode92.Range(
+                new vscode92.Position(p2.diffStartLine, 0),
+                new vscode92.Position(p2.diffEndLine, e2.document.lineAt(p2.diffEndLine).range.end.character)
               )
             );
             stillValid = text7 === p2.originalText;
@@ -75786,10 +75830,10 @@ var NextEditSuggestionManager = class {
         }
         if (!stillValid) this.clear();
       }),
-      vscode91.window.onDidChangeActiveTextEditor(() => this.clear()),
+      vscode92.window.onDidChangeActiveTextEditor(() => this.clear()),
       // When the cursor moves (e.g., post-jump), refresh the hint so it
       // flips between "Tab to jump" and "Tab to apply".
-      vscode91.window.onDidChangeTextEditorSelection((e2) => {
+      vscode92.window.onDidChangeTextEditorSelection((e2) => {
         if (!this.pending) return;
         if (e2.textEditor.document !== this.pending.document) return;
         this.renderDecorations(this.pending);
@@ -75802,21 +75846,21 @@ var NextEditSuggestionManager = class {
   setPending(p2) {
     this.clearDecorations();
     this.pending = p2;
-    void vscode91.commands.executeCommand("setContext", PENDING_CONTEXT_KEY, true);
-    void vscode91.commands.executeCommand("editor.action.inlineSuggest.hide");
+    void vscode92.commands.executeCommand("setContext", PENDING_CONTEXT_KEY, true);
+    void vscode92.commands.executeCommand("editor.action.inlineSuggest.hide");
     this.renderDecorations(p2);
   }
   clear() {
     if (!this.pending) return;
     this.pending = null;
     this.clearDecorations();
-    void vscode91.commands.executeCommand("setContext", PENDING_CONTEXT_KEY, false);
+    void vscode92.commands.executeCommand("setContext", PENDING_CONTEXT_KEY, false);
   }
   /** Tab handler — accept if cursor near the diff, else jump. */
   async acceptOrJump() {
     const p2 = this.pending;
     if (!p2) return;
-    const editor = vscode91.window.activeTextEditor;
+    const editor = vscode92.window.activeTextEditor;
     if (!editor || editor.document !== p2.document) {
       this.clear();
       return;
@@ -75828,9 +75872,9 @@ var NextEditSuggestionManager = class {
     } else {
       const targetLine = Math.min(p2.diffStartLine, Math.max(0, p2.document.lineCount - 1));
       const targetChar = p2.document.lineAt(targetLine).firstNonWhitespaceCharacterIndex;
-      const target5 = new vscode91.Position(targetLine, targetChar);
-      editor.selection = new vscode91.Selection(target5, target5);
-      editor.revealRange(new vscode91.Range(target5, target5), vscode91.TextEditorRevealType.InCenterIfOutsideViewport);
+      const target5 = new vscode92.Position(targetLine, targetChar);
+      editor.selection = new vscode92.Selection(target5, target5);
+      editor.revealRange(new vscode92.Range(target5, target5), vscode92.TextEditorRevealType.InCenterIfOutsideViewport);
       nesLog(`jumped cursor ${cursor.line} -> ${target5.line} (pending diff at [${p2.diffStartLine}..${p2.diffEndLine}])`);
       this.renderDecorations(p2);
     }
@@ -75838,14 +75882,14 @@ var NextEditSuggestionManager = class {
   async applyPending() {
     const p2 = this.pending;
     if (!p2) return;
-    const editor = vscode91.window.activeTextEditor;
+    const editor = vscode92.window.activeTextEditor;
     if (!editor || editor.document !== p2.document) {
       this.clear();
       return;
     }
     this.clearDecorations();
     this.pending = null;
-    void vscode91.commands.executeCommand("setContext", PENDING_CONTEXT_KEY, false);
+    void vscode92.commands.executeCommand("setContext", PENDING_CONTEXT_KEY, false);
     let ok = false;
     if (p2.kind === "insert") {
       const anchorLine = Math.min(p2.diffStartLine, editor.document.lineCount - 1);
@@ -75858,13 +75902,13 @@ var NextEditSuggestionManager = class {
         lineCount: editor.document.lineCount,
         end: (line) => editor.document.lineAt(line).range.end.character
       });
-      const pos = new vscode91.Position(edit.line, edit.character);
+      const pos = new vscode92.Position(edit.line, edit.character);
       ok = await editor.edit((b3) => b3.insert(pos, edit.text));
       nesLog(`applied insert at line ${pos.line} (${edit.text.length} chars, ok=${ok})`);
     } else {
-      const range = new vscode91.Range(
-        new vscode91.Position(p2.diffStartLine, 0),
-        new vscode91.Position(p2.diffEndLine, p2.document.lineAt(p2.diffEndLine).range.end.character)
+      const range = new vscode92.Range(
+        new vscode92.Position(p2.diffStartLine, 0),
+        new vscode92.Position(p2.diffEndLine, p2.document.lineAt(p2.diffEndLine).range.end.character)
       );
       const currentInDoc = editor.document.getText(range);
       if (currentInDoc !== p2.originalText) {
@@ -75875,9 +75919,9 @@ var NextEditSuggestionManager = class {
         lineCount: editor.document.lineCount,
         end: (line) => editor.document.lineAt(line).range.end.character
       });
-      const target5 = new vscode91.Range(
-        new vscode91.Position(edit.start.line, edit.start.character),
-        new vscode91.Position(edit.end.line, edit.end.character)
+      const target5 = new vscode92.Range(
+        new vscode92.Position(edit.start.line, edit.start.character),
+        new vscode92.Position(edit.end.line, edit.end.character)
       );
       ok = await editor.edit((b3) => b3.replace(target5, edit.text));
       nesLog(`applied replace at lines [${p2.diffStartLine}..${p2.diffEndLine}] (ok=${ok})`);
@@ -75885,7 +75929,7 @@ var NextEditSuggestionManager = class {
     if (ok) chainNextPrediction();
   }
   renderDecorations(p2) {
-    const editors = vscode91.window.visibleTextEditors.filter((e2) => e2.document === p2.document);
+    const editors = vscode92.window.visibleTextEditors.filter((e2) => e2.document === p2.document);
     if (editors.length === 0) return;
     const removedRanges = [];
     const proposedAnnotations = [];
@@ -75899,7 +75943,7 @@ var NextEditSuggestionManager = class {
         const lineRange = p2.document.lineAt(lineNo).range;
         removedRanges.push(lineRange);
         proposedAnnotations.push({
-          range: new vscode91.Range(lineRange.end, lineRange.end),
+          range: new vscode92.Range(lineRange.end, lineRange.end),
           renderOptions: { after: { contentText: `\u2192 ${visualize(proposedLines[i3])}` } }
         });
       }
@@ -75908,7 +75952,7 @@ var NextEditSuggestionManager = class {
         const lineRange = p2.document.lineAt(lineNo).range;
         removedRanges.push(lineRange);
         proposedAnnotations.push({
-          range: new vscode91.Range(lineRange.end, lineRange.end),
+          range: new vscode92.Range(lineRange.end, lineRange.end),
           renderOptions: { after: { contentText: `\u2192 (removed)` } }
         });
       }
@@ -75918,7 +75962,7 @@ var NextEditSuggestionManager = class {
         const tailRange = p2.document.lineAt(safeLine).range;
         const added = proposedLines.slice(originalLines.length).map(visualize).join(" \u23CE ");
         proposedAnnotations.push({
-          range: new vscode91.Range(tailRange.end, tailRange.end),
+          range: new vscode92.Range(tailRange.end, tailRange.end),
           renderOptions: { after: { contentText: `+ ${added}` } }
         });
       }
@@ -75929,11 +75973,11 @@ var NextEditSuggestionManager = class {
       const lines6 = p2.replacement.replace(/\n$/, "").split("\n").map(visualize);
       const inserted = lines6.join(" \u23CE ");
       proposedAnnotations.push({
-        range: new vscode91.Range(anchorRange.end, anchorRange.end),
+        range: new vscode92.Range(anchorRange.end, anchorRange.end),
         renderOptions: { after: { contentText: `+ ${inserted}` } }
       });
     }
-    const active = vscode91.window.activeTextEditor;
+    const active = vscode92.window.activeTextEditor;
     const referenceEditor = active && editors.includes(active) ? active : editors[0];
     const hintAnchor = Math.min(p2.diffStartLine, p2.document.lineCount - 1);
     const hintLineEnd = p2.document.lineAt(Math.max(0, hintAnchor)).range.end;
@@ -75942,7 +75986,7 @@ var NextEditSuggestionManager = class {
     const hintText = cursorAtDiff ? "  \u21B3 Tab to apply \xB7 Esc to dismiss" : "  \u21B3 Tab to jump here \xB7 Esc to dismiss";
     const hintOptions = [
       {
-        range: new vscode91.Range(hintLineEnd, hintLineEnd),
+        range: new vscode92.Range(hintLineEnd, hintLineEnd),
         renderOptions: { after: { contentText: hintText } }
       }
     ];
@@ -75953,7 +75997,7 @@ var NextEditSuggestionManager = class {
     }
   }
   clearDecorations() {
-    for (const editor of vscode91.window.visibleTextEditors) {
+    for (const editor of vscode92.window.visibleTextEditors) {
       editor.setDecorations(this.removedLineDecoration, []);
       editor.setDecorations(this.proposedLineDecoration, []);
       editor.setDecorations(this.hintDecoration, []);
@@ -75970,7 +76014,7 @@ var NextEditSuggestionManager = class {
 };
 function chainNextPrediction(delayMs = CHAIN_DELAY_MS) {
   setTimeout(() => {
-    void vscode91.commands.executeCommand("editor.action.inlineSuggest.trigger");
+    void vscode92.commands.executeCommand("editor.action.inlineSuggest.trigger");
   }, delayMs);
 }
 function visualize(line) {
@@ -75979,7 +76023,7 @@ function visualize(line) {
 }
 
 // src/services/autocomplete/next-edit/recentSnippetsAdapter.ts
-var vscode92 = __toESM(require("vscode"));
+var vscode93 = __toESM(require("vscode"));
 var MAX_SNIPPET_LINES = 20;
 var MAX_SNIPPETS = 5;
 function toMercuryRecentSnippets(snippets) {
@@ -75999,8 +76043,8 @@ function trimToLines(content2, maxLines) {
 }
 function shortenPath(uri) {
   try {
-    const parsed = vscode92.Uri.parse(uri);
-    return vscode92.workspace.asRelativePath(parsed, false);
+    const parsed = vscode93.Uri.parse(uri);
+    return vscode93.workspace.asRelativePath(parsed, false);
   } catch {
     return uri;
   }
@@ -76072,16 +76116,16 @@ function withAutocompleteDispose(Base) {
 }
 
 // src/services/autocomplete/autocomplete-service-load.ts
-var vscode94 = __toESM(require("vscode"));
+var vscode95 = __toESM(require("vscode"));
 
 // src/services/autocomplete/autocomplete-service-support.ts
-var vscode93 = __toESM(require("vscode"));
+var vscode94 = __toESM(require("vscode"));
 var CONFIG_SECTION = "aks-copilot.new.autocomplete";
 function selector(kind) {
   return kind === "classic" ? [{ scheme: "file" }, { scheme: "vscode-notebook-cell" }] : [{ scheme: "file" }];
 }
 function readSettings() {
-  const config3 = vscode93.workspace.getConfiguration(CONFIG_SECTION);
+  const config3 = vscode94.workspace.getConfiguration(CONFIG_SECTION);
   const info2 = getAutocompleteModel2(config3.get("provider"), config3.get("model"));
   return {
     enableAutoTrigger: config3.get("enableAutoTrigger") ?? true,
@@ -76093,9 +76137,9 @@ function readSettings() {
   };
 }
 async function writeSettings(patch4) {
-  const config3 = vscode93.workspace.getConfiguration(CONFIG_SECTION);
+  const config3 = vscode94.workspace.getConfiguration(CONFIG_SECTION);
   for (const [key6, value2] of Object.entries(patch4)) {
-    await config3.update(key6, value2, vscode93.ConfigurationTarget.Global);
+    await config3.update(key6, value2, vscode94.ConfigurationTarget.Global);
   }
 }
 
@@ -76147,12 +76191,12 @@ function withAutocompleteLifecycle(Base) {
         return;
       }
       const provider = desiredKind === "next-edit" ? this.nextEditProvider : this.inlineCompletionProvider;
-      this.inlineCompletionProviderDisposable = vscode94.languages.registerInlineCompletionItemProvider(
+      this.inlineCompletionProviderDisposable = vscode95.languages.registerInlineCompletionItemProvider(
         selector(desiredKind),
         provider
       );
       if (desiredKind === "next-edit") {
-        this.notebookCompletionProviderDisposable = vscode94.languages.registerInlineCompletionItemProvider(
+        this.notebookCompletionProviderDisposable = vscode95.languages.registerInlineCompletionItemProvider(
           [{ scheme: "vscode-notebook-cell" }],
           this.inlineCompletionProvider
         );
@@ -76219,7 +76263,7 @@ function withAutocompleteLifecycle(Base) {
       return Math.max(0, snoozeUntil - Date.now());
     }
     async updateGlobalContext() {
-      await vscode94.commands.executeCommand(
+      await vscode95.commands.executeCommand(
         "setContext",
         "aks-copilot.autocomplete.enableSmartInlineTaskKeybinding",
         this.settings?.enableSmartInlineTaskKeybinding || false
@@ -76230,10 +76274,10 @@ function withAutocompleteLifecycle(Base) {
 
 // src/services/autocomplete/autocomplete-service-status.ts
 var import_crypto7 = __toESM(require("crypto"));
-var vscode96 = __toESM(require("vscode"));
+var vscode97 = __toESM(require("vscode"));
 
 // src/services/autocomplete/AutocompleteStatusBar.ts
-var vscode95 = __toESM(require("vscode"));
+var vscode96 = __toESM(require("vscode"));
 
 // src/services/autocomplete/statusbar-utils.ts
 function routeSuffix(route6) {
@@ -76263,7 +76307,7 @@ var AutocompleteStatusBar = class {
   statusBar;
   props;
   constructor(params) {
-    this.statusBar = vscode95.window.createStatusBarItem(vscode95.StatusBarAlignment.Right, 100);
+    this.statusBar = vscode96.window.createStatusBarItem(vscode96.StatusBarAlignment.Right, 100);
     this.props = params;
     this.init();
   }
@@ -76273,7 +76317,7 @@ var AutocompleteStatusBar = class {
     this.statusBar.show();
   }
   createMarkdownTooltip(text7) {
-    const markdown = new vscode95.MarkdownString(text7);
+    const markdown = new vscode96.MarkdownString(text7);
     markdown.isTrusted = true;
     return markdown;
   }
@@ -76346,7 +76390,7 @@ var AutocompleteStatusBar = class {
 function withAutocompleteStatus(Base) {
   return class extends Base {
     async codeSuggestion() {
-      const editor = vscode96.window.activeTextEditor;
+      const editor = vscode97.window.activeTextEditor;
       if (!editor) {
         return;
       }
@@ -76357,10 +76401,10 @@ function withAutocompleteStatus(Base) {
       const document2 = editor.document;
       const position3 = editor.selection.active;
       const context2 = {
-        triggerKind: vscode96.InlineCompletionTriggerKind.Invoke,
+        triggerKind: vscode97.InlineCompletionTriggerKind.Invoke,
         selectedCompletionInfo: void 0
       };
-      const tokenSource = new vscode96.CancellationTokenSource();
+      const tokenSource = new vscode97.CancellationTokenSource();
       const completions = await this.inlineCompletionProvider.provideInlineCompletionItems_Internal(
         document2,
         position3,
@@ -76422,13 +76466,13 @@ function withAutocompleteStatus(Base) {
     handleFatalAutocompleteError(status2) {
       const msg = status2 === 402 ? t2("aks-copilot:autocomplete.creditsExhausted.message") : t2("aks-copilot:autocomplete.authError.message");
       if (status2 === 402) {
-        vscode96.window.showWarningMessage(msg, t2("aks-copilot:autocomplete.creditsExhausted.addCredits")).then((choice) => {
+        vscode97.window.showWarningMessage(msg, t2("aks-copilot:autocomplete.creditsExhausted.addCredits")).then((choice) => {
           if (choice === t2("aks-copilot:autocomplete.creditsExhausted.addCredits")) {
-            vscode96.env.openExternal(vscode96.Uri.parse("https://app.kilo.ai/credits"));
+            vscode97.env.openExternal(vscode97.Uri.parse("https://app.kilo.ai/credits"));
           }
         });
       } else {
-        vscode96.window.showWarningMessage(msg);
+        vscode97.window.showWarningMessage(msg);
       }
     }
     updateCostTracking(cost2, _inputTokens, _outputTokens) {
@@ -76457,11 +76501,11 @@ function withAutocompleteStatus(Base) {
       const message6 = t2("aks-copilot:autocomplete.incompatibilityExtensionPopup.message");
       const disableCopilot = t2("aks-copilot:autocomplete.incompatibilityExtensionPopup.disableCopilot");
       const disableInlineAssist = t2("aks-copilot:autocomplete.incompatibilityExtensionPopup.disableInlineAssist");
-      const response = await vscode96.window.showErrorMessage(message6, disableCopilot, disableInlineAssist);
+      const response = await vscode97.window.showErrorMessage(message6, disableCopilot, disableInlineAssist);
       if (response === disableCopilot) {
-        await vscode96.commands.executeCommand("github.copilot.completions.disable");
+        await vscode97.commands.executeCommand("github.copilot.completions.disable");
       } else if (response === disableInlineAssist) {
-        await vscode96.commands.executeCommand("aks-copilot.new.autocomplete.disable");
+        await vscode97.commands.executeCommand("aks-copilot.new.autocomplete.disable");
       }
     }
   };
@@ -76481,7 +76525,7 @@ var AutocompleteServiceManager = class extends withAutocompleteDispose(
     this.context = context2;
     this.connectionService = connectionService;
     managerSingleton.current = this;
-    const workspacePath = vscode97.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
+    const workspacePath = vscode98.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
     this.codeActionProvider = new AutocompleteCodeActionProvider();
     this.inlineCompletionProvider = new AutocompleteInlineCompletionProvider(
       this.context,
@@ -76536,7 +76580,7 @@ var AutocompleteServiceManager = class extends withAutocompleteDispose(
       (event) => event.type === "global.disposed",
       () => this.inlineCompletionProvider.resetBackoff()
     );
-    this.config = vscode97.workspace.onDidChangeConfiguration((event) => {
+    this.config = vscode98.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("aks-copilot.new.language")) {
         this.updateStatusBar();
       }
@@ -76559,10 +76603,10 @@ var AutocompleteServiceManager = class extends withAutocompleteDispose(
 };
 
 // src/services/autocomplete/ensure-backend.ts
-var vscode98 = __toESM(require("vscode"));
+var vscode99 = __toESM(require("vscode"));
 function ensureBackendForAutocomplete(connection) {
-  const enabled = vscode98.workspace.getConfiguration("aks-copilot.new.autocomplete").get("enableAutoTrigger") ?? true;
-  const dir2 = vscode98.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  const enabled = vscode99.workspace.getConfiguration("aks-copilot.new.autocomplete").get("enableAutoTrigger") ?? true;
+  const dir2 = vscode99.workspace.workspaceFolders?.[0]?.uri.fsPath;
   if (!enabled || !dir2) return;
   connection.connect(dir2).catch((err2) => {
     console.error("[aks-copilot New] Autocomplete: Failed to start CLI backend:", err2);
@@ -76570,17 +76614,17 @@ function ensureBackendForAutocomplete(connection) {
 }
 
 // src/services/autocomplete/migrate-default.ts
-var vscode99 = __toESM(require("vscode"));
+var vscode100 = __toESM(require("vscode"));
 var FLAG = "kilo.autocomplete.defaultClearMigrationV1";
 async function migrateDefaultAutocompleteSettings(context2) {
   if (context2.globalState.get(FLAG)) return;
-  const config3 = vscode99.workspace.getConfiguration("aks-copilot.new.autocomplete");
+  const config3 = vscode100.workspace.getConfiguration("aks-copilot.new.autocomplete");
   const provider = config3.inspect("provider")?.globalValue;
   const model4 = config3.inspect("model")?.globalValue;
   const matchesDefault = provider === DEFAULT_AUTOCOMPLETE_MODEL.providerID && model4 === DEFAULT_AUTOCOMPLETE_MODEL.modelID;
   if (matchesDefault) {
-    await config3.update("provider", void 0, vscode99.ConfigurationTarget.Global);
-    await config3.update("model", void 0, vscode99.ConfigurationTarget.Global);
+    await config3.update("provider", void 0, vscode100.ConfigurationTarget.Global);
+    await config3.update("model", void 0, vscode100.ConfigurationTarget.Global);
   }
   await context2.globalState.update(FLAG, true);
 }
@@ -76591,59 +76635,59 @@ var registerAutocompleteProvider = async (context2, connectionService) => {
   const autocompleteManager = new AutocompleteServiceManager(context2, connectionService);
   context2.subscriptions.push(autocompleteManager);
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.reload", async () => {
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.reload", async () => {
       await autocompleteManager.load();
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.codeActionQuickFix", async () => {
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.codeActionQuickFix", async () => {
       return;
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.cancelSuggestions", () => {
-      vscode100.commands.executeCommand("editor.action.inlineSuggest.hide");
-      vscode100.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", false);
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.cancelSuggestions", () => {
+      vscode101.commands.executeCommand("editor.action.inlineSuggest.hide");
+      vscode101.commands.executeCommand("setContext", "aks-copilot.new.autocomplete.hasSuggestions", false);
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.generateSuggestions", async () => {
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.generateSuggestions", async () => {
       autocompleteManager.codeSuggestion();
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.showIncompatibilityExtensionPopup", async () => {
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.showIncompatibilityExtensionPopup", async () => {
       await autocompleteManager.showIncompatibilityExtensionPopup();
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.disable", async () => {
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.disable", async () => {
       await autocompleteManager.disable();
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand(INLINE_COMPLETION_ACCEPTED_COMMAND2, () => {
+    vscode101.commands.registerCommand(INLINE_COMPLETION_ACCEPTED_COMMAND2, () => {
       nesLog("suggestion accepted");
       if (autocompleteManager.currentMode === "next-edit") chainNextPrediction();
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.nextEdit.acceptOrJump", async () => {
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.nextEdit.acceptOrJump", async () => {
       await autocompleteManager.nextEditSuggestionManager.acceptOrJump();
     })
   );
   context2.subscriptions.push(
-    vscode100.commands.registerCommand("aks-copilot.new.autocomplete.nextEdit.dismiss", () => {
+    vscode101.commands.registerCommand("aks-copilot.new.autocomplete.nextEdit.dismiss", () => {
       autocompleteManager.nextEditSuggestionManager.clear();
     })
   );
   context2.subscriptions.push(
-    vscode100.languages.registerCodeActionsProvider("*", autocompleteManager.codeActionProvider, {
+    vscode101.languages.registerCodeActionsProvider("*", autocompleteManager.codeActionProvider, {
       providedCodeActionKinds: Object.values(autocompleteManager.codeActionProvider.providedCodeActionKinds)
     })
   );
   context2.subscriptions.push(
-    vscode100.workspace.onDidChangeConfiguration((e2) => {
+    vscode101.workspace.onDidChangeConfiguration((e2) => {
       if (e2.affectsConfiguration("aks-copilot.new.autocomplete")) {
         ensureBackendForAutocomplete(connectionService);
         void autocompleteManager.load();
@@ -76653,7 +76697,7 @@ var registerAutocompleteProvider = async (context2, connectionService) => {
 };
 
 // src/services/commit-message/index.ts
-var vscode101 = __toESM(require("vscode"));
+var vscode102 = __toESM(require("vscode"));
 var lastGeneratedMessage;
 var lastWorkspacePath;
 function findRepository(repositories, arg) {
@@ -76666,12 +76710,12 @@ function findRepository(repositories, arg) {
   return repositories[0];
 }
 function registerCommitMessageService(context2, connectionService) {
-  const command = vscode101.commands.registerCommand(
+  const command = vscode102.commands.registerCommand(
     "aks-copilot.new.generateCommitMessage",
     async (arg) => {
-      const extension2 = vscode101.extensions.getExtension("vscode.git");
+      const extension2 = vscode102.extensions.getExtension("vscode.git");
       if (!extension2) {
-        vscode101.window.showErrorMessage("Git extension not found");
+        vscode102.window.showErrorMessage("Git extension not found");
         return;
       }
       if (!extension2.isActive) {
@@ -76680,7 +76724,7 @@ function registerCommitMessageService(context2, connectionService) {
       const git4 = extension2.exports?.getAPI(1);
       const repository = findRepository(git4?.repositories ?? [], arg);
       if (!repository) {
-        vscode101.window.showErrorMessage("No Git repository found");
+        vscode102.window.showErrorMessage("No Git repository found");
         return;
       }
       const path80 = repository.rootUri.fsPath;
@@ -76689,16 +76733,16 @@ function registerCommitMessageService(context2, connectionService) {
         client2 = await connectionService.getClientAsync(path80);
       } catch (err2) {
         console.error("[aks-copilot New] Failed to connect to aks_copilot backend:", err2);
-        vscode101.window.showErrorMessage("Failed to connect to aks_copilot backend. Please try again.");
+        vscode102.window.showErrorMessage("Failed to connect to aks_copilot backend. Please try again.");
         return;
       }
       const previousMessage = lastWorkspacePath === path80 ? lastGeneratedMessage : void 0;
       let userCancelled = false;
       let timedOut = false;
       const controller = new AbortController();
-      await vscode101.window.withProgress(
+      await vscode102.window.withProgress(
         {
-          location: vscode101.ProgressLocation.SourceControl,
+          location: vscode102.ProgressLocation.SourceControl,
           title: "Generating commit message...",
           cancellable: true
         },
@@ -76714,7 +76758,7 @@ function registerCommitMessageService(context2, connectionService) {
           }, timeout2);
           try {
             const { data: data2 } = await client2.commitMessage.generate(
-              { path: path80, selectedFiles: void 0, previousMessage, language: getCommitMessageLanguage(vscode101) },
+              { path: path80, selectedFiles: void 0, previousMessage, language: getCommitMessageLanguage(vscode102) },
               { throwOnError: true, signal: controller.signal }
             );
             const message6 = data2.message;
@@ -76733,12 +76777,12 @@ function registerCommitMessageService(context2, connectionService) {
         }
         if (timedOut) {
           console.log("[aks-copilot New] Commit message generation timed out");
-          vscode101.window.showErrorMessage("Commit message generation timed out. Please try again.");
+          vscode102.window.showErrorMessage("Commit message generation timed out. Please try again.");
           return;
         }
         const msg = getErrorMessage(error47);
         console.error("[aks-copilot New] Failed to generate commit message:", msg);
-        vscode101.window.showErrorMessage(msg || "Failed to generate commit message. Please try again.");
+        vscode102.window.showErrorMessage(msg || "Failed to generate commit message. Please try again.");
       });
     }
   );
@@ -76747,22 +76791,22 @@ function registerCommitMessageService(context2, connectionService) {
 }
 
 // src/services/code-actions/register-code-actions.ts
-var vscode103 = __toESM(require("vscode"));
+var vscode104 = __toESM(require("vscode"));
 
 // src/services/code-actions/editor-utils.ts
-var vscode102 = __toESM(require("vscode"));
+var vscode103 = __toESM(require("vscode"));
 function getEditorContext() {
-  const editor = vscode102.window.activeTextEditor;
+  const editor = vscode103.window.activeTextEditor;
   if (!editor) return void 0;
   const selection4 = editor.selection;
   if (selection4.isEmpty) return void 0;
   const doc = editor.document;
   return {
-    filePath: vscode102.workspace.asRelativePath(doc.uri),
+    filePath: vscode103.workspace.asRelativePath(doc.uri),
     selectedText: doc.getText(selection4),
     startLine: selection4.start.line + 1,
     endLine: selection4.end.line + 1,
-    diagnostics: vscode102.languages.getDiagnostics(doc.uri).filter((d5) => d5.range.intersection(selection4) !== void 0)
+    diagnostics: vscode103.languages.getDiagnostics(doc.uri).filter((d5) => d5.range.intersection(selection4) !== void 0)
   };
 }
 
@@ -76855,14 +76899,14 @@ function createPrompt(type, params) {
 
 // src/services/code-actions/register-code-actions.ts
 async function openNativeChat(query4) {
-  await vscode103.commands.executeCommand("workbench.action.chat.open", query4 ? { query: query4 } : void 0);
+  await vscode104.commands.executeCommand("workbench.action.chat.open", query4 ? { query: query4 } : void 0);
 }
 function registerCodeActions(context2, provider, agentManager2, activeTabProvider) {
   void provider;
   void agentManager2;
   void activeTabProvider;
   context2.subscriptions.push(
-    vscode103.commands.registerCommand("aks-copilot.new.explainCode", async () => {
+    vscode104.commands.registerCommand("aks-copilot.new.explainCode", async () => {
       const ctx = getEditorContext();
       if (!ctx) return;
       await openNativeChat(
@@ -76875,7 +76919,7 @@ function registerCodeActions(context2, provider, agentManager2, activeTabProvide
         })
       );
     }),
-    vscode103.commands.registerCommand("aks-copilot.new.fixCode", async () => {
+    vscode104.commands.registerCommand("aks-copilot.new.fixCode", async () => {
       const ctx = getEditorContext();
       if (!ctx) return;
       await openNativeChat(
@@ -76889,7 +76933,7 @@ function registerCodeActions(context2, provider, agentManager2, activeTabProvide
         })
       );
     }),
-    vscode103.commands.registerCommand("aks-copilot.new.improveCode", async () => {
+    vscode104.commands.registerCommand("aks-copilot.new.improveCode", async () => {
       const ctx = getEditorContext();
       if (!ctx) return;
       await openNativeChat(
@@ -76902,35 +76946,35 @@ function registerCodeActions(context2, provider, agentManager2, activeTabProvide
         })
       );
     }),
-    vscode103.commands.registerCommand("aks-copilot.new.addToContext", async () => {
+    vscode104.commands.registerCommand("aks-copilot.new.addToContext", async () => {
       await openNativeChat();
     }),
-    vscode103.commands.registerCommand("aks-copilot.new.focusChatInput", async () => {
+    vscode104.commands.registerCommand("aks-copilot.new.focusChatInput", async () => {
       await openNativeChat();
-      await vscode103.commands.executeCommand("workbench.action.chat.focusInput");
+      await vscode104.commands.executeCommand("workbench.action.chat.focusInput");
     }),
-    vscode103.commands.registerCommand("aks-copilot.new.toggleChatSearch", async () => {
+    vscode104.commands.registerCommand("aks-copilot.new.toggleChatSearch", async () => {
       await openNativeChat();
     })
   );
 }
 
 // src/services/code-actions/register-terminal-actions.ts
-var vscode104 = __toESM(require("vscode"));
+var vscode105 = __toESM(require("vscode"));
 async function openNativeChat2(query4) {
-  await vscode104.commands.executeCommand("workbench.action.chat.open", { query: query4 });
+  await vscode105.commands.executeCommand("workbench.action.chat.open", { query: query4 });
 }
 function registerTerminalActions(context2, provider, agentManager2) {
   void provider;
   void agentManager2;
   context2.subscriptions.push(
-    vscode104.commands.registerCommand("aks-copilot.new.terminalAddToContext", async (args3) => {
+    vscode105.commands.registerCommand("aks-copilot.new.terminalAddToContext", async (args3) => {
       let content2 = args3?.selection;
       if (!content2) {
         content2 = (await getTerminalContents(-1)).content;
       }
       if (!content2) {
-        vscode104.window.showInformationMessage("No terminal content available. Select text in the terminal first.");
+        vscode105.window.showInformationMessage("No terminal content available. Select text in the terminal first.");
         return;
       }
       const prompt6 = createPrompt("TERMINAL_ADD_TO_CONTEXT", {
@@ -76939,13 +76983,13 @@ function registerTerminalActions(context2, provider, agentManager2) {
       });
       await openNativeChat2(prompt6);
     }),
-    vscode104.commands.registerCommand("aks-copilot.new.terminalFixCommand", async (args3) => {
+    vscode105.commands.registerCommand("aks-copilot.new.terminalFixCommand", async (args3) => {
       let content2 = args3?.selection;
       if (!content2) {
         content2 = (await getTerminalContents(1)).content;
       }
       if (!content2) {
-        vscode104.window.showInformationMessage("No terminal content available. Select text in the terminal first.");
+        vscode105.window.showInformationMessage("No terminal content available. Select text in the terminal first.");
         return;
       }
       const prompt6 = createPrompt("TERMINAL_FIX", {
@@ -76954,13 +76998,13 @@ function registerTerminalActions(context2, provider, agentManager2) {
       });
       await openNativeChat2(prompt6);
     }),
-    vscode104.commands.registerCommand("aks-copilot.new.terminalExplainCommand", async (args3) => {
+    vscode105.commands.registerCommand("aks-copilot.new.terminalExplainCommand", async (args3) => {
       let content2 = args3?.selection;
       if (!content2) {
         content2 = (await getTerminalContents(1)).content;
       }
       if (!content2) {
-        vscode104.window.showInformationMessage("No terminal content available. Select text in the terminal first.");
+        vscode105.window.showInformationMessage("No terminal content available. Select text in the terminal first.");
         return;
       }
       const prompt6 = createPrompt("TERMINAL_EXPLAIN", {
@@ -76973,29 +77017,29 @@ function registerTerminalActions(context2, provider, agentManager2) {
 }
 
 // src/services/code-actions/code-action-provider.ts
-var vscode105 = __toESM(require("vscode"));
+var vscode106 = __toESM(require("vscode"));
 var aks_copilot_action_provider = class {
   static metadata = {
-    providedCodeActionKinds: [vscode105.CodeActionKind.QuickFix, vscode105.CodeActionKind.RefactorRewrite]
+    providedCodeActionKinds: [vscode106.CodeActionKind.QuickFix, vscode106.CodeActionKind.RefactorRewrite]
   };
   provideCodeActions(document2, range, context2) {
     if (range.isEmpty) return [];
     const actions = [];
-    const add = new vscode105.CodeAction("Add to aks-copilot", vscode105.CodeActionKind.RefactorRewrite);
+    const add = new vscode106.CodeAction("Add to aks-copilot", vscode106.CodeActionKind.RefactorRewrite);
     add.command = { command: "aks-copilot.new.addToContext", title: "Add to aks-copilot" };
     actions.push(add);
     const hasDiagnostics = context2.diagnostics.length > 0;
     if (hasDiagnostics) {
-      const fix = new vscode105.CodeAction("Fix with aks-copilot", vscode105.CodeActionKind.QuickFix);
+      const fix = new vscode106.CodeAction("Fix with aks-copilot", vscode106.CodeActionKind.QuickFix);
       fix.command = { command: "aks-copilot.new.fixCode", title: "Fix with aks-copilot" };
       fix.isPreferred = true;
       actions.push(fix);
     }
     if (!hasDiagnostics) {
-      const explain = new vscode105.CodeAction("Explain with aks-copilot", vscode105.CodeActionKind.RefactorRewrite);
+      const explain = new vscode106.CodeAction("Explain with aks-copilot", vscode106.CodeActionKind.RefactorRewrite);
       explain.command = { command: "aks-copilot.new.explainCode", title: "Explain with aks-copilot" };
       actions.push(explain);
-      const improve = new vscode105.CodeAction("Improve with aks-copilot", vscode105.CodeActionKind.RefactorRewrite);
+      const improve = new vscode106.CodeAction("Improve with aks-copilot", vscode106.CodeActionKind.RefactorRewrite);
       improve.command = { command: "aks-copilot.new.improveCode", title: "Improve with aks-copilot" };
       actions.push(improve);
     }
@@ -77004,7 +77048,7 @@ var aks_copilot_action_provider = class {
 };
 
 // src/commands/toggle-auto-approve.ts
-var vscode106 = __toESM(require("vscode"));
+var vscode107 = __toESM(require("vscode"));
 var CONFIG2 = "aks-copilot.new.autoApprove";
 var KEY4 = "enabled";
 function registerToggleAutoApprove(context2, connectionService, resolve25, directories) {
@@ -77018,16 +77062,16 @@ function registerToggleAutoApprove(context2, connectionService, resolve25, direc
     active = next;
     generation++;
     notify();
-    await vscode106.workspace.getConfiguration(CONFIG2).update(KEY4, active, target2());
+    await vscode107.workspace.getConfiguration(CONFIG2).update(KEY4, active, target2());
   };
   const toggle = async () => {
     await setActive(!active);
     const snapshot2 = generation;
     if (!active) {
-      vscode106.window.showInformationMessage("Auto-approve disabled");
+      vscode107.window.showInformationMessage("Auto-approve disabled");
       return active;
     }
-    vscode106.window.showInformationMessage("Auto-approve enabled. Sandbox escalation prompts are excluded.");
+    vscode107.window.showInformationMessage("Auto-approve enabled. Sandbox escalation prompts are excluded.");
     const client2 = tryGetClient(connectionService);
     if (!client2) return active;
     for (const dir2 of directories()) {
@@ -77054,7 +77098,7 @@ function registerToggleAutoApprove(context2, connectionService, resolve25, direc
     return replyOnce(client2, event.properties.id, dir2);
   };
   context2.subscriptions.push(
-    vscode106.workspace.onDidChangeConfiguration((event) => {
+    vscode107.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration(`${CONFIG2}.${KEY4}`)) return;
       const next = readActive();
       if (next === active) return;
@@ -77063,7 +77107,7 @@ function registerToggleAutoApprove(context2, connectionService, resolve25, direc
       notify();
     })
   );
-  context2.subscriptions.push(vscode106.commands.registerCommand("aks-copilot.new.toggleAutoApprove", toggle));
+  context2.subscriptions.push(vscode107.commands.registerCommand("aks-copilot.new.toggleAutoApprove", toggle));
   return {
     active: () => active,
     approve,
@@ -77082,13 +77126,13 @@ function registerToggleAutoApprove(context2, connectionService, resolve25, direc
   };
 }
 function readActive() {
-  return vscode106.workspace.getConfiguration(CONFIG2).get(KEY4, false);
+  return vscode107.workspace.getConfiguration(CONFIG2).get(KEY4, false);
 }
 function target2() {
-  const info2 = vscode106.workspace.getConfiguration(CONFIG2).inspect(KEY4);
-  if (info2?.workspaceFolderValue !== void 0) return vscode106.ConfigurationTarget.WorkspaceFolder;
-  if (info2?.workspaceValue !== void 0) return vscode106.ConfigurationTarget.Workspace;
-  return vscode106.ConfigurationTarget.Global;
+  const info2 = vscode107.workspace.getConfiguration(CONFIG2).inspect(KEY4);
+  if (info2?.workspaceFolderValue !== void 0) return vscode107.ConfigurationTarget.WorkspaceFolder;
+  if (info2?.workspaceValue !== void 0) return vscode107.ConfigurationTarget.Workspace;
+  return vscode107.ConfigurationTarget.Global;
 }
 function tryGetClient(connectionService) {
   try {
@@ -77099,15 +77143,15 @@ function tryGetClient(connectionService) {
 }
 
 // src/commands/heap-snapshot.ts
-var vscode107 = __toESM(require("vscode"));
+var vscode108 = __toESM(require("vscode"));
 function registerHeapSnapshot(context2, connectionService) {
   context2.subscriptions.push(
-    vscode107.commands.registerCommand("aks-copilot.new.takeHeapSnapshot", async () => {
+    vscode108.commands.registerCommand("aks-copilot.new.takeHeapSnapshot", async () => {
       try {
         const file4 = await snapshot(connectionService);
-        vscode107.window.showInformationMessage(`Heap snapshot written to ${file4}`);
+        vscode108.window.showInformationMessage(`Heap snapshot written to ${file4}`);
       } catch (err2) {
-        vscode107.window.showErrorMessage(`Failed to write heap snapshot: ${message3(err2)}`);
+        vscode108.window.showErrorMessage(`Failed to write heap snapshot: ${message3(err2)}`);
       }
     })
   );
@@ -77136,7 +77180,7 @@ var vscode131 = __toESM(require("vscode"));
 
 // src/services/browser-automation/browser-automation-service.ts
 var path45 = __toESM(require("path"));
-var vscode110 = __toESM(require("vscode"));
+var vscode111 = __toESM(require("vscode"));
 
 // src/services/browser-automation/settings.ts
 var os9 = __toESM(require("os"));
@@ -77379,25 +77423,25 @@ async function setBridgeToken(secrets, token) {
 }
 
 // src/services/browser-automation/backends.ts
-var vscode108 = __toESM(require("vscode"));
+var vscode109 = __toESM(require("vscode"));
 var CUA_SERVER = "aks-copilot-cua";
 var PATCHRIGHT_SERVER = "aks-copilot-patchright";
 var NODRIVER_SERVER = "aks-copilot-nodriver";
 var AUTOMATION_CONFIG = "aks-copilot.new.browserAutomation";
 var ROOT_CONFIG = "aks-copilot.new";
 function browserBackend() {
-  const value2 = vscode108.workspace.getConfiguration(AUTOMATION_CONFIG).get("backend", "cua");
+  const value2 = vscode109.workspace.getConfiguration(AUTOMATION_CONFIG).get("backend", "cua");
   return value2 === "patchright" || value2 === "nodriver" ? value2 : "cua";
 }
 function searchBackend() {
-  const value2 = vscode108.workspace.getConfiguration(ROOT_CONFIG).get("searchBackend", "cua");
+  const value2 = vscode109.workspace.getConfiguration(ROOT_CONFIG).get("searchBackend", "cua");
   return value2 === "browser" || value2 === "nodriver" ? value2 : "cua";
 }
 function browserAutomationEnabled() {
-  return vscode108.workspace.getConfiguration(AUTOMATION_CONFIG).get("enabled", false) === true;
+  return vscode109.workspace.getConfiguration(AUTOMATION_CONFIG).get("enabled", false) === true;
 }
 function browserSearchEnabled() {
-  return vscode108.workspace.getConfiguration(ROOT_CONFIG).get("searchViaBrowser", false) === true;
+  return vscode109.workspace.getConfiguration(ROOT_CONFIG).get("searchViaBrowser", false) === true;
 }
 function cuaNeeded() {
   return browserAutomationEnabled() && browserBackend() === "cua" || browserSearchEnabled() && searchBackend() === "cua";
@@ -77424,7 +77468,7 @@ var BACKEND_CONFIG_KEYS = [
 // src/services/browser-automation/nodriver.ts
 var import_node_fs4 = require("node:fs");
 var path44 = __toESM(require("node:path"));
-var vscode109 = __toESM(require("vscode"));
+var vscode110 = __toESM(require("vscode"));
 var CONFIG3 = "aks-copilot.new";
 var PYTHON_SETTING = "nodriver.interpreter";
 var CHROME_SETTING = "nodriver.chromePath";
@@ -77454,7 +77498,7 @@ function which2(name3) {
   return void 0;
 }
 function nodriverInterpreter() {
-  const configured = vscode109.workspace.getConfiguration(CONFIG3).get(PYTHON_SETTING, "").trim();
+  const configured = vscode110.workspace.getConfiguration(CONFIG3).get(PYTHON_SETTING, "").trim();
   if (configured) return configured;
   const fromEnv = (process.env[PYTHON_ENV] ?? "").trim();
   if (fromEnv) return fromEnv;
@@ -77465,7 +77509,7 @@ function nodriverInterpreter() {
   return void 0;
 }
 function nodriverChromePath() {
-  const configured = vscode109.workspace.getConfiguration(CONFIG3).get(CHROME_SETTING, "").trim();
+  const configured = vscode110.workspace.getConfiguration(CONFIG3).get(CHROME_SETTING, "").trim();
   return configured || void 0;
 }
 function nodriverProfileDir(globalStoragePath, kind) {
@@ -77502,11 +77546,11 @@ var BrowserAutomationService = class _BrowserAutomationService {
     this.context = context2;
     this.wait = wait2;
     this.disposables.push(
-      vscode110.workspace.onDidChangeConfiguration((event) => {
+      vscode111.workspace.onDidChangeConfiguration((event) => {
         if (!event.affectsConfiguration("aks-copilot.new.browserAutomation")) return;
         void this.syncWithSettings();
       }),
-      vscode110.workspace.onDidChangeWorkspaceFolders(() => this.enqueue(() => this.apply(true))),
+      vscode111.workspace.onDidChangeWorkspaceFolders(() => this.enqueue(() => this.apply(true))),
       {
         dispose: connectionService.onEvent((event) => {
           if (event.type !== "server.instance.disposed") return;
@@ -77546,7 +77590,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
   }
   ready(directory5) {
     const task3 = this.enqueue(async () => {
-      if (this.disposed || !this.enabled() || browserBackend() === "cua" || !vscode110.workspace.isTrusted) return;
+      if (this.disposed || !this.enabled() || browserBackend() === "cua" || !vscode111.workspace.isTrusted) return;
       const dir2 = this.directories().find((dir3) => samePath(canonicalizePath(dir3), canonicalizePath(directory5)));
       if (!dir2) return;
       const client2 = this.getClient();
@@ -77610,7 +77654,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
       await this.unregister();
       return;
     }
-    if (!vscode110.workspace.isTrusted) {
+    if (!vscode111.workspace.isTrusted) {
       console.warn("[aks-copilot New] BrowserAutomationService: Workspace is not trusted, skipping the browser MCP");
       return;
     }
@@ -77622,7 +77666,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
     await this.register(reconcile ? dirs.filter((dir2) => !this.registered.has(dir2)) : dirs);
   }
   enabled() {
-    return vscode110.workspace.getConfiguration("aks-copilot.new.browserAutomation").get("enabled", false) === true;
+    return vscode111.workspace.getConfiguration("aks-copilot.new.browserAutomation").get("enabled", false) === true;
   }
   /** MCP server name, which is also the prefix of its tool ids. */
   serverName() {
@@ -77635,7 +77679,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
       if (!interpreter) throw missingPythonError();
       return [interpreter, nodriverScript(this.context.extensionPath, "mcp_automation.py")];
     }
-    const config3 = vscode110.workspace.getConfiguration("aks-copilot.new.browserAutomation");
+    const config3 = vscode111.workspace.getConfiguration("aks-copilot.new.browserAutomation");
     return browserCommand({
       headless: config3.get("headless", false),
       useSystemChrome: config3.get("useSystemChrome", true),
@@ -77668,7 +77712,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
   /** External mode connects to a running Chromium browser via the bridge. */
   bridge() {
     if (browserBackend() === "nodriver") return false;
-    const config3 = vscode110.workspace.getConfiguration("aks-copilot.new.browserAutomation");
+    const config3 = vscode111.workspace.getConfiguration("aks-copilot.new.browserAutomation");
     return config3.get("mode", "builtin") === "external";
   }
   /**
@@ -77678,7 +77722,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
    */
   async environment() {
     if (browserBackend() === "nodriver") {
-      const config3 = vscode110.workspace.getConfiguration("aks-copilot.new.browserAutomation");
+      const config3 = vscode111.workspace.getConfiguration("aks-copilot.new.browserAutomation");
       return nodriverEnvironment({
         headless: config3.get("headless", false),
         chromePath: nodriverChromePath(),
@@ -77704,7 +77748,7 @@ var BrowserAutomationService = class _BrowserAutomationService {
     }
   }
   directories() {
-    const folders = vscode110.workspace.workspaceFolders ?? [];
+    const folders = vscode111.workspace.workspaceFolders ?? [];
     const dirs = folders.length > 0 ? folders.map((folder) => folder.uri.fsPath) : [process.cwd()];
     return [...new Set(dirs)];
   }
@@ -78885,12 +78929,12 @@ var BrowserBroker = class extends withBrowserHttp(withBrowserControl(withBrowser
 };
 
 // src/services/browser-automation/cua-service.ts
-var vscode112 = __toESM(require("vscode"));
+var vscode113 = __toESM(require("vscode"));
 
 // src/services/browser-automation/cua.ts
 var import_node_fs5 = require("node:fs");
 var path47 = __toESM(require("node:path"));
-var vscode111 = __toESM(require("vscode"));
+var vscode112 = __toESM(require("vscode"));
 var CUA_CONFIG = "aks-copilot.new.cua";
 var DRIVER_PATH_SETTING = "driverPath";
 var PERMISSION_MODE_SETTING = "permissionMode";
@@ -78919,7 +78963,7 @@ function bundledDriver(extensionPath) {
   return path47.join(extensionPath, "bin", process.platform === "win32" ? "cua-driver.exe" : "cua-driver");
 }
 function cuaDriverPath(extensionPath) {
-  const configured = vscode111.workspace.getConfiguration(CUA_CONFIG).get(DRIVER_PATH_SETTING, "").trim();
+  const configured = vscode112.workspace.getConfiguration(CUA_CONFIG).get(DRIVER_PATH_SETTING, "").trim();
   if (configured) return configured;
   for (const value2 of [process.env.CUA_DRIVER_PATH, process.env.aks_cua_driver]) {
     if (value2 && value2.trim()) return value2.trim();
@@ -78937,7 +78981,7 @@ function cuaCommand(driver) {
   return [driver, ...CUA_MCP_ARGS];
 }
 function cuaEnvironment(context2) {
-  const config3 = vscode111.workspace.getConfiguration(CUA_CONFIG);
+  const config3 = vscode112.workspace.getConfiguration(CUA_CONFIG);
   const home = path47.join(context2.globalStorageUri.fsPath, "cua");
   const env27 = {
     CUA_DRIVER_HOME: home,
@@ -78960,11 +79004,11 @@ var CuaDriverService = class _CuaDriverService {
     this.context = context2;
     this.wait = wait2;
     this.disposables.push(
-      vscode112.workspace.onDidChangeConfiguration((event) => {
+      vscode113.workspace.onDidChangeConfiguration((event) => {
         if (!BACKEND_CONFIG_KEYS.some((key6) => event.affectsConfiguration(key6))) return;
         void this.syncWithSettings();
       }),
-      vscode112.workspace.onDidChangeWorkspaceFolders(() => this.enqueue(() => this.apply(true))),
+      vscode113.workspace.onDidChangeWorkspaceFolders(() => this.enqueue(() => this.apply(true))),
       {
         dispose: connectionService.onEvent((event) => {
           if (event.type !== "server.instance.disposed") return;
@@ -78998,7 +79042,7 @@ var CuaDriverService = class _CuaDriverService {
   }
   ready(directory5) {
     const task3 = this.enqueue(async () => {
-      if (this.disposed || !this.enabled() || !vscode112.workspace.isTrusted) return;
+      if (this.disposed || !this.enabled() || !vscode113.workspace.isTrusted) return;
       const dir2 = this.directories().find((dir3) => samePath(canonicalizePath(dir3), canonicalizePath(directory5)));
       if (!dir2) return;
       const client2 = this.getClient();
@@ -79057,7 +79101,7 @@ var CuaDriverService = class _CuaDriverService {
       await this.unregister();
       return;
     }
-    if (!vscode112.workspace.isTrusted) {
+    if (!vscode113.workspace.isTrusted) {
       console.warn("[aks-copilot New] CuaDriverService: Workspace is not trusted, skipping the CUA MCP");
       return;
     }
@@ -79070,7 +79114,7 @@ var CuaDriverService = class _CuaDriverService {
     return cuaNeeded();
   }
   directories() {
-    const folders = vscode112.workspace.workspaceFolders ?? [];
+    const folders = vscode113.workspace.workspaceFolders ?? [];
     const dirs = folders.length > 0 ? folders.map((folder) => folder.uri.fsPath) : [process.cwd()];
     return [...new Set(dirs)];
   }
@@ -79146,7 +79190,7 @@ var CuaDriverService = class _CuaDriverService {
 
 // src/services/browser-search/service.ts
 var path48 = __toESM(require("node:path"));
-var vscode113 = __toESM(require("vscode"));
+var vscode114 = __toESM(require("vscode"));
 
 // src/services/browser-search/overlay.ts
 function record8(value2) {
@@ -79182,13 +79226,13 @@ var BrowserSearchService = class _BrowserSearchService {
     this.connectionService = connectionService;
     this.context = context2;
     this.disposables.push(
-      vscode113.workspace.onDidChangeConfiguration((event) => {
+      vscode114.workspace.onDidChangeConfiguration((event) => {
         if (!event.affectsConfiguration("aks-copilot.new.searchViaBrowser") && !event.affectsConfiguration("aks-copilot.new.searchBackend") && !event.affectsConfiguration("aks-copilot.new.searchEngine") && !event.affectsConfiguration("aks-copilot.new.searchEngineCustomUrl") && !event.affectsConfiguration("aks-copilot.new.browserAutomation.mode") && !event.affectsConfiguration("aks-copilot.new.browserAutomation.backend") && !event.affectsConfiguration("aks-copilot.new.browserAutomation.headless")) {
           return;
         }
         void this.syncWithSettings();
       }),
-      vscode113.workspace.onDidChangeWorkspaceFolders(() => this.enqueue(() => this.apply(true))),
+      vscode114.workspace.onDidChangeWorkspaceFolders(() => this.enqueue(() => this.apply(true))),
       {
         dispose: connectionService.onEvent((event) => {
           if (event.type !== "server.instance.disposed") return;
@@ -79221,7 +79265,7 @@ var BrowserSearchService = class _BrowserSearchService {
   }
   ready(directory5) {
     const task3 = this.enqueue(async () => {
-      if (this.disposed || !this.enabled() || searchBackend() === "cua" || !vscode113.workspace.isTrusted) return;
+      if (this.disposed || !this.enabled() || searchBackend() === "cua" || !vscode114.workspace.isTrusted) return;
       const dir2 = this.directories().find((dir3) => samePath(canonicalizePath(dir3), canonicalizePath(directory5)));
       if (!dir2) return;
       const client2 = this.getClient();
@@ -79254,7 +79298,7 @@ var BrowserSearchService = class _BrowserSearchService {
       await this.removeOverlay();
       return;
     }
-    if (!vscode113.workspace.isTrusted) return;
+    if (!vscode114.workspace.isTrusted) return;
     if (searchBackend() === "cua") {
       await this.unregister();
       await this.applyOverlay();
@@ -79268,7 +79312,7 @@ var BrowserSearchService = class _BrowserSearchService {
     await this.applyOverlay();
   }
   enabled() {
-    return vscode113.workspace.getConfiguration("aks-copilot.new").get("searchViaBrowser", false) === true;
+    return vscode114.workspace.getConfiguration("aks-copilot.new").get("searchViaBrowser", false) === true;
   }
   command() {
     if (searchBackend() === "nodriver") {
@@ -79281,9 +79325,9 @@ var BrowserSearchService = class _BrowserSearchService {
     return [process.execPath, script];
   }
   environment() {
-    const config3 = vscode113.workspace.getConfiguration("aks-copilot.new");
+    const config3 = vscode114.workspace.getConfiguration("aks-copilot.new");
     if (searchBackend() === "nodriver") {
-      const automation = vscode113.workspace.getConfiguration("aks-copilot.new.browserAutomation");
+      const automation = vscode114.workspace.getConfiguration("aks-copilot.new.browserAutomation");
       return nodriverEnvironment({
         headless: automation.get("headless", false),
         chromePath: nodriverChromePath(),
@@ -79299,7 +79343,7 @@ var BrowserSearchService = class _BrowserSearchService {
     };
   }
   directories() {
-    const folders = vscode113.workspace.workspaceFolders ?? [];
+    const folders = vscode114.workspace.workspaceFolders ?? [];
     const dirs = folders.length > 0 ? folders.map((folder) => folder.uri.fsPath) : [process.cwd()];
     return [...new Set(dirs)];
   }
@@ -79526,7 +79570,7 @@ async function aks_copilot_reply_to_confirmations(client2, replies) {
 
 // src/chat/aks-copilot-edits.ts
 var path49 = __toESM(require("node:path"));
-var vscode114 = __toESM(require("vscode"));
+var vscode115 = __toESM(require("vscode"));
 var PATCH_HEADERS = ["*** Add File:", "*** Delete File:", "*** Update File:", "*** Move to:"];
 function aks_copilot_create_pending_edits() {
   return { resolvers: /* @__PURE__ */ new Map() };
@@ -79563,7 +79607,7 @@ function aks_copilot_edit_targets(part) {
   return [];
 }
 function to_uri(file4, directory5) {
-  return vscode114.Uri.file(path49.isAbsolute(file4) ? file4 : path49.join(directory5, file4));
+  return vscode115.Uri.file(path49.isAbsolute(file4) ? file4 : path49.join(directory5, file4));
 }
 function part_key(part) {
   return part.callID ?? part.id;
@@ -79654,118 +79698,6 @@ function emit_aks_copilot_reasoning(stream, id, text7, emitted) {
 
 // src/chat/aks-copilot-session-content.ts
 var vscode116 = __toESM(require("vscode"));
-
-// src/chat/aks-copilot-sessions.ts
-var vscode115 = __toESM(require("vscode"));
-var AKS_CHAT_SESSION_TYPE = "aks-copilot.session";
-var AKS_SESSION_SCHEME = "aks-copilot-session";
-function sessionResource(sessionId, dir2) {
-  return vscode115.Uri.from({
-    scheme: AKS_SESSION_SCHEME,
-    path: `/${sessionId}`,
-    query: encodeURIComponent(dir2)
-  });
-}
-function parseSessionResource(uri) {
-  if (uri.scheme !== AKS_SESSION_SCHEME) return void 0;
-  const sessionId = uri.path.replace(/^\//, "");
-  if (!sessionId) return void 0;
-  let dir2 = "";
-  try {
-    dir2 = decodeURIComponent(uri.query);
-  } catch {
-    dir2 = uri.query;
-  }
-  return { sessionId, dir: dir2 };
-}
-async function collectSessions(source4, token) {
-  const dirs = [...new Set(source4.directories().filter((d5) => !!d5))];
-  const results = await Promise.all(
-    dirs.map(async (dir2) => {
-      try {
-        const sessions = await source4.listSessions(dir2);
-        return sessions.map((session) => ({ session, dir: dir2 }));
-      } catch (err2) {
-        console.warn(`[aks-copilot] listing sessions for ${dir2} failed:`, err2);
-        return [];
-      }
-    })
-  );
-  if (token.isCancellationRequested) return [];
-  const seen = /* @__PURE__ */ new Set();
-  const out2 = [];
-  for (const located of results.flat()) {
-    const { id, parentID } = located.session;
-    if (parentID !== void 0 && parentID !== null) continue;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    out2.push(located);
-  }
-  return out2;
-}
-function statusFor(goal) {
-  if (!goal || typeof goal !== "object" || !("status" in goal)) return void 0;
-  const status2 = goal.status;
-  switch (status2) {
-    case "active":
-      return vscode115.ChatSessionStatus.InProgress;
-    case "complete":
-      return vscode115.ChatSessionStatus.Completed;
-    case "blocked":
-      return vscode115.ChatSessionStatus.Failed;
-    default:
-      return void 0;
-  }
-}
-function registerAksCopilotSessions(source4, onOpen) {
-  let pending3;
-  const controller = vscode115.chat.createChatSessionItemController(AKS_CHAT_SESSION_TYPE, async (token) => {
-    pending3?.cancel();
-    pending3 = new vscode115.CancellationTokenSource();
-    const cancellation = pending3.token;
-    const located = await collectSessions(source4, cancellation);
-    if (cancellation.isCancellationRequested || token.isCancellationRequested) return;
-    const items = located.map(({ session, dir: dir2 }) => {
-      const resource2 = sessionResource(session.id, dir2);
-      const goal = session.metadata?.["kilo.goal"];
-      const item = controller.createChatSessionItem(
-        resource2,
-        session.title?.trim() || goal?.text?.trim() || "Untitled session"
-      );
-      const created = typeof session.time?.created === "number" ? session.time.created : void 0;
-      if (created !== void 0) {
-        item.timing = {
-          created,
-          ...typeof session.time?.updated === "number" ? { lastRequestEnded: session.time.updated } : {}
-        };
-      }
-      const status2 = statusFor(goal);
-      if (status2 !== void 0) {
-        item.status = status2;
-      }
-      if (goal?.text) {
-        item.description = goal.text;
-      }
-      return item;
-    });
-    controller.items.replace(items);
-  });
-  const openCommand = vscode115.commands.registerCommand("aks-copilot.session.open", async (uri) => {
-    await openAksCopilotSession(uri, onOpen);
-  });
-  return new vscode115.Disposable(() => {
-    pending3?.cancel();
-    openCommand.dispose();
-    controller.dispose();
-  });
-}
-async function openAksCopilotSession(uri, onOpen) {
-  const parsed = parseSessionResource(uri);
-  if (!parsed) return;
-  await onOpen(parsed.sessionId, parsed.dir);
-}
-
-// src/chat/aks-copilot-session-content.ts
 var TurnTypes = vscode116;
 async function build_history(connection_service, session_id, directory5, participantId) {
   const history = [];
@@ -96791,23 +96723,15 @@ function registerSerializers(deps) {
       }
     })
   );
-  context2.subscriptions.push(
-    vscode141.window.registerWebviewPanelSerializer("aks-copilot.new.SubAgentViewerPanel", {
-      deserializeWebviewPanel(panel) {
-        panel.dispose();
-        return Promise.resolve();
-      }
-    })
-  );
 }
 
 // src/extension/commands.ts
 var vscode142 = __toESM(require("vscode"));
-function ensureCommandsSkipShell(commands38) {
+function ensureCommandsSkipShell(commands39) {
   const config3 = vscode142.workspace.getConfiguration("terminal.integrated");
   const info2 = config3.inspect("commandsToSkipShell");
   const [existing, target5] = info2?.workspaceFolderValue ? [info2.workspaceFolderValue, vscode142.ConfigurationTarget.WorkspaceFolder] : info2?.workspaceValue ? [info2.workspaceValue, vscode142.ConfigurationTarget.Workspace] : [info2?.globalValue ?? [], vscode142.ConfigurationTarget.Global];
-  const missing4 = commands38.filter((cmd) => !existing.includes(cmd));
+  const missing4 = commands39.filter((cmd) => !existing.includes(cmd));
   if (missing4.length === 0) return;
   config3.update("commandsToSkipShell", [...existing, ...missing4], target5);
 }
@@ -97025,10 +96949,10 @@ var period = (value2, labels) => {
   if (value2.unit === "week") return value2.value === 1 ? labels.weekly : labels.weeks(value2.value);
   return value2.value === 1 ? labels.monthly : labels.months(value2.value);
 };
-var windowLabel = (window64, labels = english) => {
-  const phrase = window64.period ? period(window64.period, labels) : labels.quota;
-  if (window64.resource === "subscription") return phrase;
-  return labels.scoped(window64.resource === "general" ? labels.shared : window64.resource, phrase);
+var windowLabel = (window63, labels = english) => {
+  const phrase = window63.period ? period(window63.period, labels) : labels.quota;
+  if (window63.resource === "subscription") return phrase;
+  return labels.scoped(window63.resource === "general" ? labels.shared : window63.resource, phrase);
 };
 var number4 = (value2) => value2.toLocaleString(void 0, { maximumFractionDigits: 2 });
 var amount = (value2, unit) => {
@@ -97037,23 +96961,23 @@ var amount = (value2, unit) => {
   if (unit === "count") return number4(value2);
   return `${number4(value2)} ${unit}`;
 };
-var formatWindow = (window64, labels = english) => {
-  if (window64.state === "unlimited") return labels.unlimited;
-  if (window64.state === "not_in_plan") return labels.notInPlan;
-  if (window64.state === "unknown") return labels.unknown;
-  if (window64.orientation === "used_percent" && window64.used !== void 0) return labels.used(`${number4(window64.used)}%`);
-  if (window64.orientation === "remaining_percent" && window64.remaining !== void 0)
-    return labels.remaining(`${number4(window64.remaining)}%`);
-  if (window64.remaining !== void 0 && window64.limit !== void 0)
-    return labels.remainingOf(amount(window64.remaining, window64.unit), amount(window64.limit, window64.unit));
-  if (window64.used !== void 0 && window64.limit !== void 0)
-    return labels.usedOf(amount(window64.used, window64.unit), amount(window64.limit, window64.unit));
-  return window64.state === "exhausted" ? labels.exhausted : labels.unknown;
+var formatWindow = (window63, labels = english) => {
+  if (window63.state === "unlimited") return labels.unlimited;
+  if (window63.state === "not_in_plan") return labels.notInPlan;
+  if (window63.state === "unknown") return labels.unknown;
+  if (window63.orientation === "used_percent" && window63.used !== void 0) return labels.used(`${number4(window63.used)}%`);
+  if (window63.orientation === "remaining_percent" && window63.remaining !== void 0)
+    return labels.remaining(`${number4(window63.remaining)}%`);
+  if (window63.remaining !== void 0 && window63.limit !== void 0)
+    return labels.remainingOf(amount(window63.remaining, window63.unit), amount(window63.limit, window63.unit));
+  if (window63.used !== void 0 && window63.limit !== void 0)
+    return labels.usedOf(amount(window63.used, window63.unit), amount(window63.limit, window63.unit));
+  return window63.state === "exhausted" ? labels.exhausted : labels.unknown;
 };
-var windowProgress = (window64) => {
-  if (window64.limit === void 0 || window64.limit <= 0) return void 0;
-  if (window64.used !== void 0) return Math.min(100, Math.max(0, window64.used / window64.limit * 100));
-  if (window64.remaining !== void 0) return Math.min(100, Math.max(0, 100 - window64.remaining / window64.limit * 100));
+var windowProgress = (window63) => {
+  if (window63.limit === void 0 || window63.limit <= 0) return void 0;
+  if (window63.used !== void 0) return Math.min(100, Math.max(0, window63.used / window63.limit * 100));
+  if (window63.remaining !== void 0) return Math.min(100, Math.max(0, 100 - window63.remaining / window63.limit * 100));
   return void 0;
 };
 
@@ -97079,15 +97003,15 @@ function rowFor(snapshot2, labels) {
       tooltip: snapshot2.sourceLabel || void 0
     };
   }
-  const window64 = constrained;
-  const progress = windowProgress(window64);
+  const window63 = constrained;
+  const progress = windowProgress(window63);
   const detail2 = progress === void 0 ? void 0 : vscode143.l10n.t("{0}% used", Math.round(progress));
   const needsAttention = snapshot2.planState !== "active" || snapshot2.fetchState === "error";
   return {
     title: needsAttention && snapshot2.managementUrl ? { label: title, link: snapshot2.managementUrl } : title,
-    description: windowLabel(window64, labels),
+    description: windowLabel(window63, labels),
     detail: detail2,
-    tooltip: formatWindow(window64, labels) || void 0
+    tooltip: formatWindow(window63, labels) || void 0
   };
 }
 function registerAksCopilotUsageStatus(source4, labels, refreshMs = 5 * 60 * 1e3) {
@@ -97443,7 +97367,7 @@ async function activate(context2) {
   );
   context2.subscriptions.push(marketplaceNotifier);
   marketplaceNotifier.start();
-  const subAgentViewerProvider = new SubAgentViewerProvider(context2.extensionUri, connectionService, context2);
+  const subAgentViewerProvider = new SubAgentViewerProvider();
   context2.subscriptions.push(subAgentViewerProvider);
   registerSerializers({
     context: context2,

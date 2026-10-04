@@ -78,15 +78,4 @@ export function registerSerializers(deps: {
       },
     }),
   )
-
-  context.subscriptions.push(
-    vscode.window.registerWebviewPanelSerializer("aks-copilot.new.SubAgentViewerPanel", {
-      deserializeWebviewPanel(panel: vscode.WebviewPanel) {
-        // Sub-agent viewer requires a session ID that can't be recovered
-        // after restart, so dispose the stale panel cleanly.
-        panel.dispose()
-        return Promise.resolve()
-      },
-    }),
-  )
 }

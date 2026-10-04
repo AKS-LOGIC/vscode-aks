@@ -226,7 +226,7 @@ export async function activate(context: vscode.ExtensionContext) {
   marketplaceNotifier.start()
 
   // Create sub-agent viewer provider (read-only editor panel for sub-agent sessions)
-  const subAgentViewerProvider = new SubAgentViewerProvider(context.extensionUri, connectionService, context)
+  const subAgentViewerProvider = new SubAgentViewerProvider()
   context.subscriptions.push(subAgentViewerProvider)
 
   registerSerializers({
