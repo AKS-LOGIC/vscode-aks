@@ -163,6 +163,11 @@ export function aks_copilot_register_model_provider(
 			},
 		}
 		registrations.set(id, lm.registerLanguageModelChatProvider!(id, provider))
+		// The workbench only resolves a vendor's models when the provider's
+		// onDidChange fires or the picker asks. Registering alone does not, and we
+		// register *after* the state change that fired `change`, so without this
+		// the vendor stays unresolved and the picker shows "No models available".
+		change.fire()
 	}
 
 	// The set of vendors we are allowed to register. The workbench THROWS on an
