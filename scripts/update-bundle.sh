@@ -41,6 +41,48 @@ as_root() {
 	fi
 }
 
+# ---------------------------------------------------------------------------
+# Close every running instance first. Two reasons:
+#   - copying into a live install means the app can read a half-written out/;
+#   - a running instance keeps the old bundle in memory, so the "update" would
+#     not actually be what the user sees.
+# Graceful SIGTERM first (lets VS Code hot-exit and back up unsaved work), then
+# SIGKILL anything still holding on.
+# ---------------------------------------------------------------------------
+close_instances() {
+	# Anchor to the start of the command line. A bare `-f <path>` pattern matches
+	# any process whose command line merely CONTAINS the path — including the
+	# shell running this script's caller — and would kill the wrong processes.
+	# VS Code's main process and its children all start with the executable path.
+	local pattern="^${INSTALL_DIR}/code-oss"
+	if ! pgrep -f "$pattern" >/dev/null 2>&1; then
+		return 0
+	fi
+
+	echo "Closing running Code OSS instances..."
+	pkill -TERM -f "$pattern" 2>/dev/null || true
+
+	local waited=0
+	while pgrep -f "$pattern" >/dev/null 2>&1 && [ "$waited" -lt 30 ]; do
+		sleep 0.5
+		waited=$((waited + 1))
+	done
+
+	if pgrep -f "$pattern" >/dev/null 2>&1; then
+		echo "  still running after ${waited} x 0.5s — forcing"
+		pkill -KILL -f "$pattern" 2>/dev/null || true
+		sleep 1
+	fi
+
+	if pgrep -f "$pattern" >/dev/null 2>&1; then
+		echo "  WARNING: instances survived SIGKILL; the copy may race a live process"
+	else
+		echo "  all instances closed"
+	fi
+}
+
+close_instances
+
 echo "========================================================"
 echo " AKS Updater: build and copy"
 echo " target: $INSTALL_DIR"
@@ -63,11 +105,11 @@ if [ ! -d "$APP_DIR" ]; then
 	echo "[4/4] $APP_DIR not found — built only, nothing copied."
 else
 	echo "[4/4] Copying artifacts to $APP_DIR..."
-	as_root "$APP_DIR/out" cp -r out-vscode/. "$APP_DIR/out/"
+	as_root "$APP_DIR/out" cp -rf out-vscode/. "$APP_DIR/out/"
 
 	as_root "$APP_DIR/extensions" mkdir -p "$EXTENSION_DIR"
-	as_root "$EXTENSION_DIR" cp -r extensions/aks-copilot/dist/. "$EXTENSION_DIR/dist/"
-	as_root "$EXTENSION_DIR" cp extensions/aks-copilot/package.json "$EXTENSION_DIR/package.json"
+	as_root "$EXTENSION_DIR" cp -rf extensions/aks-copilot/dist/. "$EXTENSION_DIR/dist/"
+	as_root "$EXTENSION_DIR" cp -f extensions/aks-copilot/package.json "$EXTENSION_DIR/package.json"
 
 	# A second Copilot extension shadows aks-copilot: VS Code scans every
 	# directory under extensions/ and only skips names starting with '.', so a
