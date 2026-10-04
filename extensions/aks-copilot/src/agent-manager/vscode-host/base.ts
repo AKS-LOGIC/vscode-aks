@@ -4,7 +4,6 @@ import type { Host, OutputHandle, Disposable } from "../host"
 import type { PRMergeMethod } from "../types"
 import { ProjectRouteService } from "../project/route"
 import type { aks_copilot_connection_service } from "../../services/cli-backend"
-import { DiffVirtualProvider } from "../../DiffVirtualProvider"
 import { openFileInEditor, getWorkspaceRoot } from "../../review-utils"
 import { TelemetryProxy, type TelemetryEventName } from "../../services/telemetry"
 import type { AutoApproveController } from "../../commands/toggle-auto-approve"
@@ -14,7 +13,6 @@ const PR_MERGE_METHODS_KEY = "agentManager.prMergeMethod"
 
 /** Fields, settings access, and the simple `Host` methods shared by the adapter. */
 export abstract class VscodeHostBase {
-  protected diffVirtual: DiffVirtualProvider | undefined
   protected autoApprove: AutoApproveController | undefined
   /**
    * Shared project route registry for every Agent Manager panel opened by
@@ -29,10 +27,6 @@ export abstract class VscodeHostBase {
     protected readonly context: vscode.ExtensionContext,
     protected readonly caffeination?: Pick<CaffeinationService, "getState" | "onChange" | "setEnabled">,
   ) {}
-
-  setDiffVirtualProvider(provider: DiffVirtualProvider): void {
-    this.diffVirtual = provider
-  }
 
   setAutoApproveController(ctrl: AutoApproveController): void {
     this.autoApprove = ctrl

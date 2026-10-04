@@ -325,7 +325,6 @@ export class aks_copilot_provider_base {
   protected createWorktreeHandler: ((baseBranch?: string, branchName?: string) => Promise<void>) | null = null
 
 
-  protected diffVirtualProvider: import("../DiffVirtualProvider").DiffVirtualProvider | undefined
 
   protected diffViewerProvider: import("../diff/DiffViewerProvider").DiffViewerProvider | undefined
 

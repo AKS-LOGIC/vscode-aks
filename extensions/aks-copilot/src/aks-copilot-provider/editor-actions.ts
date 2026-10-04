@@ -2,9 +2,10 @@ import * as vscode from "vscode"
 import { buildPreviewPath, getPreviewCommand, getPreviewDir, parseImage, trimEntries } from "../image-preview"
 import { escapeGlob, isAbsolutePath } from "../path-utils"
 import { validateFiles } from "./file-links"
-import type { DiffVirtualFile, DiffVirtualProvider } from "../DiffVirtualProvider"
 import { isPRReviewComment, parseReview, type PRReviewCommentData } from "../shared/review-comments"
 import { createNativeDiff, type NativeDiff } from "../chat/aks-copilot-native-diff"
+
+export type { DiffVirtualFile } from "../chat/aks-copilot-native-diff"
 
 type EditorOpenMessage = {
   type?: string
@@ -28,27 +29,18 @@ function openExternal(url: unknown): void {
 /** Lazily created native diff surface, shared across calls. */
 let nativeDiff: NativeDiff | undefined
 
-function openDiffVirtual(provider: DiffVirtualProvider | undefined, diff: unknown, initialDiffStyle?: unknown): void {
-  if (!provider || !diff) return
-  const file = diff as DiffVirtualFile
-  file.initialDiffStyle = initialDiffStyle === "split" ? "split" : "unified"
+function openDiffVirtual(diff: unknown, initialDiffStyle?: unknown): void {
+	if (!diff) return
+	const file = diff as DiffVirtualFile
+	file.initialDiffStyle = initialDiffStyle === "split" ? "split" : "unified"
 
-  // Prefer the native in-editor diff, which is what GitHub Copilot uses. A
-  // multi-file payload or an unappliable patch falls back to the webview viewer
-  // rather than showing a diff that does not match the change.
-  const patch = typeof file.patch === "string" && !file.files?.length ? file.patch : undefined
-  if (patch) {
-    nativeDiff ??= createNativeDiff()
-    const filename = file.file.split("/").pop() ?? file.file
-    void nativeDiff
-      .open(file.file, patch, `Changes: ${filename}`)
-      .then((shown) => {
-        if (!shown) provider.open(file)
-      })
-      .then(undefined, () => provider.open(file))
-    return
-  }
-  provider.open(file)
+	// Native in-editor diff, exactly as GitHub Copilot shows suggested changes.
+	// Multi-file payloads open one diff per file; a patch that cannot be applied
+	// opens as a native diff document instead of a webview.
+	nativeDiff ??= createNativeDiff()
+	const filename = file.file.split("/").pop() ?? file.file
+	const title = file.files?.length ? `Changes: ${file.files.length} files` : `Changes: ${filename}`
+	void nativeDiff.openFiles(file.files?.length ? file.files : [file], title)
 }
 
 function openReview(
@@ -111,7 +103,6 @@ export function handleEditorAction(
   },
   opts: {
     dir: (sessionID?: string) => string
-    diff?: DiffVirtualProvider
     openMarkdown?: (file: string, sessionID?: string) => boolean
     openPRComment?: (comment: PRReviewCommentData, sessionID?: string) => void
     storage?: vscode.Uri
@@ -157,7 +148,7 @@ export function handleEditorAction(
     return true
   }
   if (message.type === "openDiffVirtual") {
-    openDiffVirtual(opts.diff, message.diff, message.initialDiffStyle)
+    openDiffVirtual(message.diff, message.initialDiffStyle)
     return true
   }
   if (message.type === "previewImage") {

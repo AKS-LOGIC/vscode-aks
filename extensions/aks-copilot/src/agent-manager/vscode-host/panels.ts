@@ -96,9 +96,6 @@ export abstract class VscodeHostPanels extends VscodeHostBase {
         return projectId ? { projectId } : undefined
       },
     })
-    if (this.diffVirtual) {
-      provider.setDiffVirtualProvider(this.diffVirtual)
-    }
     const snapshot = () => {
       if (this.caffeination) {
         void panel.webview.postMessage({ type: "agentManager.caffeination", ...this.caffeination.getState() })

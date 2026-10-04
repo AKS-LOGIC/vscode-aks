@@ -104,21 +104,41 @@ export function applyUnifiedPatch(original: string, patch: string): string | und
 	return result.join("\n")
 }
 
+export interface DiffVirtualFile {
+	file: string
+	patch?: string
+	additions: number
+	deletions: number
+	status?: "added" | "deleted" | "modified"
+	files?: Omit<DiffVirtualFile, "files" | "initialDiffStyle">[]
+	initialDiffStyle: "unified" | "split"
+}
+
 export interface NativeDiff {
 	/** Show `file` with `patch` applied, beside its current contents. */
 	open(file: string, patch: string, title: string): Promise<boolean>
+	/** Show every applicable file; unappliable patches open as a native diff text. */
+	openFiles(files: readonly { file: string; patch?: string }[], title: string): Promise<number>
 	dispose(): void
+}
+
+/** Open a unified patch as a native text document when it cannot be applied. */
+async function showPatchText(file: string, patch: string, title: string): Promise<void> {
+	const doc = await vscode.workspace.openTextDocument({ content: patch, language: "diff" })
+	await vscode.window.showTextDocument(doc, { preview: true })
+	void file
+	void title
 }
 
 /**
  * Creates the native diff surface. `open` resolves false when a native diff
- * could not be produced, so the caller can keep using the webview viewer.
+ * could not be produced, so the caller can show the patch natively instead.
  */
 export function createNativeDiff(): NativeDiff {
 	const provider = new DiffContentProvider()
 	const registration = vscode.workspace.registerTextDocumentContentProvider(SCHEME, provider)
 
-	return {
+	const surface: NativeDiff = {
 		async open(file, patch, title) {
 			const resource = file.startsWith("file:")
 				? vscode.Uri.parse(file)
@@ -141,16 +161,27 @@ export function createNativeDiff(): NativeDiff {
 				query: String(Date.now()),
 			})
 			provider.set(after, patched)
-			await vscode.commands.executeCommand(
-				"vscode.diff",
-				resource,
-				after,
-				title,
-			)
+			await vscode.commands.executeCommand("vscode.diff", resource, after, title)
 			return true
+		},
+		async openFiles(files, title) {
+			let shown = 0
+			for (const entry of files) {
+				if (typeof entry.patch !== "string" || !entry.patch.trim()) continue
+				const name = entry.file.split("/").pop() ?? entry.file
+				const label = files.length > 1 ? `${title}: ${name}` : title
+				const ok = await surface.open(entry.file, entry.patch, label)
+				if (ok) {
+					shown++
+				} else {
+					await showPatchText(entry.file, entry.patch, label)
+				}
+			}
+			return shown
 		},
 		dispose() {
 			registration.dispose()
 		},
 	}
+	return surface
 }

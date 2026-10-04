@@ -73,7 +73,6 @@ export class aks_copilot_provider_flush_pending_review_comments extends aks_copi
       // An explicit sessionID (e.g. from validateFiles) takes precedence over
       // the live currentSession — see editor-actions.ts's validateFiles case.
       dir: (sessionID) => this.getWorkspaceDirectory(sessionID ?? this.currentSession?.id),
-      diff: this.diffVirtualProvider,
       openPRComment: (comment, sessionID) => this.openChanges(sessionID, undefined, comment),
       openMarkdown: (file, sessionID) => {
         if (!this.documentViewerProvider) return false

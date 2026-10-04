@@ -8577,12 +8577,14 @@
         const [closing, setClosingSignal] = createSignal(false);
         setClosing = setClosingSignal;
         return createComponent(Dialog, {
-          modal: true,
+          get modal() {
+            return stack().at(-1)?.id === id;
+          },
           get open() {
             return !closing();
           },
           onOpenChange: (open) => {
-            if (open) return;
+            if (open || stack().at(-1)?.id !== id) return;
             close(id);
           },
           get children() {
@@ -9517,7 +9519,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Free usage exceeded",
     "ui.sessionTurn.error.addCredits": "Add credits",
     "dialog.usageExceeded.freeTier.title": "Free limit reached",
-    "dialog.usageExceeded.freeTier.description": "Subscribe to Kilo Go for reliable access to the best open-source models, starting at $5/month.",
+    "dialog.usageExceeded.freeTier.description": "Subscribe to Kilo Go for reliable access to the best open-source models for $10/month.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Subscribe",
     "dialog.usageExceeded.accountRateLimit.title": "Go limit reached",
@@ -10685,7 +10687,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u514D\u8D39\u4F7F\u7528\u989D\u5EA6\u5DF2\u7528\u5B8C",
     "ui.sessionTurn.error.addCredits": "\u5145\u503C",
     "dialog.usageExceeded.freeTier.title": "\u514D\u8D39\u989D\u5EA6\u5DF2\u7528\u5B8C",
-    "dialog.usageExceeded.freeTier.description": "\u8BA2\u9605 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u5F00\u6E90\u6A21\u578B\uFF0C\u6BCF\u6708 $5 \u8D77\u3002",
+    "dialog.usageExceeded.freeTier.description": "\u6BCF\u6708 $10 \u8BA2\u9605 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u5F00\u6E90\u6A21\u578B\u3002",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u8BA2\u9605",
     "dialog.usageExceeded.accountRateLimit.title": "Go \u989D\u5EA6\u5DF2\u7528\u5B8C",
@@ -10915,7 +10917,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u514D\u8CBB\u4F7F\u7528\u984D\u5EA6\u5DF2\u7528\u5B8C",
     "ui.sessionTurn.error.addCredits": "\u65B0\u589E\u9EDE\u6578",
     "dialog.usageExceeded.freeTier.title": "\u5DF2\u9054\u514D\u8CBB\u984D\u5EA6\u4E0A\u9650",
-    "dialog.usageExceeded.freeTier.description": "\u8A02\u95B1 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u958B\u6E90\u6A21\u578B\uFF0C\u6BCF\u6708 $5 \u8D77\u3002",
+    "dialog.usageExceeded.freeTier.description": "\u6BCF\u6708 $10 \u8A02\u95B1 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u958B\u6E90\u6A21\u578B\u3002",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u8A02\u95B1",
     "dialog.usageExceeded.accountRateLimit.title": "\u5DF2\u9054 Go \u984D\u5EA6\u4E0A\u9650",
@@ -11121,7 +11123,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\uBB34\uB8CC \uC0AC\uC6A9\uB7C9 \uCD08\uACFC",
     "ui.sessionTurn.error.addCredits": "\uD06C\uB808\uB527 \uCD94\uAC00",
     "dialog.usageExceeded.freeTier.title": "\uBB34\uB8CC \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC2B5\uB2C8\uB2E4",
-    "dialog.usageExceeded.freeTier.description": "Kilo Go\uB97C \uAD6C\uB3C5\uD558\uC5EC \uCD5C\uACE0\uC758 \uC624\uD508 \uC18C\uC2A4 \uBAA8\uB378\uC5D0 \uC548\uC815\uC801\uC73C\uB85C \uC561\uC138\uC2A4\uD558\uC138\uC694. \uC6D4 $5\uBD80\uD130 \uC2DC\uC791\uD569\uB2C8\uB2E4.",
+    "dialog.usageExceeded.freeTier.description": "\uC6D4 $10\uB85C Kilo Go\uB97C \uAD6C\uB3C5\uD558\uC5EC \uCD5C\uACE0\uC758 \uC624\uD508 \uC18C\uC2A4 \uBAA8\uB378\uC5D0 \uC548\uC815\uC801\uC73C\uB85C \uC561\uC138\uC2A4\uD558\uC138\uC694.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\uAD6C\uB3C5",
     "dialog.usageExceeded.accountRateLimit.title": "Go \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC2B5\uB2C8\uB2E4",
@@ -11375,7 +11377,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Kostenloses Nutzungslimit \xFCberschritten",
     "ui.sessionTurn.error.addCredits": "Guthaben aufladen",
     "dialog.usageExceeded.freeTier.title": "Kostenloses Limit erreicht",
-    "dialog.usageExceeded.freeTier.description": "Kilo Go abonnieren und zuverl\xE4ssigen Zugriff auf die besten Open-Source-Modelle erhalten, ab 5 $ pro Monat.",
+    "dialog.usageExceeded.freeTier.description": "Kilo Go f\xFCr 10 $ pro Monat abonnieren und zuverl\xE4ssigen Zugriff auf die besten Open-Source-Modelle erhalten.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonnieren",
     "dialog.usageExceeded.accountRateLimit.title": "Go-Limit erreicht",
@@ -11613,7 +11615,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Se super\xF3 el l\xEDmite de uso gratuito",
     "ui.sessionTurn.error.addCredits": "A\xF1adir cr\xE9ditos",
     "dialog.usageExceeded.freeTier.title": "L\xEDmite gratuito alcanzado",
-    "dialog.usageExceeded.freeTier.description": "Suscr\xEDbete a Kilo Go para acceder de forma fiable a los mejores modelos de c\xF3digo abierto desde 5 USD al mes.",
+    "dialog.usageExceeded.freeTier.description": "Suscr\xEDbete a Kilo Go por 10 USD al mes para acceder de forma fiable a los mejores modelos de c\xF3digo abierto.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Suscribirse",
     "dialog.usageExceeded.accountRateLimit.title": "L\xEDmite de Go alcanzado",
@@ -11850,7 +11852,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Limite d'utilisation gratuite d\xE9pass\xE9e",
     "ui.sessionTurn.error.addCredits": "Ajouter des cr\xE9dits",
     "dialog.usageExceeded.freeTier.title": "Limite gratuite atteinte",
-    "dialog.usageExceeded.freeTier.description": "Abonnez-vous \xE0 Kilo Go pour un acc\xE8s fiable aux meilleurs mod\xE8les \xE0 code source ouvert, \xE0 partir de 5 $ US par mois.",
+    "dialog.usageExceeded.freeTier.description": "Abonnez-vous \xE0 Kilo Go pour 10 $ US par mois et acc\xE9dez de mani\xE8re fiable aux meilleurs mod\xE8les \xE0 code source ouvert.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "S'abonner",
     "dialog.usageExceeded.accountRateLimit.title": "Limite Go atteinte",
@@ -12086,7 +12088,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Gr\xE6nsen for gratis forbrug er overskredet",
     "ui.sessionTurn.error.addCredits": "Tilf\xF8j kreditter",
     "dialog.usageExceeded.freeTier.title": "Gratis gr\xE6nse n\xE5et",
-    "dialog.usageExceeded.freeTier.description": "Abonn\xE9r p\xE5 Kilo Go for p\xE5lidelig adgang til de bedste open source-modeller fra $5/m\xE5ned.",
+    "dialog.usageExceeded.freeTier.description": "Abonn\xE9r p\xE5 Kilo Go for $10/m\xE5ned, og f\xE5 p\xE5lidelig adgang til de bedste open source-modeller.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonn\xE9r",
     "dialog.usageExceeded.accountRateLimit.title": "Go-gr\xE6nse n\xE5et",
@@ -12323,7 +12325,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u7121\u6599\u4F7F\u7528\u5236\u9650\u306B\u9054\u3057\u307E\u3057\u305F",
     "ui.sessionTurn.error.addCredits": "\u30AF\u30EC\u30B8\u30C3\u30C8\u3092\u8FFD\u52A0",
     "dialog.usageExceeded.freeTier.title": "\u7121\u6599\u5236\u9650\u306B\u9054\u3057\u307E\u3057\u305F",
-    "dialog.usageExceeded.freeTier.description": "Kilo Go \u306B\u30B5\u30D6\u30B9\u30AF\u30E9\u30A4\u30D6\u3057\u3066\u3001\u6700\u9AD8\u306E\u30AA\u30FC\u30D7\u30F3\u30BD\u30FC\u30B9\u30E2\u30C7\u30EB\u306B\u5B89\u5B9A\u3057\u3066\u30A2\u30AF\u30BB\u30B9\u3067\u304D\u307E\u3059\u3002\u6708\u984D $5 \u304B\u3089\u3002",
+    "dialog.usageExceeded.freeTier.description": "Kilo Go \u306B\u30B5\u30D6\u30B9\u30AF\u30E9\u30A4\u30D6\u3057\u3066\u3001\u6700\u9AD8\u306E\u30AA\u30FC\u30D7\u30F3\u30BD\u30FC\u30B9\u30E2\u30C7\u30EB\u306B\u5B89\u5B9A\u3057\u3066\u30A2\u30AF\u30BB\u30B9\u3067\u304D\u307E\u3059\u3002\u6708\u984D $10\u3002",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u30B5\u30D6\u30B9\u30AF\u30E9\u30A4\u30D6",
     "dialog.usageExceeded.accountRateLimit.title": "Go \u306E\u5236\u9650\u306B\u9054\u3057\u307E\u3057\u305F",
@@ -12556,7 +12558,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Przekroczono limit darmowego u\u017Cytkowania",
     "ui.sessionTurn.error.addCredits": "Dodaj \u015Brodki",
     "dialog.usageExceeded.freeTier.title": "Osi\u0105gni\u0119to limit darmowy",
-    "dialog.usageExceeded.freeTier.description": "Subskrybuj Kilo Go, aby uzyska\u0107 niezawodny dost\u0119p do najlepszych modeli open source, od $5/miesi\u0105c.",
+    "dialog.usageExceeded.freeTier.description": "Subskrybuj Kilo Go za $10/miesi\u0105c, aby uzyska\u0107 niezawodny dost\u0119p do najlepszych modeli open source.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Subskrybuj",
     "dialog.usageExceeded.accountRateLimit.title": "Osi\u0105gni\u0119to limit Go",
@@ -12795,7 +12797,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u041B\u0438\u043C\u0438\u0442 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E\u0433\u043E \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u043D\u0438\u044F \u043F\u0440\u0435\u0432\u044B\u0448\u0435\u043D",
     "ui.sessionTurn.error.addCredits": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A\u0440\u0435\u0434\u0438\u0442\u044B",
     "dialog.usageExceeded.freeTier.title": "\u0414\u043E\u0441\u0442\u0438\u0433\u043D\u0443\u0442 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u043B\u0438\u043C\u0438\u0442",
-    "dialog.usageExceeded.freeTier.description": "\u041F\u043E\u0434\u043F\u0438\u0448\u0438\u0442\u0435\u0441\u044C \u043D\u0430 Kilo Go \u0434\u043B\u044F \u043D\u0430\u0434\u0451\u0436\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u043B\u0443\u0447\u0448\u0438\u043C \u043C\u043E\u0434\u0435\u043B\u044F\u043C \u0441 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u043C \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u043C \u043A\u043E\u0434\u043E\u043C, \u043E\u0442 $5/\u043C\u0435\u0441\u044F\u0446.",
+    "dialog.usageExceeded.freeTier.description": "\u041F\u043E\u0434\u043F\u0438\u0448\u0438\u0442\u0435\u0441\u044C \u043D\u0430 Kilo Go \u0437\u0430 $10/\u043C\u0435\u0441\u044F\u0446 \u0434\u043B\u044F \u043D\u0430\u0434\u0451\u0436\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u043B\u0443\u0447\u0448\u0438\u043C \u043C\u043E\u0434\u0435\u043B\u044F\u043C \u0441 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u043C \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u043C \u043A\u043E\u0434\u043E\u043C.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F",
     "dialog.usageExceeded.accountRateLimit.title": "\u0414\u043E\u0441\u0442\u0438\u0433\u043D\u0443\u0442 \u043B\u0438\u043C\u0438\u0442 Go",
@@ -13036,7 +13038,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u062A\u0645 \u062A\u062C\u0627\u0648\u0632 \u062D\u062F \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0645\u062C\u0627\u0646\u064A",
     "ui.sessionTurn.error.addCredits": "\u0625\u0636\u0627\u0641\u0629 \u0631\u0635\u064A\u062F",
     "dialog.usageExceeded.freeTier.title": "\u062A\u0645 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u062D\u062F \u0627\u0644\u0645\u062C\u0627\u0646\u064A",
-    "dialog.usageExceeded.freeTier.description": "\u0627\u0634\u062A\u0631\u0643 \u0641\u064A Kilo Go \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u0648\u0635\u0648\u0644 \u0645\u0648\u062B\u0648\u0642 \u0625\u0644\u0649 \u0623\u0641\u0636\u0644 \u0627\u0644\u0646\u0645\u0627\u0630\u062C \u0645\u0641\u062A\u0648\u062D\u0629 \u0627\u0644\u0645\u0635\u062F\u0631\u060C \u0627\u0628\u062A\u062F\u0627\u0621\u064B \u0645\u0646 $5/\u0634\u0647\u0631.",
+    "dialog.usageExceeded.freeTier.description": "\u0627\u0634\u062A\u0631\u0643 \u0641\u064A Kilo Go \u0645\u0642\u0627\u0628\u0644 $10/\u0634\u0647\u0631 \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u0648\u0635\u0648\u0644 \u0645\u0648\u062B\u0648\u0642 \u0625\u0644\u0649 \u0623\u0641\u0636\u0644 \u0627\u0644\u0646\u0645\u0627\u0630\u062C \u0645\u0641\u062A\u0648\u062D\u0629 \u0627\u0644\u0645\u0635\u062F\u0631.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u0627\u0634\u062A\u0631\u0643",
     "dialog.usageExceeded.accountRateLimit.title": "\u062A\u0645 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u062D\u062F Go",
@@ -13255,7 +13257,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Gratisforbruket er overskredet",
     "ui.sessionTurn.error.addCredits": "Legg til kreditter",
     "dialog.usageExceeded.freeTier.title": "Gratisgrensen er n\xE5dd",
-    "dialog.usageExceeded.freeTier.description": "Abonner p\xE5 Kilo Go for p\xE5litelig tilgang til de beste modellene med \xE5pen kildekode, fra $5/m\xE5ned.",
+    "dialog.usageExceeded.freeTier.description": "Abonner p\xE5 Kilo Go for $10/m\xE5ned for p\xE5litelig tilgang til de beste modellene med \xE5pen kildekode.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonner",
     "dialog.usageExceeded.accountRateLimit.title": "Go-grensen er n\xE5dd",
@@ -13514,7 +13516,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Limite de uso gratuito excedido",
     "ui.sessionTurn.error.addCredits": "Adicionar cr\xE9ditos",
     "dialog.usageExceeded.freeTier.title": "Limite gratuito atingido",
-    "dialog.usageExceeded.freeTier.description": "Assine o Kilo Go para ter acesso confi\xE1vel aos melhores modelos de c\xF3digo aberto, a partir de $5/m\xEAs.",
+    "dialog.usageExceeded.freeTier.description": "Assine o Kilo Go por $10/m\xEAs para ter acesso confi\xE1vel aos melhores modelos de c\xF3digo aberto.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Assinar",
     "dialog.usageExceeded.accountRateLimit.title": "Limite do Go atingido",
@@ -13753,7 +13755,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u0E40\u0E01\u0E34\u0E19\u0E02\u0E35\u0E14\u0E08\u0E33\u0E01\u0E31\u0E14\u0E01\u0E32\u0E23\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19\u0E1F\u0E23\u0E35",
     "ui.sessionTurn.error.addCredits": "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E04\u0E23\u0E14\u0E34\u0E15",
     "dialog.usageExceeded.freeTier.title": "\u0E16\u0E36\u0E07\u0E02\u0E35\u0E14\u0E08\u0E33\u0E01\u0E31\u0E14\u0E1F\u0E23\u0E35\u0E41\u0E25\u0E49\u0E27",
-    "dialog.usageExceeded.freeTier.description": "\u0E2A\u0E21\u0E31\u0E04\u0E23\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01 Kilo Go \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E32\u0E23\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E42\u0E2D\u0E40\u0E1E\u0E19\u0E0B\u0E2D\u0E23\u0E4C\u0E2A\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E16\u0E37\u0E2D\u0E44\u0E14\u0E49 \u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19\u0E17\u0E35\u0E48 $5/\u0E40\u0E14\u0E37\u0E2D\u0E19",
+    "dialog.usageExceeded.freeTier.description": "\u0E2A\u0E21\u0E31\u0E04\u0E23\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01 Kilo Go \u0E43\u0E19\u0E23\u0E32\u0E04\u0E32 $10/\u0E40\u0E14\u0E37\u0E2D\u0E19 \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E32\u0E23\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E42\u0E2D\u0E40\u0E1E\u0E19\u0E0B\u0E2D\u0E23\u0E4C\u0E2A\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E16\u0E37\u0E2D\u0E44\u0E14\u0E49",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u0E2A\u0E21\u0E31\u0E04\u0E23\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01",
     "dialog.usageExceeded.accountRateLimit.title": "\u0E16\u0E36\u0E07\u0E02\u0E35\u0E14\u0E08\u0E33\u0E01\u0E31\u0E14\u0E02\u0E2D\u0E07 Go \u0E41\u0E25\u0E49\u0E27",
@@ -13985,7 +13987,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Prekora\u010Deno besplatno kori\u0161tenje",
     "ui.sessionTurn.error.addCredits": "Dodaj kredite",
     "dialog.usageExceeded.freeTier.title": "Dostignut besplatan limit",
-    "dialog.usageExceeded.freeTier.description": "Pretplati se na Kilo Go za pouzdan pristup najboljim modelima otvorenog koda, po\u010Dev\u0161i od $5/mjesec.",
+    "dialog.usageExceeded.freeTier.description": "Pretplati se na Kilo Go za $10/mjesec i ostvari pouzdan pristup najboljim modelima otvorenog koda.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Pretplati se",
     "dialog.usageExceeded.accountRateLimit.title": "Dostignut Go limit",
@@ -14218,7 +14220,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\xDCcretsiz kullan\u0131m a\u015F\u0131ld\u0131",
     "ui.sessionTurn.error.addCredits": "Kredi ekle",
     "dialog.usageExceeded.freeTier.title": "\xDCcretsiz s\u0131n\u0131ra ula\u015F\u0131ld\u0131",
-    "dialog.usageExceeded.freeTier.description": "En iyi a\xE7\u0131k kaynakl\u0131 modellere g\xFCvenilir eri\u015Fim i\xE7in Kilo Go'ya abone olun. Ayl\u0131k $5'ten ba\u015Flar.",
+    "dialog.usageExceeded.freeTier.description": "En iyi a\xE7\u0131k kaynakl\u0131 modellere g\xFCvenilir eri\u015Fim i\xE7in ayl\u0131k $10 kar\u015F\u0131l\u0131\u011F\u0131nda Kilo Go'ya abone olun.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abone ol",
     "dialog.usageExceeded.accountRateLimit.title": "Go s\u0131n\u0131r\u0131na ula\u015F\u0131ld\u0131",
@@ -14448,7 +14450,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Gratis gebruik overschreden",
     "ui.sessionTurn.error.addCredits": "Tegoed toevoegen",
     "dialog.usageExceeded.freeTier.title": "Gratis limiet bereikt",
-    "dialog.usageExceeded.freeTier.description": "Abonneer je op Kilo Go voor betrouwbare toegang tot de beste open-sourcemodellen, vanaf $ 5 per maand.",
+    "dialog.usageExceeded.freeTier.description": "Abonneer je voor $ 10 per maand op Kilo Go voor betrouwbare toegang tot de beste open-sourcemodellen.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonneer je",
     "dialog.usageExceeded.accountRateLimit.title": "Go-limiet bereikt",
@@ -14684,7 +14686,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u041F\u0435\u0440\u0435\u0432\u0438\u0449\u0435\u043D\u043E \u043B\u0456\u043C\u0456\u0442 \u0431\u0435\u0437\u043A\u043E\u0448\u0442\u043E\u0432\u043D\u043E\u0433\u043E \u0432\u0438\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u043D\u043D\u044F",
     "ui.sessionTurn.error.addCredits": "\u0414\u043E\u0434\u0430\u0442\u0438 \u043A\u0440\u0435\u0434\u0438\u0442\u0438",
     "dialog.usageExceeded.freeTier.title": "\u0411\u0435\u0437\u043A\u043E\u0448\u0442\u043E\u0432\u043D\u0438\u0439 \u043B\u0456\u043C\u0456\u0442 \u0432\u0438\u0447\u0435\u0440\u043F\u0430\u043D\u043E",
-    "dialog.usageExceeded.freeTier.description": "\u041F\u0456\u0434\u043F\u0438\u0448\u0456\u0442\u044C\u0441\u044F \u043D\u0430 Kilo Go \u0434\u043B\u044F \u043D\u0430\u0434\u0456\u0439\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0443 \u0434\u043E \u043D\u0430\u0439\u043A\u0440\u0430\u0449\u0438\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u0456\u0437 \u0432\u0456\u0434\u043A\u0440\u0438\u0442\u0438\u043C \u043A\u043E\u0434\u043E\u043C \u0432\u0456\u0434 $5 \u043D\u0430 \u043C\u0456\u0441\u044F\u0446\u044C.",
+    "dialog.usageExceeded.freeTier.description": "\u041F\u0456\u0434\u043F\u0438\u0448\u0456\u0442\u044C\u0441\u044F \u043D\u0430 Kilo Go \u0437\u0430 $10 \u043D\u0430 \u043C\u0456\u0441\u044F\u0446\u044C \u0434\u043B\u044F \u043D\u0430\u0434\u0456\u0439\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0443 \u0434\u043E \u043D\u0430\u0439\u043A\u0440\u0430\u0449\u0438\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u0456\u0437 \u0432\u0456\u0434\u043A\u0440\u0438\u0442\u0438\u043C \u043A\u043E\u0434\u043E\u043C.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u041F\u0456\u0434\u043F\u0438\u0441\u0430\u0442\u0438\u0441\u044F",
     "dialog.usageExceeded.accountRateLimit.title": "\u041B\u0456\u043C\u0456\u0442 Go \u0432\u0438\u0447\u0435\u0440\u043F\u0430\u043D\u043E",
@@ -14922,7 +14924,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "Utilizzo gratuito superato",
     "ui.sessionTurn.error.addCredits": "Aggiungi crediti",
     "dialog.usageExceeded.freeTier.title": "Limite gratuito raggiunto",
-    "dialog.usageExceeded.freeTier.description": "Abbonati a Kilo Go per un accesso affidabile ai migliori modelli open source, a partire da 5 $ al mese.",
+    "dialog.usageExceeded.freeTier.description": "Abbonati a Kilo Go per 10 $ al mese e accedi in modo affidabile ai migliori modelli open source.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Iscriviti",
     "dialog.usageExceeded.accountRateLimit.title": "Limite Go raggiunto",
@@ -15159,7 +15161,7 @@
     "ui.sessionTurn.error.freeUsageExceeded": "\u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u0631\u0627\u06CC\u06AF\u0627\u0646 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0627\u0633\u062A",
     "ui.sessionTurn.error.addCredits": "\u0627\u0639\u062A\u0628\u0627\u0631 \u0627\u0636\u0627\u0641\u0647 \u06A9\u0646\u06CC\u062F",
     "dialog.usageExceeded.freeTier.title": "\u0628\u0647 \u062D\u062F \u0645\u062C\u0627\u0632 \u0631\u0627\u06CC\u06AF\u0627\u0646 \u0631\u0633\u06CC\u062F\u0647 \u0627\u0633\u062A",
-    "dialog.usageExceeded.freeTier.description": "\u0628\u0631\u0627\u06CC \u062F\u0633\u062A\u0631\u0633\u06CC \u0645\u0637\u0645\u0626\u0646 \u0628\u0647 \u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u062F\u0644 \u0647\u0627\u06CC \u0645\u0646\u0628\u0639 \u0628\u0627\u0632\u060C \u0627\u0632 5 \u062F\u0644\u0627\u0631 \u062F\u0631 \u0645\u0627\u0647\u060C \u062F\u0631 Kilo Go \u0645\u0634\u062A\u0631\u06A9 \u0634\u0648\u06CC\u062F.",
+    "dialog.usageExceeded.freeTier.description": "\u0628\u0631\u0627\u06CC \u062F\u0633\u062A\u0631\u0633\u06CC \u0645\u0637\u0645\u0626\u0646 \u0628\u0647 \u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u062F\u0644\u200C\u0647\u0627\u06CC \u0645\u0646\u0628\u0639 \u0628\u0627\u0632\u060C \u0628\u0627 \u0642\u06CC\u0645\u062A 10 \u062F\u0644\u0627\u0631 \u062F\u0631 \u0645\u0627\u0647 \u062F\u0631 Kilo Go \u0645\u0634\u062A\u0631\u06A9 \u0634\u0648\u06CC\u062F.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u0645\u0634\u062A\u0631\u06A9 \u0634\u0648\u06CC\u062F",
     "dialog.usageExceeded.accountRateLimit.title": "\u0628\u0647 \u062D\u062F \u0645\u062C\u0627\u0632 \u0631\u0641\u062A\u0646 \u0631\u0633\u06CC\u062F",
@@ -16466,6 +16468,7 @@
     "settings.providers.smallModel.invalid": "Enter the small model as provider/model.",
     "settings.autocomplete.model.invalid": "Enter the model as provider/model.",
     "settings.providers.note.devpass": "Use DevPass (llmgateway.io) models with your DEVPASS_API_KEY.",
+    "settings.providers.note.commandcode": "Use Command Code (commandcode.ai) models with your CMD_API_KEY. Get a key at commandcode.ai/settings/keys.",
     "kilo.notice.unavailableProvider.title": "aks_copilot is disabled",
     "kilo.notice.unavailableProvider.description": "Your saved setting uses {{provider}}, which is disabled or signed out.",
     "kilo.notice.unavailableProvider.action": "Pick a replacement",

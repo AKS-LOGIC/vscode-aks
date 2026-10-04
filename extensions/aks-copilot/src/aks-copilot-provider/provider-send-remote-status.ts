@@ -127,10 +127,6 @@ export class aks_copilot_provider_send_remote_status extends aks_copilot_provide
   }
 
 
-  public setDiffVirtualProvider(provider: import("../DiffVirtualProvider").DiffVirtualProvider): void {
-    this.diffVirtualProvider = provider
-  }
-
 
   public setDiffViewerProvider(provider: import("../diff/DiffViewerProvider").DiffViewerProvider): void {
     this.diffViewerProvider = provider

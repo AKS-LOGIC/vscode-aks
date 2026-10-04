@@ -5,7 +5,6 @@ import { AgentManagerProvider } from "./agent-manager/AgentManagerProvider"
 import { DiffViewerProvider } from "./diff/DiffViewerProvider"
 import { DocumentViewerProvider } from "./DocumentViewerProvider"
 import { DiffSourceCatalog } from "./diff/sources/catalog"
-import { DiffVirtualProvider } from "./DiffVirtualProvider"
 import { SettingsEditorProvider } from "./SettingsEditorProvider"
 import { MarketplacePanelProvider } from "./MarketplacePanelProvider"
 import { MarketplaceNotifier } from "./services/marketplace/notifier"
@@ -214,11 +213,6 @@ export async function activate(context: vscode.ExtensionContext) {
   provider.setDocumentViewerProvider(documentViewerProvider)
   context.subscriptions.push(documentViewerProvider)
 
-  // Create diff virtual provider (lightweight single-file diff for permission approval)
-  const diffVirtualProvider = new DiffVirtualProvider(context.extensionUri)
-  provider.setDiffVirtualProvider(diffVirtualProvider)
-  agentManagerHost.setDiffVirtualProvider(diffVirtualProvider)
-  context.subscriptions.push(diffVirtualProvider)
 
   // Create standalone editor providers (open in editor area, not sidebar)
   const settingsEditorProvider = new SettingsEditorProvider(context.extensionUri, connectionService, context, {

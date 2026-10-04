@@ -221508,12 +221508,14 @@ ${prefix}`;
         const [closing2, setClosingSignal] = createSignal(false);
         setClosing = setClosingSignal;
         return createComponent(Dialog, {
-          modal: true,
+          get modal() {
+            return stack().at(-1)?.id === id40;
+          },
           get open() {
             return !closing2();
           },
           onOpenChange: (open4) => {
-            if (open4) return;
+            if (open4 || stack().at(-1)?.id !== id40) return;
             close3(id40);
           },
           get children() {
@@ -221819,7 +221821,7 @@ ${prefix}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Free usage exceeded",
     "ui.sessionTurn.error.addCredits": "Add credits",
     "dialog.usageExceeded.freeTier.title": "Free limit reached",
-    "dialog.usageExceeded.freeTier.description": "Subscribe to Kilo Go for reliable access to the best open-source models, starting at $5/month.",
+    "dialog.usageExceeded.freeTier.description": "Subscribe to Kilo Go for reliable access to the best open-source models for $10/month.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Subscribe",
     "dialog.usageExceeded.accountRateLimit.title": "Go limit reached",
@@ -224463,7 +224465,7 @@ ${prefix}`;
       this.keyframeResolver = new KeyframeResolver$1(keyframes2, (resolvedKeyframes, finalKeyframe, forced) => this.onKeyframesResolved(resolvedKeyframes, finalKeyframe, optionsWithDefaults, !forced), name2, motionValue2, element4);
       this.keyframeResolver?.scheduleResolve();
     }
-    onKeyframesResolved(keyframes2, finalKeyframe, options3, sync2) {
+    onKeyframesResolved(keyframes2, finalKeyframe, options3, sync3) {
       this.keyframeResolver = void 0;
       const { name: name2, type: type3, velocity, delay: delay4, isHandoff, onUpdate } = options3;
       this.resolvedAt = time.now();
@@ -224477,7 +224479,7 @@ ${prefix}`;
         makeAnimationInstant(options3);
         options3.repeat = 0;
       }
-      const startTime = sync2 ? !this.resolvedAt ? this.createdAt : this.resolvedAt - this.createdAt > MAX_RESOLVE_DELAY ? this.resolvedAt : this.createdAt : void 0;
+      const startTime = sync3 ? !this.resolvedAt ? this.createdAt : this.resolvedAt - this.createdAt > MAX_RESOLVE_DELAY ? this.resolvedAt : this.createdAt : void 0;
       const resolvedOptions = {
         startTime,
         finalKeyframe,
@@ -228345,6 +228347,13 @@ ${prefix}`;
   var GRID = Array.from({
     length: 25
   }, (_10, index3) => index3).filter((index3) => ![0, 4, 20, 24].includes(index3));
+  function sync(event4) {
+    if (!(event4.target instanceof Element)) return;
+    for (const animation2 of event4.target.getAnimations()) {
+      if (animation2.effect?.getTiming().iterations !== Infinity) continue;
+      animation2.startTime = 0;
+    }
+  }
   function AgentAvatar(props) {
     const shared2 = useContext(Palette);
     const avatar = createMemo2(() => identity(props.id));
@@ -228352,6 +228361,7 @@ ${prefix}`;
     const lit = createMemo2(() => new Set(avatar().cells));
     return (() => {
       var _el$ = _tmpl$10();
+      _el$.addEventListener("animationstart", sync);
       insert(_el$, createComponent(For, {
         each: GRID,
         children: (cell) => (() => {
@@ -252629,7 +252639,9 @@ $$` : `${n8}$$`;
       return {
         text: local2.text,
         key: local2.cacheKey,
-        projection: projection2()
+        projection: projection2(),
+        streaming: local2.streaming ?? false
+        // kilocode_change - recover failed worker highlights when unchanged text settles
       };
     }, async (src) => {
       if (isServer) return {
@@ -252667,8 +252679,18 @@ $$` : `${n8}$$`;
             };
           }
           const cached3 = completedCode.get(blockKey);
-          if (block3.complete && cached3?.raw === block3.raw) return cached3;
+          if (block3.complete && cached3?.raw === block3.raw && (src.streaming || cached3.generation > 0)) return cached3;
           const result2 = await code(block3.src, block3.language, blockKey, block3.complete);
+          if (!src.streaming && result2.generation === 0) {
+            const html7 = sanitize4(await Promise.resolve(marked2.parse(block3.raw)));
+            return {
+              key: blockKey,
+              mode: "full",
+              raw: block3.raw,
+              hash: checksum(block3.raw) ?? "",
+              html: html7
+            };
+          }
           const rendered = {
             key: blockKey,
             mode: block3.mode,
@@ -253480,7 +253502,7 @@ $$` : `${n8}$$`;
       if (inside2()) return;
       setState2("block", false);
     };
-    const sync2 = () => {
+    const sync3 = () => {
       const expand4 = !!ref?.querySelector('[aria-expanded="true"], [data-expanded]');
       setState2("expand", expand4);
       if (expand4) {
@@ -253500,8 +253522,8 @@ $$` : `${n8}$$`;
     };
     createEffect(() => {
       if (!ref) return;
-      sync2();
-      const obs = new MutationObserver(sync2);
+      sync3();
+      const obs = new MutationObserver(sync3);
       obs.observe(ref, {
         subtree: true,
         childList: true,
@@ -274986,7 +275008,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u514D\u8D39\u4F7F\u7528\u989D\u5EA6\u5DF2\u7528\u5B8C",
     "ui.sessionTurn.error.addCredits": "\u5145\u503C",
     "dialog.usageExceeded.freeTier.title": "\u514D\u8D39\u989D\u5EA6\u5DF2\u7528\u5B8C",
-    "dialog.usageExceeded.freeTier.description": "\u8BA2\u9605 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u5F00\u6E90\u6A21\u578B\uFF0C\u6BCF\u6708 $5 \u8D77\u3002",
+    "dialog.usageExceeded.freeTier.description": "\u6BCF\u6708 $10 \u8BA2\u9605 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u5F00\u6E90\u6A21\u578B\u3002",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u8BA2\u9605",
     "dialog.usageExceeded.accountRateLimit.title": "Go \u989D\u5EA6\u5DF2\u7528\u5B8C",
@@ -275216,7 +275238,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u514D\u8CBB\u4F7F\u7528\u984D\u5EA6\u5DF2\u7528\u5B8C",
     "ui.sessionTurn.error.addCredits": "\u65B0\u589E\u9EDE\u6578",
     "dialog.usageExceeded.freeTier.title": "\u5DF2\u9054\u514D\u8CBB\u984D\u5EA6\u4E0A\u9650",
-    "dialog.usageExceeded.freeTier.description": "\u8A02\u95B1 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u958B\u6E90\u6A21\u578B\uFF0C\u6BCF\u6708 $5 \u8D77\u3002",
+    "dialog.usageExceeded.freeTier.description": "\u6BCF\u6708 $10 \u8A02\u95B1 Kilo Go\uFF0C\u53EF\u9760\u5730\u4F7F\u7528\u6700\u4F73\u958B\u6E90\u6A21\u578B\u3002",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u8A02\u95B1",
     "dialog.usageExceeded.accountRateLimit.title": "\u5DF2\u9054 Go \u984D\u5EA6\u4E0A\u9650",
@@ -275422,7 +275444,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\uBB34\uB8CC \uC0AC\uC6A9\uB7C9 \uCD08\uACFC",
     "ui.sessionTurn.error.addCredits": "\uD06C\uB808\uB527 \uCD94\uAC00",
     "dialog.usageExceeded.freeTier.title": "\uBB34\uB8CC \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC2B5\uB2C8\uB2E4",
-    "dialog.usageExceeded.freeTier.description": "Kilo Go\uB97C \uAD6C\uB3C5\uD558\uC5EC \uCD5C\uACE0\uC758 \uC624\uD508 \uC18C\uC2A4 \uBAA8\uB378\uC5D0 \uC548\uC815\uC801\uC73C\uB85C \uC561\uC138\uC2A4\uD558\uC138\uC694. \uC6D4 $5\uBD80\uD130 \uC2DC\uC791\uD569\uB2C8\uB2E4.",
+    "dialog.usageExceeded.freeTier.description": "\uC6D4 $10\uB85C Kilo Go\uB97C \uAD6C\uB3C5\uD558\uC5EC \uCD5C\uACE0\uC758 \uC624\uD508 \uC18C\uC2A4 \uBAA8\uB378\uC5D0 \uC548\uC815\uC801\uC73C\uB85C \uC561\uC138\uC2A4\uD558\uC138\uC694.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\uAD6C\uB3C5",
     "dialog.usageExceeded.accountRateLimit.title": "Go \uD55C\uB3C4\uC5D0 \uB3C4\uB2EC\uD588\uC2B5\uB2C8\uB2E4",
@@ -275676,7 +275698,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Kostenloses Nutzungslimit \xFCberschritten",
     "ui.sessionTurn.error.addCredits": "Guthaben aufladen",
     "dialog.usageExceeded.freeTier.title": "Kostenloses Limit erreicht",
-    "dialog.usageExceeded.freeTier.description": "Kilo Go abonnieren und zuverl\xE4ssigen Zugriff auf die besten Open-Source-Modelle erhalten, ab 5 $ pro Monat.",
+    "dialog.usageExceeded.freeTier.description": "Kilo Go f\xFCr 10 $ pro Monat abonnieren und zuverl\xE4ssigen Zugriff auf die besten Open-Source-Modelle erhalten.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonnieren",
     "dialog.usageExceeded.accountRateLimit.title": "Go-Limit erreicht",
@@ -275914,7 +275936,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Se super\xF3 el l\xEDmite de uso gratuito",
     "ui.sessionTurn.error.addCredits": "A\xF1adir cr\xE9ditos",
     "dialog.usageExceeded.freeTier.title": "L\xEDmite gratuito alcanzado",
-    "dialog.usageExceeded.freeTier.description": "Suscr\xEDbete a Kilo Go para acceder de forma fiable a los mejores modelos de c\xF3digo abierto desde 5 USD al mes.",
+    "dialog.usageExceeded.freeTier.description": "Suscr\xEDbete a Kilo Go por 10 USD al mes para acceder de forma fiable a los mejores modelos de c\xF3digo abierto.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Suscribirse",
     "dialog.usageExceeded.accountRateLimit.title": "L\xEDmite de Go alcanzado",
@@ -276151,7 +276173,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Limite d'utilisation gratuite d\xE9pass\xE9e",
     "ui.sessionTurn.error.addCredits": "Ajouter des cr\xE9dits",
     "dialog.usageExceeded.freeTier.title": "Limite gratuite atteinte",
-    "dialog.usageExceeded.freeTier.description": "Abonnez-vous \xE0 Kilo Go pour un acc\xE8s fiable aux meilleurs mod\xE8les \xE0 code source ouvert, \xE0 partir de 5 $ US par mois.",
+    "dialog.usageExceeded.freeTier.description": "Abonnez-vous \xE0 Kilo Go pour 10 $ US par mois et acc\xE9dez de mani\xE8re fiable aux meilleurs mod\xE8les \xE0 code source ouvert.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "S'abonner",
     "dialog.usageExceeded.accountRateLimit.title": "Limite Go atteinte",
@@ -276387,7 +276409,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Gr\xE6nsen for gratis forbrug er overskredet",
     "ui.sessionTurn.error.addCredits": "Tilf\xF8j kreditter",
     "dialog.usageExceeded.freeTier.title": "Gratis gr\xE6nse n\xE5et",
-    "dialog.usageExceeded.freeTier.description": "Abonn\xE9r p\xE5 Kilo Go for p\xE5lidelig adgang til de bedste open source-modeller fra $5/m\xE5ned.",
+    "dialog.usageExceeded.freeTier.description": "Abonn\xE9r p\xE5 Kilo Go for $10/m\xE5ned, og f\xE5 p\xE5lidelig adgang til de bedste open source-modeller.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonn\xE9r",
     "dialog.usageExceeded.accountRateLimit.title": "Go-gr\xE6nse n\xE5et",
@@ -276624,7 +276646,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u7121\u6599\u4F7F\u7528\u5236\u9650\u306B\u9054\u3057\u307E\u3057\u305F",
     "ui.sessionTurn.error.addCredits": "\u30AF\u30EC\u30B8\u30C3\u30C8\u3092\u8FFD\u52A0",
     "dialog.usageExceeded.freeTier.title": "\u7121\u6599\u5236\u9650\u306B\u9054\u3057\u307E\u3057\u305F",
-    "dialog.usageExceeded.freeTier.description": "Kilo Go \u306B\u30B5\u30D6\u30B9\u30AF\u30E9\u30A4\u30D6\u3057\u3066\u3001\u6700\u9AD8\u306E\u30AA\u30FC\u30D7\u30F3\u30BD\u30FC\u30B9\u30E2\u30C7\u30EB\u306B\u5B89\u5B9A\u3057\u3066\u30A2\u30AF\u30BB\u30B9\u3067\u304D\u307E\u3059\u3002\u6708\u984D $5 \u304B\u3089\u3002",
+    "dialog.usageExceeded.freeTier.description": "Kilo Go \u306B\u30B5\u30D6\u30B9\u30AF\u30E9\u30A4\u30D6\u3057\u3066\u3001\u6700\u9AD8\u306E\u30AA\u30FC\u30D7\u30F3\u30BD\u30FC\u30B9\u30E2\u30C7\u30EB\u306B\u5B89\u5B9A\u3057\u3066\u30A2\u30AF\u30BB\u30B9\u3067\u304D\u307E\u3059\u3002\u6708\u984D $10\u3002",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u30B5\u30D6\u30B9\u30AF\u30E9\u30A4\u30D6",
     "dialog.usageExceeded.accountRateLimit.title": "Go \u306E\u5236\u9650\u306B\u9054\u3057\u307E\u3057\u305F",
@@ -276857,7 +276879,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Przekroczono limit darmowego u\u017Cytkowania",
     "ui.sessionTurn.error.addCredits": "Dodaj \u015Brodki",
     "dialog.usageExceeded.freeTier.title": "Osi\u0105gni\u0119to limit darmowy",
-    "dialog.usageExceeded.freeTier.description": "Subskrybuj Kilo Go, aby uzyska\u0107 niezawodny dost\u0119p do najlepszych modeli open source, od $5/miesi\u0105c.",
+    "dialog.usageExceeded.freeTier.description": "Subskrybuj Kilo Go za $10/miesi\u0105c, aby uzyska\u0107 niezawodny dost\u0119p do najlepszych modeli open source.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Subskrybuj",
     "dialog.usageExceeded.accountRateLimit.title": "Osi\u0105gni\u0119to limit Go",
@@ -277096,7 +277118,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u041B\u0438\u043C\u0438\u0442 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E\u0433\u043E \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u043D\u0438\u044F \u043F\u0440\u0435\u0432\u044B\u0448\u0435\u043D",
     "ui.sessionTurn.error.addCredits": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A\u0440\u0435\u0434\u0438\u0442\u044B",
     "dialog.usageExceeded.freeTier.title": "\u0414\u043E\u0441\u0442\u0438\u0433\u043D\u0443\u0442 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u043B\u0438\u043C\u0438\u0442",
-    "dialog.usageExceeded.freeTier.description": "\u041F\u043E\u0434\u043F\u0438\u0448\u0438\u0442\u0435\u0441\u044C \u043D\u0430 Kilo Go \u0434\u043B\u044F \u043D\u0430\u0434\u0451\u0436\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u043B\u0443\u0447\u0448\u0438\u043C \u043C\u043E\u0434\u0435\u043B\u044F\u043C \u0441 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u043C \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u043C \u043A\u043E\u0434\u043E\u043C, \u043E\u0442 $5/\u043C\u0435\u0441\u044F\u0446.",
+    "dialog.usageExceeded.freeTier.description": "\u041F\u043E\u0434\u043F\u0438\u0448\u0438\u0442\u0435\u0441\u044C \u043D\u0430 Kilo Go \u0437\u0430 $10/\u043C\u0435\u0441\u044F\u0446 \u0434\u043B\u044F \u043D\u0430\u0434\u0451\u0436\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u043B\u0443\u0447\u0448\u0438\u043C \u043C\u043E\u0434\u0435\u043B\u044F\u043C \u0441 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u043C \u0438\u0441\u0445\u043E\u0434\u043D\u044B\u043C \u043A\u043E\u0434\u043E\u043C.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F",
     "dialog.usageExceeded.accountRateLimit.title": "\u0414\u043E\u0441\u0442\u0438\u0433\u043D\u0443\u0442 \u043B\u0438\u043C\u0438\u0442 Go",
@@ -277337,7 +277359,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u062A\u0645 \u062A\u062C\u0627\u0648\u0632 \u062D\u062F \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0645\u062C\u0627\u0646\u064A",
     "ui.sessionTurn.error.addCredits": "\u0625\u0636\u0627\u0641\u0629 \u0631\u0635\u064A\u062F",
     "dialog.usageExceeded.freeTier.title": "\u062A\u0645 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u062D\u062F \u0627\u0644\u0645\u062C\u0627\u0646\u064A",
-    "dialog.usageExceeded.freeTier.description": "\u0627\u0634\u062A\u0631\u0643 \u0641\u064A Kilo Go \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u0648\u0635\u0648\u0644 \u0645\u0648\u062B\u0648\u0642 \u0625\u0644\u0649 \u0623\u0641\u0636\u0644 \u0627\u0644\u0646\u0645\u0627\u0630\u062C \u0645\u0641\u062A\u0648\u062D\u0629 \u0627\u0644\u0645\u0635\u062F\u0631\u060C \u0627\u0628\u062A\u062F\u0627\u0621\u064B \u0645\u0646 $5/\u0634\u0647\u0631.",
+    "dialog.usageExceeded.freeTier.description": "\u0627\u0634\u062A\u0631\u0643 \u0641\u064A Kilo Go \u0645\u0642\u0627\u0628\u0644 $10/\u0634\u0647\u0631 \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u0648\u0635\u0648\u0644 \u0645\u0648\u062B\u0648\u0642 \u0625\u0644\u0649 \u0623\u0641\u0636\u0644 \u0627\u0644\u0646\u0645\u0627\u0630\u062C \u0645\u0641\u062A\u0648\u062D\u0629 \u0627\u0644\u0645\u0635\u062F\u0631.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u0627\u0634\u062A\u0631\u0643",
     "dialog.usageExceeded.accountRateLimit.title": "\u062A\u0645 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u062D\u062F Go",
@@ -277556,7 +277578,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Gratisforbruket er overskredet",
     "ui.sessionTurn.error.addCredits": "Legg til kreditter",
     "dialog.usageExceeded.freeTier.title": "Gratisgrensen er n\xE5dd",
-    "dialog.usageExceeded.freeTier.description": "Abonner p\xE5 Kilo Go for p\xE5litelig tilgang til de beste modellene med \xE5pen kildekode, fra $5/m\xE5ned.",
+    "dialog.usageExceeded.freeTier.description": "Abonner p\xE5 Kilo Go for $10/m\xE5ned for p\xE5litelig tilgang til de beste modellene med \xE5pen kildekode.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonner",
     "dialog.usageExceeded.accountRateLimit.title": "Go-grensen er n\xE5dd",
@@ -277815,7 +277837,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Limite de uso gratuito excedido",
     "ui.sessionTurn.error.addCredits": "Adicionar cr\xE9ditos",
     "dialog.usageExceeded.freeTier.title": "Limite gratuito atingido",
-    "dialog.usageExceeded.freeTier.description": "Assine o Kilo Go para ter acesso confi\xE1vel aos melhores modelos de c\xF3digo aberto, a partir de $5/m\xEAs.",
+    "dialog.usageExceeded.freeTier.description": "Assine o Kilo Go por $10/m\xEAs para ter acesso confi\xE1vel aos melhores modelos de c\xF3digo aberto.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Assinar",
     "dialog.usageExceeded.accountRateLimit.title": "Limite do Go atingido",
@@ -278054,7 +278076,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u0E40\u0E01\u0E34\u0E19\u0E02\u0E35\u0E14\u0E08\u0E33\u0E01\u0E31\u0E14\u0E01\u0E32\u0E23\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19\u0E1F\u0E23\u0E35",
     "ui.sessionTurn.error.addCredits": "\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E40\u0E04\u0E23\u0E14\u0E34\u0E15",
     "dialog.usageExceeded.freeTier.title": "\u0E16\u0E36\u0E07\u0E02\u0E35\u0E14\u0E08\u0E33\u0E01\u0E31\u0E14\u0E1F\u0E23\u0E35\u0E41\u0E25\u0E49\u0E27",
-    "dialog.usageExceeded.freeTier.description": "\u0E2A\u0E21\u0E31\u0E04\u0E23\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01 Kilo Go \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E32\u0E23\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E42\u0E2D\u0E40\u0E1E\u0E19\u0E0B\u0E2D\u0E23\u0E4C\u0E2A\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E16\u0E37\u0E2D\u0E44\u0E14\u0E49 \u0E40\u0E23\u0E34\u0E48\u0E21\u0E15\u0E49\u0E19\u0E17\u0E35\u0E48 $5/\u0E40\u0E14\u0E37\u0E2D\u0E19",
+    "dialog.usageExceeded.freeTier.description": "\u0E2A\u0E21\u0E31\u0E04\u0E23\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01 Kilo Go \u0E43\u0E19\u0E23\u0E32\u0E04\u0E32 $10/\u0E40\u0E14\u0E37\u0E2D\u0E19 \u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E01\u0E32\u0E23\u0E40\u0E02\u0E49\u0E32\u0E16\u0E36\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E42\u0E2D\u0E40\u0E1E\u0E19\u0E0B\u0E2D\u0E23\u0E4C\u0E2A\u0E17\u0E35\u0E48\u0E14\u0E35\u0E17\u0E35\u0E48\u0E2A\u0E38\u0E14\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E16\u0E37\u0E2D\u0E44\u0E14\u0E49",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u0E2A\u0E21\u0E31\u0E04\u0E23\u0E2A\u0E21\u0E32\u0E0A\u0E34\u0E01",
     "dialog.usageExceeded.accountRateLimit.title": "\u0E16\u0E36\u0E07\u0E02\u0E35\u0E14\u0E08\u0E33\u0E01\u0E31\u0E14\u0E02\u0E2D\u0E07 Go \u0E41\u0E25\u0E49\u0E27",
@@ -278286,7 +278308,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Prekora\u010Deno besplatno kori\u0161tenje",
     "ui.sessionTurn.error.addCredits": "Dodaj kredite",
     "dialog.usageExceeded.freeTier.title": "Dostignut besplatan limit",
-    "dialog.usageExceeded.freeTier.description": "Pretplati se na Kilo Go za pouzdan pristup najboljim modelima otvorenog koda, po\u010Dev\u0161i od $5/mjesec.",
+    "dialog.usageExceeded.freeTier.description": "Pretplati se na Kilo Go za $10/mjesec i ostvari pouzdan pristup najboljim modelima otvorenog koda.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Pretplati se",
     "dialog.usageExceeded.accountRateLimit.title": "Dostignut Go limit",
@@ -278519,7 +278541,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\xDCcretsiz kullan\u0131m a\u015F\u0131ld\u0131",
     "ui.sessionTurn.error.addCredits": "Kredi ekle",
     "dialog.usageExceeded.freeTier.title": "\xDCcretsiz s\u0131n\u0131ra ula\u015F\u0131ld\u0131",
-    "dialog.usageExceeded.freeTier.description": "En iyi a\xE7\u0131k kaynakl\u0131 modellere g\xFCvenilir eri\u015Fim i\xE7in Kilo Go'ya abone olun. Ayl\u0131k $5'ten ba\u015Flar.",
+    "dialog.usageExceeded.freeTier.description": "En iyi a\xE7\u0131k kaynakl\u0131 modellere g\xFCvenilir eri\u015Fim i\xE7in ayl\u0131k $10 kar\u015F\u0131l\u0131\u011F\u0131nda Kilo Go'ya abone olun.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abone ol",
     "dialog.usageExceeded.accountRateLimit.title": "Go s\u0131n\u0131r\u0131na ula\u015F\u0131ld\u0131",
@@ -278749,7 +278771,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Gratis gebruik overschreden",
     "ui.sessionTurn.error.addCredits": "Tegoed toevoegen",
     "dialog.usageExceeded.freeTier.title": "Gratis limiet bereikt",
-    "dialog.usageExceeded.freeTier.description": "Abonneer je op Kilo Go voor betrouwbare toegang tot de beste open-sourcemodellen, vanaf $ 5 per maand.",
+    "dialog.usageExceeded.freeTier.description": "Abonneer je voor $ 10 per maand op Kilo Go voor betrouwbare toegang tot de beste open-sourcemodellen.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Abonneer je",
     "dialog.usageExceeded.accountRateLimit.title": "Go-limiet bereikt",
@@ -278985,7 +279007,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u041F\u0435\u0440\u0435\u0432\u0438\u0449\u0435\u043D\u043E \u043B\u0456\u043C\u0456\u0442 \u0431\u0435\u0437\u043A\u043E\u0448\u0442\u043E\u0432\u043D\u043E\u0433\u043E \u0432\u0438\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u043D\u043D\u044F",
     "ui.sessionTurn.error.addCredits": "\u0414\u043E\u0434\u0430\u0442\u0438 \u043A\u0440\u0435\u0434\u0438\u0442\u0438",
     "dialog.usageExceeded.freeTier.title": "\u0411\u0435\u0437\u043A\u043E\u0448\u0442\u043E\u0432\u043D\u0438\u0439 \u043B\u0456\u043C\u0456\u0442 \u0432\u0438\u0447\u0435\u0440\u043F\u0430\u043D\u043E",
-    "dialog.usageExceeded.freeTier.description": "\u041F\u0456\u0434\u043F\u0438\u0448\u0456\u0442\u044C\u0441\u044F \u043D\u0430 Kilo Go \u0434\u043B\u044F \u043D\u0430\u0434\u0456\u0439\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0443 \u0434\u043E \u043D\u0430\u0439\u043A\u0440\u0430\u0449\u0438\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u0456\u0437 \u0432\u0456\u0434\u043A\u0440\u0438\u0442\u0438\u043C \u043A\u043E\u0434\u043E\u043C \u0432\u0456\u0434 $5 \u043D\u0430 \u043C\u0456\u0441\u044F\u0446\u044C.",
+    "dialog.usageExceeded.freeTier.description": "\u041F\u0456\u0434\u043F\u0438\u0448\u0456\u0442\u044C\u0441\u044F \u043D\u0430 Kilo Go \u0437\u0430 $10 \u043D\u0430 \u043C\u0456\u0441\u044F\u0446\u044C \u0434\u043B\u044F \u043D\u0430\u0434\u0456\u0439\u043D\u043E\u0433\u043E \u0434\u043E\u0441\u0442\u0443\u043F\u0443 \u0434\u043E \u043D\u0430\u0439\u043A\u0440\u0430\u0449\u0438\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u0456\u0437 \u0432\u0456\u0434\u043A\u0440\u0438\u0442\u0438\u043C \u043A\u043E\u0434\u043E\u043C.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u041F\u0456\u0434\u043F\u0438\u0441\u0430\u0442\u0438\u0441\u044F",
     "dialog.usageExceeded.accountRateLimit.title": "\u041B\u0456\u043C\u0456\u0442 Go \u0432\u0438\u0447\u0435\u0440\u043F\u0430\u043D\u043E",
@@ -279223,7 +279245,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "Utilizzo gratuito superato",
     "ui.sessionTurn.error.addCredits": "Aggiungi crediti",
     "dialog.usageExceeded.freeTier.title": "Limite gratuito raggiunto",
-    "dialog.usageExceeded.freeTier.description": "Abbonati a Kilo Go per un accesso affidabile ai migliori modelli open source, a partire da 5 $ al mese.",
+    "dialog.usageExceeded.freeTier.description": "Abbonati a Kilo Go per 10 $ al mese e accedi in modo affidabile ai migliori modelli open source.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "Iscriviti",
     "dialog.usageExceeded.accountRateLimit.title": "Limite Go raggiunto",
@@ -279460,7 +279482,7 @@ ${body3}`;
     "ui.sessionTurn.error.freeUsageExceeded": "\u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u0631\u0627\u06CC\u06AF\u0627\u0646 \u0628\u06CC\u0634 \u0627\u0632 \u062D\u062F \u0627\u0633\u062A",
     "ui.sessionTurn.error.addCredits": "\u0627\u0639\u062A\u0628\u0627\u0631 \u0627\u0636\u0627\u0641\u0647 \u06A9\u0646\u06CC\u062F",
     "dialog.usageExceeded.freeTier.title": "\u0628\u0647 \u062D\u062F \u0645\u062C\u0627\u0632 \u0631\u0627\u06CC\u06AF\u0627\u0646 \u0631\u0633\u06CC\u062F\u0647 \u0627\u0633\u062A",
-    "dialog.usageExceeded.freeTier.description": "\u0628\u0631\u0627\u06CC \u062F\u0633\u062A\u0631\u0633\u06CC \u0645\u0637\u0645\u0626\u0646 \u0628\u0647 \u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u062F\u0644 \u0647\u0627\u06CC \u0645\u0646\u0628\u0639 \u0628\u0627\u0632\u060C \u0627\u0632 5 \u062F\u0644\u0627\u0631 \u062F\u0631 \u0645\u0627\u0647\u060C \u062F\u0631 Kilo Go \u0645\u0634\u062A\u0631\u06A9 \u0634\u0648\u06CC\u062F.",
+    "dialog.usageExceeded.freeTier.description": "\u0628\u0631\u0627\u06CC \u062F\u0633\u062A\u0631\u0633\u06CC \u0645\u0637\u0645\u0626\u0646 \u0628\u0647 \u0628\u0647\u062A\u0631\u06CC\u0646 \u0645\u062F\u0644\u200C\u0647\u0627\u06CC \u0645\u0646\u0628\u0639 \u0628\u0627\u0632\u060C \u0628\u0627 \u0642\u06CC\u0645\u062A 10 \u062F\u0644\u0627\u0631 \u062F\u0631 \u0645\u0627\u0647 \u062F\u0631 Kilo Go \u0645\u0634\u062A\u0631\u06A9 \u0634\u0648\u06CC\u062F.",
     // kilocode_change
     "dialog.usageExceeded.freeTier.actionLabel": "\u0645\u0634\u062A\u0631\u06A9 \u0634\u0648\u06CC\u062F",
     "dialog.usageExceeded.accountRateLimit.title": "\u0628\u0647 \u062D\u062F \u0645\u062C\u0627\u0632 \u0631\u0641\u062A\u0646 \u0631\u0633\u06CC\u062F",
@@ -280767,6 +280789,7 @@ ${body3}`;
     "settings.providers.smallModel.invalid": "Enter the small model as provider/model.",
     "settings.autocomplete.model.invalid": "Enter the model as provider/model.",
     "settings.providers.note.devpass": "Use DevPass (llmgateway.io) models with your DEVPASS_API_KEY.",
+    "settings.providers.note.commandcode": "Use Command Code (commandcode.ai) models with your CMD_API_KEY. Get a key at commandcode.ai/settings/keys.",
     "kilo.notice.unavailableProvider.title": "aks_copilot is disabled",
     "kilo.notice.unavailableProvider.description": "Your saved setting uses {{provider}}, which is disabled or signed out.",
     "kilo.notice.unavailableProvider.action": "Pick a replacement",
@@ -323084,12 +323107,12 @@ ${comment3.body}`;
       );
     };
     let previous = /* @__PURE__ */ new Set();
-    const sync2 = (ids) => {
+    const sync3 = (ids) => {
       for (const id40 of previous) if (/^(?:sidebar-)?pending:/.test(id40) && !ids.has(id40)) forget(id40);
       previous = ids;
       return ids;
     };
-    createEffect(on(scopes, sync2));
+    createEffect(on(scopes, sync3));
     function track(ids) {
       inventories.add(ids);
       setVersion2((value5) => value5 + 1);
@@ -323115,7 +323138,7 @@ ${comment3.body}`;
       if (!options3.store.sessionOverrides[id40]) options3.model("sessionOverrides", id40, { ...model2 });
     }
     function retain() {
-      for (const id40 of sync2(scopes())) pin(id40, true);
+      for (const id40 of sync3(scopes())) pin(id40, true);
     }
     function apply6(agent, model2, id40) {
       if (id40) {
@@ -323299,20 +323322,11 @@ ${comment3.body}`;
   }
 
   // src/shared/provider-model.ts
-  var KILO_PROVIDER_ID = "kilo";
   var CUSTOM_PROVIDER_PACKAGES = ["@ai-sdk/openai-compatible", "@ai-sdk/openai", "@ai-sdk/anthropic"];
   var CUSTOM_PROVIDER_PACKAGE = "@ai-sdk/openai-compatible";
   var PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9-_]*$/;
-  var PROVIDER_PRIORITY = [
-    KILO_PROVIDER_ID,
-    "anthropic",
-    "deepseek",
-    "openai",
-    "google",
-    "openrouter",
-    "vercel",
-    "devpass"
-  ];
+  var PROVIDER_PRIORITY = ["devpass", "commandcode"];
+  var KILO_PROVIDER_ID = "aks-copilot";
   function parseModelString(raw2) {
     if (!raw2) return null;
     const slash = raw2.indexOf("/");
@@ -323597,7 +323611,7 @@ ${comment3.body}`;
     };
   }
 
-  // webview-ui/src/utils/session-activity.ts
+  // src/shared/session-activity.ts
   function activity(input) {
     if (input.disconnected && (input.blocked || input.status === "busy" || input.status === "retry")) return "error";
     if (input.blocked) return "waiting";
@@ -344132,6 +344146,37 @@ ${css2}`
     providerName: m9.provider
   }));
 
+  // src/shared/provider-templates.ts
+  var DEVPASS_PROVIDER_ID = "devpass";
+  var COMMANDCODE_PROVIDER_ID = "commandcode";
+  var PROVIDER_TEMPLATES = {
+    [DEVPASS_PROVIDER_ID]: {
+      id: DEVPASS_PROVIDER_ID,
+      name: "DevPass",
+      npm: "@ai-sdk/openai-compatible",
+      baseURL: "https://api.llmgateway.io/v1",
+      env: ["DEVPASS_API_KEY"],
+      models: {}
+    },
+    /**
+     * Command Code (https://commandcode.ai) — an agent CLI that also serves ~50
+     * models through an OpenAI-compatible Provider API. Its own docs describe
+     * `/provider/v1/chat/completions` as following the OpenAI Chat Completions
+     * schema, so the openai-compatible package works unchanged. Auth is a bearer
+     * token (`CMD_API_KEY`), also accepted as `x-api-key` on the Anthropic route.
+     *
+     * Models ship empty and are fetched from `/provider/v1/models` at runtime.
+     */
+    [COMMANDCODE_PROVIDER_ID]: {
+      id: COMMANDCODE_PROVIDER_ID,
+      name: "Command Code",
+      npm: "@ai-sdk/openai-compatible",
+      baseURL: "https://api.commandcode.ai/provider/v1",
+      env: ["CMD_API_KEY"],
+      models: {}
+    }
+  };
+
   // ../../reference-extensions/kilocode/packages/ui/src/components/dialog.tsx
   var _tmpl$107 = /* @__PURE__ */ template(`<div data-slot=dialog-header>`);
   var _tmpl$230 = /* @__PURE__ */ template(`<div data-slot=dialog-body>`);
@@ -348361,19 +348406,6 @@ ${css2}`
     ).refine((value5) => Object.keys(value5).length > 0, "At least one model is required")
   }).strict();
 
-  // src/shared/provider-templates.ts
-  var DEVPASS_PROVIDER_ID = "devpass";
-  var PROVIDER_TEMPLATES = {
-    [DEVPASS_PROVIDER_ID]: {
-      id: DEVPASS_PROVIDER_ID,
-      name: "DevPass",
-      npm: "@ai-sdk/openai-compatible",
-      baseURL: "https://api.llmgateway.io/v1",
-      env: ["DEVPASS_API_KEY"],
-      models: {}
-    }
-  };
-
   // webview-ui/src/components/settings/CustomProviderDialog.tsx
   delegateEvents(["click"]);
 
@@ -348468,7 +348500,7 @@ ${css2}`
         url: url3
       });
     }
-    function sync2(acknowledge) {
+    function sync3(acknowledge) {
       if (syncing() || checking() || opening2()) return;
       setSyncing(true);
       setError();
@@ -348749,7 +348781,7 @@ ${css2}`
             return createComponent(Button2, {
               variant: "primary",
               size: "large",
-              onClick: () => sync2(false),
+              onClick: () => sync3(false),
               get disabled() {
                 return checking() || opening2() || syncing();
               },
@@ -348767,7 +348799,7 @@ ${css2}`
             return createComponent(Button2, {
               variant: "primary",
               size: "large",
-              onClick: () => sync2(true),
+              onClick: () => sync3(true),
               get disabled() {
                 return checking() || opening2() || syncing();
               },
@@ -354306,7 +354338,7 @@ ${prefix}}`;
       resume(succeed3(exits));
     }
     loop();
-    return sync(() => cancel?.());
+    return sync2(() => cancel?.());
   });
   var fiberInterruptAll = (fibers) => withFiber((parent4) => {
     const annotations = fiberStackAnnotations(parent4);
@@ -354318,7 +354350,7 @@ ${prefix}}`;
   var succeed3 = exitSucceed;
   var failCause = exitFailCause;
   var fail4 = exitFail;
-  var sync = /* @__PURE__ */ makePrimitive({
+  var sync2 = /* @__PURE__ */ makePrimitive({
     op: "Sync",
     [evaluate3](fiber2) {
       const value5 = this[args]();
@@ -354556,7 +354588,7 @@ ${prefix}}`;
   var mapError2 = /* @__PURE__ */ dual(2, (self2, f6) => catch_(self2, (error47) => failSync(() => f6(error47))));
   var mapBoth = /* @__PURE__ */ dual(2, (self2, options3) => matchEffect(self2, {
     onFailure: (e4) => failSync(() => options3.onFailure(e4)),
-    onSuccess: (a4) => sync(() => options3.onSuccess(a4))
+    onSuccess: (a4) => sync2(() => options3.onSuccess(a4))
   }));
   var matchCauseEffect = /* @__PURE__ */ dual(2, (self2, options3) => {
     const primitive = Object.create(OnSuccessAndFailureProto);
@@ -354580,8 +354612,8 @@ ${prefix}}`;
     onSuccess: options3.onSuccess
   }));
   var match6 = /* @__PURE__ */ dual(2, (self2, options3) => matchEffect(self2, {
-    onFailure: (error47) => sync(() => options3.onFailure(error47)),
-    onSuccess: (value5) => sync(() => options3.onSuccess(value5))
+    onFailure: (error47) => sync2(() => options3.onFailure(error47)),
+    onSuccess: (value5) => sync2(() => options3.onSuccess(value5))
   }));
   var matchEager = /* @__PURE__ */ dual(2, (self2, options3) => {
     if (effectIsExit(self2)) {
@@ -387760,7 +387792,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "openai",
     "ollama",
     "openai-compatible",
-    "devpass",
     "gemini",
     "mistral",
     "vercel-ai-gateway",
@@ -387786,10 +387817,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       baseUrl: zod_default.string().optional(),
       apiKey: zod_default.string().optional()
     }).strict().optional().describe("OpenAI-compatible embedding provider options"),
-    devpass: zod_default.object({
-      baseUrl: zod_default.string().optional(),
-      apiKey: zod_default.string().optional()
-    }).strict().optional().describe("DevPass embedding provider options (base URL defaults to https://api.llmgateway.io/v1)"),
     gemini: zod_default.object({ apiKey: zod_default.string().optional() }).strict().optional().describe("Gemini embedding provider options"),
     mistral: zod_default.object({ apiKey: zod_default.string().optional() }).strict().optional().describe("Mistral embedding provider options"),
     "vercel-ai-gateway": zod_default.object({ apiKey: zod_default.string().optional() }).strict().optional().describe("Vercel AI Gateway embedding provider options"),
@@ -387852,14 +387879,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         apiKey: Schema_exports.optional(Schema_exports.String)
       })
     ).annotate({ description: "OpenAI-compatible embedding provider options" }),
-    devpass: Schema_exports.optional(
-      Schema_exports.Struct({
-        baseUrl: Schema_exports.optional(Schema_exports.String),
-        apiKey: Schema_exports.optional(Schema_exports.String)
-      })
-    ).annotate({
-      description: "DevPass embedding provider options (base URL defaults to https://api.llmgateway.io/v1)"
-    }),
     gemini: Schema_exports.optional(
       Schema_exports.Struct({
         apiKey: Schema_exports.optional(Schema_exports.String)
@@ -400774,7 +400793,7 @@ ${lines2.map((line3) => line3.text).join("\n")}`;
       }
       syncInternal(void 0);
     });
-    function sync2(textarea) {
+    function sync3(textarea) {
       if (textarea) {
         focused = document.activeElement === textarea;
       }
@@ -400822,7 +400841,7 @@ ${lines2.map((line3) => line3.text).join("\n")}`;
     return {
       text: ghost,
       enabled,
-      sync: sync2,
+      sync: sync3,
       scheduleRequest,
       accept,
       dismiss: dismiss3,
@@ -409353,12 +409372,12 @@ ${MEMORY_USAGE}` };
       props.transport.send(command2);
     };
     const request = (type3) => {
-      sync2();
+      sync3();
       if (!current3) return;
       send2({ type: type3, scope: current3 });
     };
     const inspect = (value5, hover) => {
-      sync2();
+      sync3();
       if (!current3) return;
       const requestId = String(++sequence);
       if (hover) active5 = requestId;
@@ -409366,7 +409385,7 @@ ${MEMORY_USAGE}` };
       send2({ type: "inspect", scope: current3, position: value5, hover, requestId });
     };
     const input = (value5, click) => {
-      sync2();
+      sync3();
       if (!current3) return;
       send2({ type: "input", scope: current3, position: value5, click });
     };
@@ -409432,7 +409451,7 @@ ${MEMORY_USAGE}` };
     };
     const receive = (event4) => {
       if (disposed) return;
-      sync2();
+      sync3();
       if (!current3) return;
       if (event4.type === "state") return receiveState(event4.value);
       if (event4.type === "devtools") {
@@ -409456,16 +409475,16 @@ ${MEMORY_USAGE}` };
       });
       send2({ type: "state", scope: current3 });
     };
-    const sync2 = () => {
+    const sync3 = () => {
       if (disposed) return false;
       const next3 = props.scope();
       if (next3?.sessionId !== current3?.sessionId || next3?.projectId !== current3?.projectId) attach2(next3);
       return true;
     };
     attach2(props.scope());
-    createEffect(() => sync2());
+    createEffect(() => sync3());
     const read4 = (value5) => () => {
-      sync2();
+      sync3();
       return value5();
     };
     const controller = {
@@ -409477,18 +409496,18 @@ ${MEMORY_USAGE}` };
       tools: read4(tools),
       loading: read4(() => state8()?.status === "loading" || state8()?.status === "starting"),
       setUrl: (value5) => {
-        if (!sync2()) return;
+        if (!sync3()) return;
         setUrl(value5);
       },
       open: () => {
-        if (!sync2() || !current3) return;
+        if (!sync3() || !current3) return;
         const value5 = url3().trim();
         if (!value5) return;
         send2({ type: "open", scope: current3, url: /^https?:\/\//i.test(value5) ? value5 : `http://${value5}` });
       },
       refresh: () => request("refresh"),
       close: () => {
-        if (!sync2()) return;
+        if (!sync3()) return;
         stop5();
         setSelecting(false);
         setPointing(false);
@@ -409496,13 +409515,13 @@ ${MEMORY_USAGE}` };
         props.onClose();
       },
       toggleSelecting: () => {
-        if (!sync2()) return;
+        if (!sync3()) return;
         const next3 = !selecting();
         stop5();
         setSelecting(next3);
       },
       toggleTools: () => {
-        if (!sync2()) return;
+        if (!sync3()) return;
         if (tools()) {
           setTools(void 0);
           return;
@@ -409515,12 +409534,12 @@ ${MEMORY_USAGE}` };
         });
       },
       move: (value5) => {
-        if (!sync2()) return;
+        if (!sync3()) return;
         pending4 = value5;
         schedule2();
       },
       select: (value5) => {
-        if (!sync2()) return;
+        if (!sync3()) return;
         stop5();
         if (pointing()) {
           input(value5, true);
@@ -428330,7 +428349,7 @@ ${lines2.slice(-after).join("\n")}`,
     };
   }
 
-  // webview-ui/agent-manager/pr/pr-types.ts
+  // src/webview-shared/pr-types.ts
   var PR_REACTION_CONTENT = [
     "THUMBS_UP",
     "THUMBS_DOWN",
@@ -436566,7 +436585,7 @@ ${ev.text}` : ev.text;
     createEffect(() => $ctx.diffOpen() && $ctx.setDiffMounted(true));
   }
 
-  // webview-ui/src/types/messages/agent-manager.ts
+  // src/webview-shared/agent-manager.ts
   var MAX_MULTI_VERSIONS = 4;
 
   // webview-ui/agent-manager/multi-model-utils.ts
@@ -442177,7 +442196,7 @@ ${ev.text}` : ev.text;
       entries7.set(comment3.threadId, next3);
       return next3;
     };
-    const sync2 = () => {
+    const sync3 = () => {
       if (!options3.active()) return;
       const current3 = /* @__PURE__ */ new Set();
       for (const comment3 of options3.comments() ?? []) {
@@ -442217,7 +442236,7 @@ ${ev.text}` : ev.text;
       }));
     });
     onCleanup(unsubscribe);
-    createEffect(on(() => [options3.key(), options3.active(), options3.comments(), options3.diffs()], () => sync2(), {
+    createEffect(on(() => [options3.key(), options3.active(), options3.comments(), options3.diffs()], () => sync3(), {
       defer: true
     }));
     const card2 = (id40, inline2) => {
