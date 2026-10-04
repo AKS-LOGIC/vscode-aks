@@ -150,13 +150,17 @@
     ],
     "languageModelChatProviders": [
       {
-        "vendor": "devpass",
-        "displayName": "devpass"
+        "vendor": "llmgateway",
+        "displayName": "llmgateway",
+        "managementCommand": "aks-copilot.new.manageModels"
       },
       {
         "vendor": "commandcode",
-        "displayName": "commandcode",
-        "managementCommand": "aks-copilot.new.manageModels"
+        "displayName": "commandcode"
+      },
+      {
+        "vendor": "devpass",
+        "displayName": "devpass"
       }
     ],
     "configurationDefaults": {
