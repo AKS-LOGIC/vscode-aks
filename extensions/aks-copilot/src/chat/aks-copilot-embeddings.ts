@@ -1,0 +1,150 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * Vector embeddings for the fork.
+ *
+ * VS Code ships a proposed `embeddings` API (`lm.registerEmbeddingsProvider`,
+ * `lm.computeEmbeddings`) but nothing in this fork backs it, and the engine
+ * exposes no embed endpoint (`/indexing/search` is 404) - so this registers a
+ * provider against a user-configured OpenAI-compatible `/embeddings` endpoint
+ * and gives the coding model a `semantic_search` tool that uses it.
+ *
+ * The fork's two chat providers (llmgateway/DevPass, commandcode) are text-only
+ * and refuse embeddings, so an embedding-capable endpoint must be configured.
+ */
+
+import * as vscode from "vscode"
+
+const SECTION = "aks-copilot.new"
+export const EMBEDDINGS_MODEL = "aks-copilot/embeddings"
+
+interface embeddings_settings {
+	readonly baseURL?: string
+	readonly model?: string
+	readonly apiKey?: string
+}
+
+function settings(): embeddings_settings {
+	const config = vscode.workspace.getConfiguration(SECTION)
+	return {
+		baseURL: config.get<string>("embeddings.baseURL"),
+		model: config.get<string>("embeddings.model"),
+		apiKey: config.get<string>("embeddings.apiKey"),
+	}
+}
+
+/** Compute embeddings for `texts`, or throw a message the caller can surface. */
+async function embed(texts: readonly string[]): Promise<number[][]> {
+	const { baseURL, model, apiKey } = settings()
+	if (!baseURL || !model) {
+		throw new Error(
+			"Embeddings are not configured. Set aks-copilot.new.embeddings.baseURL and .model (the current chat providers are text-only).",
+		)
+	}
+	const response = await fetch(`${baseURL.replace(/\/+$/, "")}/embeddings`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+		},
+		body: JSON.stringify({ model, input: texts }),
+		signal: AbortSignal.timeout(30_000),
+	})
+	if (!response.ok) {
+		const body = await response.text().catch(() => "")
+		throw new Error(`Embedding endpoint returned HTTP ${response.status}: ${body.slice(0, 200)}`)
+	}
+	const body = (await response.json()) as { data?: Array<{ embedding?: number[] }> }
+	return (body.data ?? []).map((entry) => entry.embedding ?? [])
+}
+
+function cosine(a: readonly number[], b: readonly number[]): number {
+	let dot = 0
+	let na = 0
+	let nb = 0
+	const length = Math.min(a.length, b.length)
+	for (let i = 0; i < length; i++) {
+		dot += a[i] * b[i]
+		na += a[i] * a[i]
+		nb += b[i] * b[i]
+	}
+	return na && nb ? dot / (Math.sqrt(na) * Math.sqrt(nb)) : 0
+}
+
+interface embeddings_api {
+	registerEmbeddingsProvider?(
+		model: string,
+		provider: { provideEmbeddings(input: string[], token: vscode.CancellationToken): vscode.ProviderResult<unknown[]> },
+	): vscode.Disposable
+	registerTool?(name: string, tool: unknown): vscode.Disposable
+}
+
+/**
+ * Register the embeddings provider and the semantic-search tool. Hosts without
+ * the proposed API get a no-op disposable.
+ */
+export function registerAksCopilotEmbeddings(): vscode.Disposable {
+	const api = (vscode as unknown as { lm?: embeddings_api }).lm
+	if (!api?.registerEmbeddingsProvider) {
+		return new vscode.Disposable(() => undefined)
+	}
+
+	const provider = api.registerEmbeddingsProvider(EMBEDDINGS_MODEL, {
+		async provideEmbeddings(input: string[]): Promise<unknown[]> {
+			const vectors = await embed(input)
+			return vectors.map((values) => ({ values }))
+		},
+	})
+
+	const tool = api.registerTool
+		? api.registerTool("aks_copilot_semantic_search", {
+				async invoke(
+					options: { input: { query?: string } },
+					token: vscode.CancellationToken,
+				): Promise<unknown> {
+					const query = options.input?.query
+					if (!query) {
+						return new vscode.LanguageModelToolResult([
+							new vscode.LanguageModelTextPart("A query is required."),
+						])
+					}
+					const matches = await semanticSearch(query, token)
+					return new vscode.LanguageModelToolResult([
+						new vscode.LanguageModelTextPart(matches || "No matching code found."),
+					])
+				},
+			})
+		: undefined
+
+	return tool ? vscode.Disposable.from(provider, tool) : provider
+}
+
+/** Rank workspace files by embedding similarity to `query`, bounded. */
+async function semanticSearch(query: string, token: vscode.CancellationToken): Promise<string> {
+	const files = await vscode.workspace.findFiles("**/*", "**/{node_modules,.git,dist,out,build}/**", 120)
+	const [queryVector] = await embed([query])
+	const scored: Array<{ relative: string; score: number; text: string }> = []
+	for (const file of files) {
+		if (token.isCancellationRequested) break
+		let text: string
+		try {
+			text = new TextDecoder().decode(await vscode.workspace.fs.readFile(file))
+		} catch {
+			continue
+		}
+		if (!text.trim()) continue
+		const excerpt = text.split("\n").slice(0, 80).join("\n")
+		const [vector] = await embed([excerpt])
+		if (vector) {
+			scored.push({ relative: vscode.workspace.asRelativePath(file), score: cosine(queryVector, vector), text: excerpt })
+		}
+	}
+	return scored
+		.sort((a, b) => b.score - a.score)
+		.slice(0, 5)
+		.map((match) => `### ${match.relative} (score ${match.score.toFixed(3)})\n${match.text}`)
+		.join("\n\n")
+}

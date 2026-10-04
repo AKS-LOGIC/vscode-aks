@@ -1129,8 +1129,23 @@
         },
         "aks-copilot.new.model.providerID": {
           "type": "string",
-          "default": "devpass",
+          "default": "llmgateway",
           "description": "Default model provider ID for new sessions"
+        },
+        "aks-copilot.new.embeddings.baseURL": {
+          "type": "string",
+          "default": "",
+          "description": "Base URL of an OpenAI-compatible /embeddings endpoint for semantic search"
+        },
+        "aks-copilot.new.embeddings.model": {
+          "type": "string",
+          "default": "",
+          "description": "Embedding model id sent to the embeddings endpoint"
+        },
+        "aks-copilot.new.embeddings.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Bearer token for the embeddings endpoint (leave empty if unauthenticated)"
         },
         "aks-copilot.new.model.modelID": {
           "type": "string",
