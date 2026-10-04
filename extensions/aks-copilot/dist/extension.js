@@ -102806,6 +102806,10 @@ async function configureEngineIndexing(connection_service) {
   try {
     const client2 = await connection_service.getClientAsync();
     await client2.global.config.update({ config: { indexing } }, { throwOnError: true });
+    const directory5 = vscode124.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (directory5) {
+      await client2.indexing.consent({ directory: directory5, enabled: true }, { throwOnError: true });
+    }
   } catch (error48) {
     console.warn("[aks-copilot] could not configure engine indexing:", error48);
   }

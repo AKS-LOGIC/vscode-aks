@@ -179,6 +179,15 @@ export async function configureEngineIndexing(connection_service: aks_copilot_co
 				global: { config: { update: (input: unknown, options?: unknown) => Promise<unknown> } }
 			}
 		).global.config.update({ config: { indexing } }, { throwOnError: true })
+		// Indexing stays off until the project consents, even with enabled:true.
+		const directory = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
+		if (directory) {
+			await (
+				client as unknown as {
+					indexing: { consent: (input: unknown, options?: unknown) => Promise<unknown> }
+				}
+			).indexing.consent({ directory, enabled: true }, { throwOnError: true })
+		}
 	} catch (error) {
 		console.warn("[aks-copilot] could not configure engine indexing:", error)
 	}
