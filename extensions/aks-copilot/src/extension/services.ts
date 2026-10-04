@@ -17,6 +17,7 @@ import { aks_copilot_register_mode_provider } from "../chat/aks-copilot-mode-pro
 import { aks_copilot_register_customization_provider } from "../chat/aks-copilot-customizations"
 import { aks_copilot_register_model_provider } from "../chat/aks-copilot-model-provider"
 import { registerAksCopilotMcp } from "../chat/aks-copilot-mcp"
+import { VscodeToolsMcpService } from "../services/vscode-tools-mcp/service"
 import { aks_copilot_manage_models } from "../chat/aks-copilot-manage-models"
 import { aks_copilot_login_provider, aks_copilot_manage_credentials } from "../chat/aks-copilot-provider-login"
 import { aks_copilot_inspect_agent_modes } from "../chat/aks-copilot-agent-modes-debug"
@@ -101,6 +102,11 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
 
   // Surface the engine's MCP servers to VS Code's own MCP tooling.
   context.subscriptions.push(registerAksCopilotMcp(connectionService))
+
+  // Give the engine VS Code's tools over an in-process MCP server.
+  const vscodeToolsMcp = new VscodeToolsMcpService(connectionService)
+  context.subscriptions.push(vscodeToolsMcp)
+  void vscodeToolsMcp.start()
   context.subscriptions.push(
     vscode.commands.registerCommand("aks-copilot.new.manageModels", () =>
       aks_copilot_manage_models(context, connectionService),
