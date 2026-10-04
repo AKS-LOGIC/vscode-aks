@@ -1,5 +1,6 @@
 import * as vscode from "vscode"
-import type { TuiAttentionSoundName } from "@aks-copilot/plugin/tui"
+import type { AttentionSoundName } from "./sound-names"
+
 import type { SSEPayload } from "../cli-backend/sdk-sse-adapter"
 import type { aks_copilot_connection_service } from "../cli-backend/connection-service"
 import { playSound, resolveSoundID } from "./sound"
@@ -158,18 +159,18 @@ export class AttentionService implements vscode.Disposable {
     this.notify("error", sessionID)
   }
 
-  private notify(sound: TuiAttentionSoundName, sessionID: string, directory?: string) {
+  private notify(sound: AttentionSoundName, sessionID: string, directory?: string) {
     this.sound(sound)
     this.announce(sound, sessionID, directory)
   }
 
-  private sound(sound: TuiAttentionSoundName) {
+  private sound(sound: AttentionSoundName) {
     const config = vscode.workspace.getConfiguration("aks-copilot.new.attention")
     if (!config.get<boolean>("enabled", false)) return
     void playSound(sound, resolveSoundID(config.get<string>("sound", "default")))
   }
 
-  private announce(sound: TuiAttentionSoundName, sessionID: string, directory?: string) {
+  private announce(sound: AttentionSoundName, sessionID: string, directory?: string) {
     // Hold errors back: `session.error` also fires for transient failures that
     // a retry recovers from, and only the closing root turn proves otherwise.
     if (sound === "error") {
@@ -179,7 +180,7 @@ export class AttentionService implements vscode.Disposable {
     this.deliver(sound, sessionID, directory)
   }
 
-  private deliver(sound: TuiAttentionSoundName, sessionID: string, directory?: string) {
+  private deliver(sound: AttentionSoundName, sessionID: string, directory?: string) {
     const text = this.text(sound)
     if (!text) return
     const initial = this.channels(sessionID)
@@ -213,7 +214,7 @@ export class AttentionService implements vscode.Disposable {
     return { os, vscode: panel }
   }
 
-  private text(sound: TuiAttentionSoundName) {
+  private text(sound: AttentionSoundName) {
     const key =
       sound === "done"
         ? "aks-copilot:attention.done"
@@ -227,7 +228,7 @@ export class AttentionService implements vscode.Disposable {
     return key ? t(key) : undefined
   }
 
-  private message(sound: TuiAttentionSoundName, notice: AttentionNotice, sessionID: string, directory?: string) {
+  private message(sound: AttentionSoundName, notice: AttentionNotice, sessionID: string, directory?: string) {
     const show = t("aks-copilot:attention.show")
     // Same fields as the native toast; a workbench notification is plaintext,
     // so they are joined inline instead of on their own rows.

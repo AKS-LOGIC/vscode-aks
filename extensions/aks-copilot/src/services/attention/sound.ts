@@ -1,6 +1,7 @@
 import * as fs from "fs"
+import type { AttentionSoundName } from "./sound-names"
 import * as path from "path"
-import type { TuiAttentionSoundName } from "@aks-copilot/plugin/tui"
+
 import { exec } from "../../util/process"
 
 export const CustomSoundIDs = [
@@ -55,7 +56,7 @@ export type CustomSoundID = (typeof CustomSoundIDs)[number]
 export type AttentionSoundID = "default" | "system" | CustomSoundID
 
 const ids = new Set<string>(CustomSoundIDs)
-const files: Record<TuiAttentionSoundName, CustomSoundID> = {
+const files: Record<AttentionSoundName, CustomSoundID> = {
   default: "bip-bop-01",
   question: "bip-bop-03",
   permission: "staplebops-06",
@@ -138,7 +139,7 @@ function fileCommands(file: string): Array<{ cmd: string; args: string[]; env?: 
   return []
 }
 
-async function perform(name: TuiAttentionSoundName, selected: AttentionSoundID, dir: string) {
+async function perform(name: AttentionSoundName, selected: AttentionSoundID, dir: string) {
   if (selected === "system") return run(systemCommands())
   const id = selected === "default" ? files[name] : selected
   const file = path.resolve(dir, `${id}.wav`)
@@ -152,7 +153,7 @@ async function perform(name: TuiAttentionSoundName, selected: AttentionSoundID, 
   return ok
 }
 
-export async function playSound(name: TuiAttentionSoundName, selected: AttentionSoundID = "default", dir = root) {
+export async function playSound(name: AttentionSoundName, selected: AttentionSoundID = "default", dir = root) {
   if (queued >= limit) return false
   queued += 1
   const task = chain.catch(() => false).then(() => perform(name, selected, dir))
