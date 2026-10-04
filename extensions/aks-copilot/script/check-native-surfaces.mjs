@@ -209,7 +209,11 @@ for (const surface of SURFACES) {
 			extensionSrc.some((f) => f !== modulePath && readFileSync(f, "utf8").includes(call))
 		if (wired) {
 			migrated = true
-			notes.push(`${surface.id}: native via ${surface.nativeModule} (${surface.nativeRegistration})`)
+			notes.push(
+				surface.partial === true
+					? `${surface.id}: partial (native via ${surface.nativeModule} (${surface.nativeRegistration}); ${files} webview files retained)`
+					: `${surface.id}: native via ${surface.nativeModule} (${surface.nativeRegistration})`,
+			)
 			// A partial surface falls through to the partial branch below.
 		} else {
 			// Distinguish "module absent" from "module present but never wired",
