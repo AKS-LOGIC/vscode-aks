@@ -26,6 +26,7 @@ import { registerSerializers } from "./extension/serializers"
 import { registerCommands } from "./extension/commands"
 import { registerAksCopilotSessions } from "./chat/aks-copilot-sessions"
 import { registerAksCopilotUsageStatus } from "./chat/aks-copilot-usage-status"
+import { registerAksCopilotModelPicker } from "./chat/aks-copilot-model-picker"
 import { english as usageLabels } from "@aks-copilot/gateway/provider-usage"
 
 let agentManager: AgentManagerProvider | undefined
@@ -125,6 +126,9 @@ export async function activate(context: vscode.ExtensionContext) {
       },
     ),
   )
+
+  // Native quick pick for enabling individual models (they default to off).
+  context.subscriptions.push(registerAksCopilotModelPicker(context, connectionService))
 
   // Native plan/quota status, replacing the usage half of the webview profile
   // panel. Reads the same engine endpoint as the webview path so both agree.
