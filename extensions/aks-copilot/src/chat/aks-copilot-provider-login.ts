@@ -7,6 +7,7 @@
  */
 
 import * as vscode from "vscode"
+import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 
 interface auth_prompt {
@@ -125,7 +126,19 @@ export async function aks_copilot_login_provider(
 	}
 	const engine = client as never as auth_client
 	const { data } = await engine.provider.auth({ directory }, { throwOnError: true }).catch(() => ({ data: undefined }))
-	const entries = Object.entries(data ?? {}).filter(([, methods]) => methods.length > 0)
+	// Engine providers first, then extension templates the engine does not know
+	// about (devpass, commandcode). Without these, a template provider is
+	// unreachable from sign-in even though the extension knows its base URL and
+	// key variable — the engine only lists providers it implements itself.
+	const engine_entries = Object.entries(data ?? {}).filter(([, methods]) => methods.length > 0)
+	const engine_ids = new Set(engine_entries.map(([id]) => id))
+	const template_entries: Array<[string, readonly auth_method[]]> = Object.values(PROVIDER_TEMPLATES)
+		.filter((template) => !engine_ids.has(template.id))
+		.map((template) => [
+			template.id,
+			[{ type: "api" as const, label: `${template.name} API key` }] as readonly auth_method[],
+		])
+	const entries = [...engine_entries, ...template_entries]
 	if (!entries.length) {
 		void vscode.window.showInformationMessage("aks-copilot: no providers expose login methods.")
 		return
