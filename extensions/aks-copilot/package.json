@@ -150,9 +150,13 @@
     ],
     "languageModelChatProviders": [
       {
-        "vendor": "llmgateway",
-        "displayName": "DevPass (LLM Gateway)",
+        "vendor": "aks-copilot",
+        "displayName": "aks-copilot",
         "managementCommand": "aks-copilot.new.manageModels"
+      },
+      {
+        "vendor": "llmgateway",
+        "displayName": "DevPass (LLM Gateway)"
       }
     ],
     "configurationDefaults": {
@@ -579,6 +583,11 @@
       {
         "command": "aks-copilot.new.chooseModels",
         "title": "aks-copilot: Choose Models",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.manageCredentials",
+        "title": "aks-copilot: Manage Provider Credentials",
         "category": "aks-copilot"
       }
     ],

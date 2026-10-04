@@ -16,7 +16,7 @@ import {
 import { aks_copilot_register_mode_provider } from "../chat/aks-copilot-mode-provider"
 import { aks_copilot_register_model_provider } from "../chat/aks-copilot-model-provider"
 import { aks_copilot_manage_models } from "../chat/aks-copilot-manage-models"
-import { aks_copilot_login_provider } from "../chat/aks-copilot-provider-login"
+import { aks_copilot_login_provider, aks_copilot_manage_credentials } from "../chat/aks-copilot-provider-login"
 import { aks_copilot_inspect_agent_modes } from "../chat/aks-copilot-agent-modes-debug"
 import {
   integratedBrowserUseSystemChrome,
@@ -100,6 +100,11 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.commands.registerCommand("aks-copilot.new.loginProvider", () =>
       aks_copilot_login_provider(context, connectionService),
+    ),
+  )
+  context.subscriptions.push(
+    vscode.commands.registerCommand("aks-copilot.new.manageCredentials", () =>
+      aks_copilot_manage_credentials(context, connectionService),
     ),
   )
   context.subscriptions.push(

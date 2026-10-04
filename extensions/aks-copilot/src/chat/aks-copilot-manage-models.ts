@@ -29,7 +29,7 @@ interface provider_choice extends vscode.QuickPickItem {
 	readonly id: string
 }
 
-type hub_action = "providers" | "login" | "models" | "list"
+type hub_action = "providers" | "login" | "credentials" | "models" | "list"
 
 function workspace_directory(): string {
 	return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
@@ -112,6 +112,11 @@ export async function aks_copilot_manage_models(
 				detail: "Enter an API key or complete OAuth for a provider",
 			},
 			{
+				action: "credentials",
+				label: "$(key) Manage Provider Credentials",
+				detail: "Replace an API key or sign out of a provider",
+			},
+			{
 				action: "models",
 				label: "$(checklist) Choose Models",
 				detail: "Pick which models of an enabled provider are exposed (all off by default)",
@@ -133,6 +138,9 @@ export async function aks_copilot_manage_models(
 			return
 		case "login":
 			await aks_copilot_login_provider(context, connection_service)
+			return
+		case "credentials":
+			await vscode.commands.executeCommand("aks-copilot.new.manageCredentials")
 			return
 		case "models":
 			await vscode.commands.executeCommand("aks-copilot.new.chooseModels")

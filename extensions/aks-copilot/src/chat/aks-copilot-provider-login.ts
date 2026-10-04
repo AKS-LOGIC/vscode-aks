@@ -30,19 +30,20 @@ interface auth_method {
 
 interface auth_client {
 	readonly provider: {
-		auth(input: unknown, options: unknown): Promise<{ data?: Record<string, readonly auth_method[]> }>
+		auth(input: unknown, options?: unknown): Promise<{ data?: Record<string, readonly auth_method[]> }>
 		readonly oauth: {
-			authorize(input: unknown, options: unknown): Promise<{ data?: { url?: string; method?: string } }>
-			callback(input: unknown, options: unknown): Promise<{ data?: unknown }>
+			authorize(input: unknown, options?: unknown): Promise<{ data?: { url?: string; method?: string } }>
+			callback(input: unknown, options?: unknown): Promise<{ data?: unknown }>
 		}
 	}
 	readonly auth: {
-		set(input: unknown, options: unknown): Promise<{ error?: unknown }>
+		set(input: unknown, options?: unknown): Promise<{ error?: unknown }>
+		remove(input: unknown, options?: unknown): Promise<{ error?: unknown }>
 	}
 	readonly global: {
 		readonly config: {
-			get(options: unknown): Promise<{ data?: { disabled_providers?: string[] } }>
-			update(input: unknown, options: unknown): Promise<{ data?: unknown; error?: unknown }>
+			get(options?: unknown): Promise<{ data?: { disabled_providers?: string[] } }>
+			update(input: unknown, options?: unknown): Promise<{ data?: unknown; error?: unknown }>
 		}
 	}
 }
@@ -161,6 +162,78 @@ async function login_oauth(client: auth_client, providerID: string, method: auth
 		await client.provider.oauth.callback({ providerID, method: method_id, code })
 	}
 	return true
+}
+
+
+/**
+ * Change or clear a stored provider credential.
+ *
+ * Before this, the only way to replace a key was to re-run sign-in and know that
+ * auth.set overwrites - there was no dedicated affordance, and no sign-out at
+ * all. Both are offered here per provider.
+ */
+export async function aks_copilot_manage_credentials(
+	context: vscode.ExtensionContext,
+	connection_service: aks_copilot_connection_service,
+): Promise<void> {
+	const directory = workspace_directory()
+	let client: Awaited<ReturnType<aks_copilot_connection_service["getClientAsync"]>>
+	try {
+		client = await connection_service.getClientAsync(directory)
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		void vscode.window.showErrorMessage(`aks-copilot could not reach its engine: ${message}`)
+		return
+	}
+	const engine = client as never as auth_client
+	const { data } = await engine.provider.auth({ directory }, { throwOnError: true }).catch(() => ({ data: undefined }))
+	const ids = Object.keys(data ?? {})
+	if (!ids.length) {
+		void vscode.window.showInformationMessage("aks-copilot: no providers expose login methods.")
+		return
+	}
+
+	const provider = await vscode.window.showQuickPick(ids, {
+		title: "aks-copilot: manage provider credentials",
+		placeHolder: "Select a provider",
+	})
+	if (!provider) return
+
+	const action = await vscode.window.showQuickPick(
+		[
+			{ label: "$(key) Replace API key", action: "replace" as const },
+			{ label: "$(sign-out) Sign out", action: "signout" as const },
+		],
+		{ title: `Credentials for ${provider}` },
+	)
+	if (!action) return
+
+	if (action.action === "replace") {
+		const key = await vscode.window.showInputBox({
+			title: `API key for ${provider}`,
+			password: true,
+			ignoreFocusOut: true,
+		})
+		if (!key) return
+		const { error } = await engine.auth.set({ providerID: provider, auth: { type: "api", key } })
+		if (error) {
+			void vscode.window.showErrorMessage(`aks-copilot: could not save the key: ${String(error)}`)
+			return
+		}
+		void vscode.window.showInformationMessage(`aks-copilot: API key replaced for ${provider}.`)
+		return
+	}
+
+	const { error } = await engine.auth.remove({ providerID: provider })
+	if (error) {
+		void vscode.window.showErrorMessage(`aks-copilot: could not sign out: ${String(error)}`)
+		return
+	}
+	// Signing out must also drop it from the enabled set, or it stays listed
+	// with no usable credential.
+	const enabled = aks_copilot_enabled_providers(context).filter((id) => id !== provider)
+	await aks_copilot_set_enabled_providers(context, enabled)
+	void vscode.window.showInformationMessage(`aks-copilot: signed out of ${provider}.`)
 }
 
 export async function aks_copilot_login_provider(
