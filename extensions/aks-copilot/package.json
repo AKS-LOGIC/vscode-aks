@@ -160,6 +160,14 @@
       {
         "vendor": "llmgateway",
         "displayName": "DevPass (LLM Gateway)"
+      },
+      {
+        "vendor": "devpass",
+        "displayName": "DevPass"
+      },
+      {
+        "vendor": "commandcode",
+        "displayName": "Command Code"
       }
     ],
     "configurationDefaults": {

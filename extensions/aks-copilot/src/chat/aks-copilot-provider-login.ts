@@ -11,6 +11,8 @@ import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_set_enabled_providers,
+	aks_copilot_set_provider_authenticated,
+	aks_copilot_clear_provider_authenticated,
 } from "./aks-copilot-provider-settings"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 
@@ -239,6 +241,7 @@ export async function aks_copilot_manage_credentials(
 	// with no usable credential.
 	const enabled = aks_copilot_enabled_providers(context).filter((id) => id !== provider)
 	await aks_copilot_set_enabled_providers(context, enabled)
+	await aks_copilot_clear_provider_authenticated(context, provider)
 	void vscode.window.showInformationMessage(`aks-copilot: signed out of ${provider}.`)
 }
 
@@ -307,6 +310,10 @@ export async function aks_copilot_login_provider(
 			// engine never instantiates, and without enabling it the provider is
 			// filtered out of everything the extension renders.
 			await register_template_provider(engine, provider_pick.id, api_key)
+			// The extension owns authentication for custom providers: the engine
+			// neither lists nor connects them, so record the sign-in here - the
+			// only point at which the key is in hand.
+			await aks_copilot_set_provider_authenticated(context, provider_pick.id, api_key)
 			// Signing in must also ENABLE the provider. Otherwise the credential is
 			// stored but the provider is filtered out of the model list, so its
 			// models never appear and the user sees nothing after a successful

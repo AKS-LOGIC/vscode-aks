@@ -16,6 +16,7 @@ import { fetchOpenAIModels } from "../shared/fetch-models"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_enabled_models,
+	aks_copilot_authenticated_providers,
 	aks_copilot_filter_providers,
 	aks_copilot_onDidChangeEnabledProviders,
 } from "./aks-copilot-provider-settings"
@@ -46,6 +47,28 @@ async function engine_connected(
 			.list({ directory }, { throwOnError: true })
 			.catch(() => ({ data: undefined }))
 		return new Set(response.data?.connected ?? [])
+	} catch {
+		return new Set()
+	}
+}
+
+/**
+ * Provider ids the engine config defines.
+ *
+ * The extension writes one at sign-in (register_template_provider), so a config
+ * entry for a custom provider is evidence of a prior sign-in even when this
+ * session's own authentication record is empty.
+ */
+async function configured_providers(
+	connection_service: aks_copilot_connection_service,
+	directory: string,
+): Promise<ReadonlySet<string>> {
+	try {
+		const client = await connection_service.getClientAsync(directory)
+		const cfg = await (client as unknown as {
+			global: { config: { get: (o: unknown) => Promise<{ data?: { provider?: Record<string, unknown> } }> } }
+		}).global.config.get({})
+		return new Set(Object.keys(cfg.data?.provider ?? {}))
 	} catch {
 		return new Set()
 	}
@@ -199,17 +222,27 @@ export function aks_copilot_register_model_provider(
 			}))
 		const all = [...engine, ...templated]
 		const enabled = aks_copilot_enabled_providers(context)
-		const connected = await engine_connected(connection_service, directory)
+		const engineConnected = await engine_connected(connection_service, directory)
+		const configured = await configured_providers(connection_service, directory)
+		// Custom providers (devpass, commandcode) are the extension's own: the
+		// engine neither lists nor connects them, so their sign-in is recorded by
+		// the extension - and a config entry written at an earlier sign-in counts
+		// too. This is what makes them first-class instead of engine-dependent.
+		const authed = new Set<string>([
+			...engineConnected,
+			...configured,
+			...aks_copilot_authenticated_providers(context),
+		])
 		log.appendLine(
 			`[models] engine=${engine.length} templated=${templated.length} ` +
-				`enabled=${JSON.stringify(enabled)} connected=${JSON.stringify([...connected])} ` +
-				`declared=${JSON.stringify([...declared_vendors])}`,
+				`enabled=${JSON.stringify(enabled)} connected=${JSON.stringify([...engineConnected])} ` +
+				`authenticated=${JSON.stringify([...authed])} declared=${JSON.stringify([...declared_vendors])}`,
 		)
 		for (const p of aks_copilot_filter_providers(all, enabled)) {
 			// Not authenticated: do not expose it. An unauthenticated provider
 			// would list models the user cannot actually call.
-			if (!connected.has(p.id)) {
-				log.appendLine(`[models] skip "${p.id}": not connected`)
+			if (!authed.has(p.id)) {
+				log.appendLine(`[models] skip "${p.id}": not authenticated`)
 				continue
 			}
 			if (!declared_vendors.has(p.id)) {

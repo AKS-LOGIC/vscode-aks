@@ -14,6 +14,8 @@ import * as vscode from "vscode"
 
 const KEY = "aks-copilot.enabledProviders"
 const MODELS_KEY = "aks-copilot.enabledModels"
+const AUTHENTICATED_KEY = "aks-copilot.authenticatedProviders"
+const SECRET_PREFIX = "aks-copilot.providerKey."
 
 /**
  * Settings section backing the native Settings UI entries. Enablement is stored
@@ -52,6 +54,43 @@ export function aks_copilot_enabled_models(context: vscode.ExtensionContext): En
 
 const onDidChange = new vscode.EventEmitter<void>()
 export const aks_copilot_onDidChangeEnabledProviders = onDidChange.event
+
+/**
+ * Provider ids the extension itself authenticated.
+ *
+ * A custom provider (devpass, commandcode) is defined by the extension, not the
+ * engine - it is just a base URL and a key - so the engine never reports it as
+ * connected and cannot be the source of truth for it. The extension records the
+ * sign-in itself, at the moment it holds the key, and the model provider treats
+ * that exactly like the engine's connected set.
+ */
+export function aks_copilot_authenticated_providers(context: vscode.ExtensionContext): readonly string[] {
+	return context.globalState.get<string[]>(AUTHENTICATED_KEY) ?? []
+}
+
+/** Record a successful sign-in; stores the key when one was supplied. */
+export async function aks_copilot_set_provider_authenticated(
+	context: vscode.ExtensionContext,
+	id: string,
+	key?: string,
+): Promise<void> {
+	if (key) {
+		await context.secrets.store(SECRET_PREFIX + id, key)
+	}
+	const current = new Set(context.globalState.get<string[]>(AUTHENTICATED_KEY) ?? [])
+	current.add(id)
+	await context.globalState.update(AUTHENTICATED_KEY, [...current])
+}
+
+/** Forget a sign-out: drops both the marker and any stored key. */
+export async function aks_copilot_clear_provider_authenticated(
+	context: vscode.ExtensionContext,
+	id: string,
+): Promise<void> {
+	await context.secrets.delete(SECRET_PREFIX + id)
+	const current = (context.globalState.get<string[]>(AUTHENTICATED_KEY) ?? []).filter((entry) => entry !== id)
+	await context.globalState.update(AUTHENTICATED_KEY, current)
+}
 
 export async function aks_copilot_set_enabled_providers(
 	context: vscode.ExtensionContext,
