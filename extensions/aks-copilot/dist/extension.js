@@ -102662,7 +102662,12 @@ var VscodeToolsMcpService = class {
     return (vscode123.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
   }
   async sync() {
-    const client2 = this.connection_service.getClient();
+    let client2;
+    try {
+      client2 = this.connection_service.getClient();
+    } catch {
+      return;
+    }
     if (!client2 || !this.server) return;
     for (const directory5 of this.directories()) {
       if (this.registered.has(directory5)) continue;

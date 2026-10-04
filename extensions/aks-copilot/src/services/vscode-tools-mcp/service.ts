@@ -39,7 +39,13 @@ export class VscodeToolsMcpService implements vscode.Disposable {
 	}
 
 	private async sync(): Promise<void> {
-		const client = this.connection_service.getClient()
+		let client: ReturnType<aks_copilot_connection_service["getClient"]> | undefined
+		try {
+			client = this.connection_service.getClient()
+		} catch {
+			// Not connected yet; the state-change listener will retry.
+			return
+		}
 		if (!client || !this.server) return
 		for (const directory of this.directories()) {
 			if (this.registered.has(directory)) continue
