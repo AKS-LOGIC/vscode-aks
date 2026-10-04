@@ -1,6 +1,5 @@
 import { aks_copilot_provider_start_stats_polling } from "./provider-start-stats-polling"
 import * as vscode from "vscode"
-import { buildWebviewHtml, isCursorHost } from "../utils"
 import { pushTelemetryState } from "../services/telemetry"
 import { seedSessionStatuses, seedSessionWakeups } from "../session-status"
 import { retry } from "../services/cli-backend/retry"
@@ -148,31 +147,6 @@ export class aks_copilot_provider_seed_session_status_map extends aks_copilot_pr
       void this.seedSessionStatusMap()
       void this.seedSessionWakeups()
     }
-  }
-
-
-  protected _getHtmlForWebview(webview: vscode.Webview, sidebar = false): string {
-    return buildWebviewHtml(webview, {
-      // The rail follows the physical workbench edge. RTL text direction must not move it between chat and code.
-      sidebar: sidebar
-        ? vscode.workspace.getConfiguration("workbench").get("sideBar.location") === "right"
-          ? "right"
-          : "left"
-        : undefined,
-      scriptUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", "webview.js")),
-      styleUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", "webview.css")),
-      iconsBaseUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "assets", "icons")),
-      workerUri: webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", "shiki-worker.js")),
-      title: "aks-copilot",
-      port: this.connectionService.getServerInfo()?.port,
-      extraStyles: `.container { height: 100vh; }`,
-      // Dedicated single-purpose panels (Settings, Profile, Sub-Agent Viewer)
-      // never show the bar. Sidebar and "Open in Tab" only need it in Cursor —
-      // VS Code's native toolbar (restored in package.json) works everywhere.
-      topBar: this.opts.hideTopBar !== true && isCursorHost(),
-      topBarSurface: this.opts.topBarSurface === "tab" ? "tab_title" : "sidebar_title",
-      agentManagerSettings: this.opts.agentManagerSettings !== undefined,
-    })
   }
 
 

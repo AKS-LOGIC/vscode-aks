@@ -36453,112 +36453,7 @@ var aks_copilot_provider_start_stats_polling = class extends aks_copilot_provide
 };
 
 // src/aks-copilot-provider/provider-seed-session-status-map.ts
-var vscode14 = __toESM(require("vscode"));
-
-// src/utils.ts
-var crypto2 = __toESM(require("crypto"));
-var vscode12 = __toESM(require("vscode"));
-
-// src/webview-html-utils.ts
-function buildConnectSrc(port) {
-  if (port) {
-    return `http://127.0.0.1:${port} http://localhost:${port} ws://127.0.0.1:${port} ws://localhost:${port}`;
-  }
-  return "http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*";
-}
-function joinCspDirectives(directives) {
-  return directives.join("; ");
-}
-function buildCspString(cspSource, nonce, port, frame) {
-  const connectSrc = buildConnectSrc(port);
-  const directives = [
-    "default-src 'none'",
-    `style-src 'unsafe-inline' ${cspSource}`,
-    `script-src 'nonce-${nonce}' 'wasm-unsafe-eval'`,
-    // Allow the bundled Shiki highlighting worker (loaded as a webview resource).
-    `worker-src ${cspSource}`,
-    `font-src ${cspSource}`,
-    `connect-src ${cspSource} ${connectSrc}`,
-    `img-src ${cspSource} data: https:`,
-    ...frame ? [`frame-src ${frame}`] : []
-  ];
-  return joinCspDirectives(directives);
-}
-
-// src/utils.ts
-function getNonce() {
-  return crypto2.randomBytes(16).toString("hex");
-}
-var SIZES = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
-function clamp(size) {
-  if (!Number.isFinite(size)) return 13;
-  return Math.min(24, Math.max(10, Math.round(size)));
-}
-function getWebviewFontSize() {
-  const raw2 = vscode12.workspace.getConfiguration("aks-copilot.new").get("fontSize", 13);
-  return clamp(raw2);
-}
-function isCursorHost() {
-  return vscode12.env.appName.toLowerCase().includes("cursor");
-}
-function fontStyle() {
-  const base4 = getWebviewFontSize();
-  const vars = SIZES.map((size) => `--aks-copilot-font-size-${size}: ${base4 * size / 13}px;`).join("\n      ");
-  return `:root {
-      ${vars}
-      --aks-copilot-font-scale: ${base4 / 13};
-      --font-size-x-small: var(--aks-copilot-font-size-10);
-      --font-size-small: var(--aks-copilot-font-size-11);
-      --font-size-base: var(--aks-copilot-font-size-13);
-      --font-size-large: var(--aks-copilot-font-size-16);
-    }`;
-}
-function buildWebviewHtml(webview, opts) {
-  const nonce = getNonce();
-  const csp = buildCspString(webview.cspSource, nonce, opts.port, opts.frameSrc);
-  const markdownWorkerUri = opts.workerUri.toString().replace(/shiki-worker\.js$/, "markdown-shiki-worker.js");
-  return `<!DOCTYPE html>
-<html lang="en" data-theme="aks-copilot-vscode" data-sidebar="${opts.sidebar ?? ""}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="${csp}">
-  <link rel="stylesheet" href="${opts.styleUri}">
-  <title>${opts.title}</title>
-  <style>
-    ${fontStyle()}
-    html {
-      scrollbar-color: auto;
-
-      ::-webkit-scrollbar-thumb {
-        border: 3px solid transparent !important;
-        background-clip: padding-box !important;
-      }
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      overflow: hidden;
-    }
-    body {
-      background-color: var(--vscode-sideBar-background, var(--vscode-editor-background));
-      color: var(--vscode-foreground);
-      font-family: var(--vscode-font-family);
-    }
-    #root {
-      height: 100%;
-    }${opts.extraStyles ? `
-    ${opts.extraStyles}` : ""}
-  </style>
-</head>
-<body>
-  <div id="root"></div>
-  <script nonce="${nonce}">window.ICONS_BASE_URI = "${opts.iconsBaseUri}"; window.KILO_SHIKI_WORKER_URI = "${opts.workerUri}"; window.KILO_MARKDOWN_SHIKI_WORKER_URI = "${markdownWorkerUri}"; window.KILO_TOP_BAR = ${opts.topBar !== false}; window.KILO_TOP_BAR_SURFACE = "${opts.topBarSurface ?? "sidebar_title"}"; window.KILO_AGENT_MANAGER_SETTINGS = ${opts.agentManagerSettings === true}; window.KILO_BROWSER_AUTOMATION = ${opts.browserAutomation === true}; window.KILO_AGENT_MANAGER_INTRO_DISMISSED = ${opts.introDismissed === true};</script>
-  <script nonce="${nonce}" src="${opts.scriptUri}"></script>
-</body>
-</html>`;
-}
+var vscode13 = __toESM(require("vscode"));
 
 // src/session-status.ts
 async function seedSessionStatuses(client2, dir2, map2, post, reconcile = true, accept2) {
@@ -36611,9 +36506,9 @@ async function seedSessionWakeups(client2, dirs, post, accept2) {
 }
 
 // src/aks-copilot-provider/indexing-settings.ts
-var vscode13 = __toESM(require("vscode"));
+var vscode12 = __toESM(require("vscode"));
 function buildIndexingSettingsMessage(consent = false, projects = [], projectId) {
-  const config3 = vscode13.workspace.getConfiguration("aks-copilot.new.indexing");
+  const config3 = vscode12.workspace.getConfiguration("aks-copilot.new.indexing");
   return {
     type: "indexingSettingsLoaded",
     settings: {
@@ -36625,7 +36520,7 @@ function buildIndexingSettingsMessage(consent = false, projects = [], projectId)
   };
 }
 function watchIndexingConfig(post) {
-  return vscode13.workspace.onDidChangeConfiguration((event) => {
+  return vscode12.workspace.onDidChangeConfiguration((event) => {
     if (event.affectsConfiguration("aks-copilot.new.indexing")) {
       post();
     }
@@ -36716,12 +36611,12 @@ var aks_copilot_provider_seed_session_status_map = class extends aks_copilot_pro
     this.postConnectionState();
     pushTelemetryState((m3) => this.postMessage(m3));
     if (serverInfo) {
-      const langConfig = vscode14.workspace.getConfiguration("aks-copilot.new");
+      const langConfig = vscode13.workspace.getConfiguration("aks-copilot.new");
       this.postMessage({
         type: "ready",
         serverInfo,
         extensionVersion: this.extensionVersion,
-        vscodeLanguage: vscode14.env.language,
+        vscodeLanguage: vscode13.env.language,
         languageOverride: langConfig.get("language"),
         workspaceDirectory: this.getProjectDirectory(this.currentSession?.id)
       });
@@ -36744,31 +36639,12 @@ var aks_copilot_provider_seed_session_status_map = class extends aks_copilot_pro
       void this.seedSessionWakeups();
     }
   }
-  _getHtmlForWebview(webview, sidebar = false) {
-    return buildWebviewHtml(webview, {
-      // The rail follows the physical workbench edge. RTL text direction must not move it between chat and code.
-      sidebar: sidebar ? vscode14.workspace.getConfiguration("workbench").get("sideBar.location") === "right" ? "right" : "left" : void 0,
-      scriptUri: webview.asWebviewUri(vscode14.Uri.joinPath(this.extensionUri, "dist", "webview.js")),
-      styleUri: webview.asWebviewUri(vscode14.Uri.joinPath(this.extensionUri, "dist", "webview.css")),
-      iconsBaseUri: webview.asWebviewUri(vscode14.Uri.joinPath(this.extensionUri, "assets", "icons")),
-      workerUri: webview.asWebviewUri(vscode14.Uri.joinPath(this.extensionUri, "dist", "shiki-worker.js")),
-      title: "aks-copilot",
-      port: this.connectionService.getServerInfo()?.port,
-      extraStyles: `.container { height: 100vh; }`,
-      // Dedicated single-purpose panels (Settings, Profile, Sub-Agent Viewer)
-      // never show the bar. Sidebar and "Open in Tab" only need it in Cursor —
-      // VS Code's native toolbar (restored in package.json) works everywhere.
-      topBar: this.opts.hideTopBar !== true && isCursorHost(),
-      topBarSurface: this.opts.topBarSurface === "tab" ? "tab_title" : "sidebar_title",
-      agentManagerSettings: this.opts.agentManagerSettings !== void 0
-    });
-  }
   setFocusTarget(target5) {
     const contexts = this.opts.focusTargetContext;
     if (!contexts) return;
-    void vscode14.commands.executeCommand("setContext", contexts.prompt, target5 === "prompt");
-    void vscode14.commands.executeCommand("setContext", contexts.mainTerminal, target5 === "mainTerminal");
-    void vscode14.commands.executeCommand("setContext", contexts.sideTerminal, target5 === "sideTerminal");
+    void vscode13.commands.executeCommand("setContext", contexts.prompt, target5 === "prompt");
+    void vscode13.commands.executeCommand("setContext", contexts.mainTerminal, target5 === "mainTerminal");
+    void vscode13.commands.executeCommand("setContext", contexts.sideTerminal, target5 === "sideTerminal");
   }
   async sendIndexingSettings(projectId) {
     if (!this.extensionContext) {
@@ -36811,11 +36687,11 @@ var aks_copilot_provider_seed_session_status_map = class extends aks_copilot_pro
 };
 
 // src/aks-copilot-provider/provider-send-browser-settings.ts
-var vscode16 = __toESM(require("vscode"));
+var vscode15 = __toESM(require("vscode"));
 
 // src/aks-copilot-provider/export-transcript.ts
 var path10 = __toESM(require("path"));
-var vscode15 = __toESM(require("vscode"));
+var vscode14 = __toESM(require("vscode"));
 
 // src/aks-copilot-provider/message-page.ts
 var MESSAGE_PAGE_LIMIT = 80;
@@ -36870,13 +36746,13 @@ async function exportTranscript(client2, input) {
     fetchMessagePage(client2, { sessionID: input.sessionID, workspaceDir: input.dir, limit: 0 })
   ]);
   const text7 = formatTranscript(session, page2.items);
-  const uri = await vscode15.window.showSaveDialog({
-    defaultUri: vscode15.Uri.file(path10.join(input.dir, `session-${session.id.slice(0, 8)}.md`)),
+  const uri = await vscode14.window.showSaveDialog({
+    defaultUri: vscode14.Uri.file(path10.join(input.dir, `session-${session.id.slice(0, 8)}.md`)),
     filters: { Markdown: ["md", "markdown"] },
     saveLabel: "Export"
   });
   if (!uri) return false;
-  await vscode15.workspace.fs.writeFile(uri, Buffer.from(text7, "utf8"));
+  await vscode14.workspace.fs.writeFile(uri, Buffer.from(text7, "utf8"));
   return true;
 }
 function formatTranscript(session, items) {
@@ -37390,8 +37266,8 @@ async function fetchAndSendPendingSuggestions(ctx) {
 // src/aks-copilot-provider/provider-send-browser-settings.ts
 var aks_copilot_provider_send_browser_settings = class extends aks_copilot_provider_seed_session_status_map {
   sendBrowserSettings() {
-    const config3 = vscode16.workspace.getConfiguration("aks-copilot.new.browserAutomation");
-    const root2 = vscode16.workspace.getConfiguration("aks-copilot.new");
+    const config3 = vscode15.workspace.getConfiguration("aks-copilot.new.browserAutomation");
+    const root2 = vscode15.workspace.getConfiguration("aks-copilot.new");
     this.postMessage({
       type: "browserSettingsLoaded",
       settings: {
@@ -37418,7 +37294,7 @@ var aks_copilot_provider_send_browser_settings = class extends aks_copilot_provi
         sessionID,
         dir: this.getWorkspaceDirectory(sessionID)
       });
-      if (saved) void vscode16.window.showInformationMessage("Session transcript exported as Markdown.");
+      if (saved) void vscode15.window.showInformationMessage("Session transcript exported as Markdown.");
     } catch (error47) {
       console.error("[aks-copilot New] aks_copilot_provider: Failed to export session transcript:", error47);
       this.postMessage({
@@ -37580,10 +37456,10 @@ var aks_copilot_provider_send_browser_settings = class extends aks_copilot_provi
 };
 
 // src/aks-copilot-provider/provider-flush-pending-review-comments.ts
-var vscode21 = __toESM(require("vscode"));
+var vscode20 = __toESM(require("vscode"));
 
 // src/aks-copilot-provider/editor-actions.ts
-var vscode19 = __toESM(require("vscode"));
+var vscode18 = __toESM(require("vscode"));
 
 // src/image-preview.ts
 var path11 = __toESM(require("path"));
@@ -37671,7 +37547,7 @@ function escapeGlob(name3) {
 // src/aks-copilot-provider/file-links.ts
 var import_promises = require("node:fs/promises");
 var path13 = __toESM(require("node:path"));
-var vscode17 = __toESM(require("vscode"));
+var vscode16 = __toESM(require("vscode"));
 var CONCURRENCY = 8;
 function mapLimit(items, limit6, fn) {
   const results = new Array(items.length);
@@ -37691,8 +37567,8 @@ function validateFiles(root2, paths2) {
         return Promise.resolve((0, import_promises.realpath)(path13.resolve(root2, p2))).then(
           (real) => {
             if (!contains(realRoot, real)) return null;
-            return Promise.resolve(vscode17.workspace.fs.stat(vscode17.Uri.file(real))).then(
-              (s) => s.type & vscode17.FileType.File ? p2 : null,
+            return Promise.resolve(vscode16.workspace.fs.stat(vscode16.Uri.file(real))).then(
+              (s) => s.type & vscode16.FileType.File ? p2 : null,
               () => null
             );
           },
@@ -37706,11 +37582,11 @@ function validateFiles(root2, paths2) {
 }
 
 // src/chat/aks-copilot-native-diff.ts
-var vscode18 = __toESM(require("vscode"));
+var vscode17 = __toESM(require("vscode"));
 var SCHEME = "aks-copilot-diff";
 var DiffContentProvider = class {
   contents = /* @__PURE__ */ new Map();
-  changed = new vscode18.EventEmitter();
+  changed = new vscode17.EventEmitter();
   onDidChange = this.changed.event;
   set(uri, content2) {
     this.contents.set(uri.toString(), content2);
@@ -37776,20 +37652,20 @@ function applyUnifiedPatch(original, patch4) {
   return result2.join("\n");
 }
 async function showPatchText(file4, patch4, title) {
-  const doc = await vscode18.workspace.openTextDocument({ content: patch4, language: "diff" });
-  await vscode18.window.showTextDocument(doc, { preview: true });
+  const doc = await vscode17.workspace.openTextDocument({ content: patch4, language: "diff" });
+  await vscode17.window.showTextDocument(doc, { preview: true });
   void file4;
   void title;
 }
 function createNativeDiff() {
   const provider = new DiffContentProvider();
-  const registration = vscode18.workspace.registerTextDocumentContentProvider(SCHEME, provider);
+  const registration = vscode17.workspace.registerTextDocumentContentProvider(SCHEME, provider);
   const surface = {
     async open(file4, patch4, title) {
-      const resource2 = file4.startsWith("file:") ? vscode18.Uri.parse(file4) : vscode18.Uri.file(file4);
+      const resource2 = file4.startsWith("file:") ? vscode17.Uri.parse(file4) : vscode17.Uri.file(file4);
       let original;
       try {
-        const bytes2 = await vscode18.workspace.fs.readFile(resource2);
+        const bytes2 = await vscode17.workspace.fs.readFile(resource2);
         original = new TextDecoder().decode(bytes2);
       } catch {
         return false;
@@ -37798,13 +37674,13 @@ function createNativeDiff() {
       if (patched === void 0) {
         return false;
       }
-      const after = vscode18.Uri.from({
+      const after = vscode17.Uri.from({
         scheme: SCHEME,
         path: resource2.path,
         query: String(Date.now())
       });
       provider.set(after, patched);
-      await vscode18.commands.executeCommand("vscode.diff", resource2, after, title);
+      await vscode17.commands.executeCommand("vscode.diff", resource2, after, title);
       return true;
     },
     async openFiles(files3, title) {
@@ -37835,7 +37711,7 @@ function isMarkdownFile(file4) {
 }
 function openExternal(url3) {
   if (typeof url3 !== "string") return;
-  void vscode19.env.openExternal(vscode19.Uri.parse(url3));
+  void vscode18.env.openExternal(vscode18.Uri.parse(url3));
 }
 var nativeDiff;
 function openDiffVirtual(diff, initialDiffStyle) {
@@ -37857,14 +37733,14 @@ function previewImage(dir2, dataUrl, filename) {
   if (!dir2) return;
   const img = parseImage(dataUrl, filename);
   if (!img) return;
-  const root2 = vscode19.Uri.joinPath(dir2, getPreviewDir());
-  const uri = vscode19.Uri.joinPath(dir2, buildPreviewPath(img.name, Date.now()));
-  const clean3 = () => vscode19.workspace.fs.readDirectory(root2).then(
+  const root2 = vscode18.Uri.joinPath(dir2, getPreviewDir());
+  const uri = vscode18.Uri.joinPath(dir2, buildPreviewPath(img.name, Date.now()));
+  const clean3 = () => vscode18.workspace.fs.readDirectory(root2).then(
     (items) => {
       const stale = trimEntries(items.map(([name3]) => ({ path: name3 })));
       return Promise.all(
         stale.map(
-          (name3) => Promise.resolve(vscode19.workspace.fs.delete(vscode19.Uri.joinPath(root2, name3), { recursive: true })).then(
+          (name3) => Promise.resolve(vscode18.workspace.fs.delete(vscode18.Uri.joinPath(root2, name3), { recursive: true })).then(
             void 0,
             (err2) => {
               console.warn("[aks-copilot New] aks_copilot_provider: Failed to delete stale preview:", err2);
@@ -37875,8 +37751,8 @@ function previewImage(dir2, dataUrl, filename) {
     },
     () => []
   );
-  const open3 = () => vscode19.commands.executeCommand(...getPreviewCommand(uri)).then(void 0, () => vscode19.commands.executeCommand("vscode.open", uri));
-  void vscode19.workspace.fs.createDirectory(root2).then(() => vscode19.workspace.fs.writeFile(uri, img.data)).then(() => clean3()).then(open3, (err2) => console.error("[aks-copilot New] aks_copilot_provider: Failed to preview image:", err2));
+  const open3 = () => vscode18.commands.executeCommand(...getPreviewCommand(uri)).then(void 0, () => vscode18.commands.executeCommand("vscode.open", uri));
+  void vscode18.workspace.fs.createDirectory(root2).then(() => vscode18.workspace.fs.writeFile(uri, img.data)).then(() => clean3()).then(open3, (err2) => console.error("[aks-copilot New] aks_copilot_provider: Failed to preview image:", err2));
 }
 function handleEditorAction(message6, opts) {
   if (message6.type === "openPRComment") {
@@ -37921,37 +37797,37 @@ function handleEditorAction(message6, opts) {
   return false;
 }
 function openContent(content2, language) {
-  vscode19.workspace.openTextDocument({ content: content2, language: language || "log" }).then(
-    (doc) => vscode19.window.showTextDocument(doc, { preview: true }),
+  vscode18.workspace.openTextDocument({ content: content2, language: language || "log" }).then(
+    (doc) => vscode18.window.showTextDocument(doc, { preview: true }),
     (err2) => console.error("[aks-copilot New] aks_copilot_provider: Failed to open content:", err2)
   );
 }
 function show2(uri, line, column) {
-  vscode19.workspace.openTextDocument(uri).then(
+  vscode18.workspace.openTextDocument(uri).then(
     (doc) => {
       const options2 = { preview: true };
       if (line !== void 0 && line > 0) {
         const col = column !== void 0 && column > 0 ? column - 1 : 0;
-        const pos = new vscode19.Position(line - 1, col);
-        options2.selection = new vscode19.Range(pos, pos);
+        const pos = new vscode18.Position(line - 1, col);
+        options2.selection = new vscode18.Range(pos, pos);
       }
-      vscode19.window.showTextDocument(doc, options2).then(void 0, (err2) => console.error("[aks-copilot New] aks_copilot_provider: Failed to show document:", uri.fsPath, err2));
+      vscode18.window.showTextDocument(doc, options2).then(void 0, (err2) => console.error("[aks-copilot New] aks_copilot_provider: Failed to show document:", uri.fsPath, err2));
     },
     (err2) => console.error("[aks-copilot New] aks_copilot_provider: Failed to open file:", uri.fsPath, err2)
   );
 }
 function findFallback(dir2, filePath, line, column) {
   const name3 = filePath.split(/[\\/]/).pop() || filePath;
-  const pattern = new vscode19.RelativePattern(vscode19.Uri.file(dir2), `**/${escapeGlob(name3)}`);
-  Promise.resolve(vscode19.workspace.findFiles(pattern, "**/node_modules/**", 5)).then(
+  const pattern = new vscode18.RelativePattern(vscode18.Uri.file(dir2), `**/${escapeGlob(name3)}`);
+  Promise.resolve(vscode18.workspace.findFiles(pattern, "**/node_modules/**", 5)).then(
     (matches3) => {
       if (matches3.length === 1) {
         show2(matches3[0], line, column);
         return;
       }
       if (matches3.length > 1) {
-        const items = matches3.map((m3) => ({ label: vscode19.workspace.asRelativePath(m3), uri: m3 }));
-        vscode19.window.showQuickPick(items, { placeHolder: `Multiple matches for "${name3}"` }).then(
+        const items = matches3.map((m3) => ({ label: vscode18.workspace.asRelativePath(m3), uri: m3 }));
+        vscode18.window.showQuickPick(items, { placeHolder: `Multiple matches for "${name3}"` }).then(
           (pick6) => {
             if (pick6) show2(pick6.uri, line, column);
           },
@@ -37959,17 +37835,17 @@ function findFallback(dir2, filePath, line, column) {
         );
         return;
       }
-      vscode19.window.showWarningMessage(`File not found: ${filePath}`);
+      vscode18.window.showWarningMessage(`File not found: ${filePath}`);
     },
     (err2) => console.error("[aks-copilot New] aks_copilot_provider: findFiles failed:", err2)
   );
 }
 function openFile(dir2, filePath, line, column) {
-  const uri = isAbsolutePath(filePath) ? vscode19.Uri.file(filePath) : vscode19.Uri.joinPath(vscode19.Uri.file(dir2), filePath);
-  vscode19.workspace.fs.stat(uri).then(
+  const uri = isAbsolutePath(filePath) ? vscode18.Uri.file(filePath) : vscode18.Uri.joinPath(vscode18.Uri.file(dir2), filePath);
+  vscode18.workspace.fs.stat(uri).then(
     (stat8) => {
-      if (stat8.type & vscode19.FileType.Directory) {
-        vscode19.commands.executeCommand("revealInExplorer", uri);
+      if (stat8.type & vscode18.FileType.Directory) {
+        vscode18.commands.executeCommand("revealInExplorer", uri);
         return;
       }
       show2(uri, line, column);
@@ -37979,7 +37855,7 @@ function openFile(dir2, filePath, line, column) {
 }
 
 // src/services/task-cleanup/retention.ts
-var vscode20 = __toESM(require("vscode"));
+var vscode19 = __toESM(require("vscode"));
 var DAY_MS = 864e5;
 var FIRST_TICK_MS = 2 * 6e4;
 var STATE_KEY = "taskCleanup.lastResult";
@@ -38022,7 +37898,7 @@ var RetentionService = class {
     }
   }
   directory() {
-    return vscode20.workspace.workspaceFolders?.at(0)?.uri.fsPath;
+    return vscode19.workspace.workspaceFolders?.at(0)?.uri.fsPath;
   }
   cache(result2) {
     void this.context.globalState.update(STATE_KEY, result2);
@@ -38098,7 +37974,7 @@ var aks_copilot_provider_flush_pending_review_comments = class extends aks_copil
   async appendReviewComments(comments, autoSend = false, sessionID) {
     this.pendingReviewComments.push({ comments, autoSend, ...sessionID ? { sessionID } : {} });
     if (!this.webview) {
-      await vscode21.commands.executeCommand(`${aks_copilot_provider_send_browser_settings.viewType}.focus`);
+      await vscode20.commands.executeCommand(`${aks_copilot_provider_send_browser_settings.viewType}.focus`);
     }
     this.flushPendingReviewComments();
   }
@@ -38126,7 +38002,7 @@ var aks_copilot_provider_flush_pending_review_comments = class extends aks_copil
       this.diffViewerProvider.openFromCommand(args3);
       return;
     }
-    await vscode21.commands.executeCommand("aks-copilot.new.showChanges", args3);
+    await vscode20.commands.executeCommand("aks-copilot.new.showChanges", args3);
   }
   handleEditorOpenMessage(message6) {
     return handleEditorAction(message6, {
@@ -38252,7 +38128,7 @@ var aks_copilot_provider_flush_pending_review_comments = class extends aks_copil
 };
 
 // src/aks-copilot-provider/provider-handle-model-selector-expanded-message.ts
-var vscode22 = __toESM(require("vscode"));
+var vscode21 = __toESM(require("vscode"));
 var aks_copilot_provider_handle_model_selector_expanded_message = class extends aks_copilot_provider_flush_pending_review_comments {
   async handleModelSelectorExpandedMessage(message6) {
     if (message6.type === "persistModelSelectorExpanded") {
@@ -38272,7 +38148,7 @@ var aks_copilot_provider_handle_model_selector_expanded_message = class extends 
   handleWebviewFocusMessage(message6) {
     if (message6.type === "webviewFocusChanged") this.latch?.note(message6.focused === true);
     if (message6.type === "webviewFocusChanged" && this.opts.focusContext) {
-      void vscode22.commands.executeCommand("setContext", this.opts.focusContext, message6.focused === true);
+      void vscode21.commands.executeCommand("setContext", this.opts.focusContext, message6.focused === true);
     }
     if (message6.type === "webviewFocusChanged" && message6.focused === true) {
       if (this.opts.focusTargetContext) this.postMessage({ type: "agentManager.focusContextRequested" });
@@ -38405,10 +38281,10 @@ var aks_copilot_provider_handle_model_selector_expanded_message = class extends 
 };
 
 // src/aks-copilot-provider/provider-fetch-and-send-providers.ts
-var vscode24 = __toESM(require("vscode"));
+var vscode23 = __toESM(require("vscode"));
 
 // src/services/autocomplete/provider-credentials.ts
-var vscode23 = __toESM(require("vscode"));
+var vscode22 = __toESM(require("vscode"));
 var TTL_MS = 6e4;
 var cache2 = /* @__PURE__ */ new Map();
 function resetAutocompleteCredentials() {
@@ -38418,7 +38294,7 @@ function record4(value2) {
   return !!value2 && typeof value2 === "object" && !Array.isArray(value2);
 }
 function workspaceDir() {
-  return vscode23.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  return vscode22.workspace.workspaceFolders?.[0]?.uri.fsPath;
 }
 async function resolveAutocompleteCredentials(connectionService, providerID) {
   const now = Date.now();
@@ -42955,7 +42831,7 @@ var aks_copilot_provider_fetch_and_send_providers = class extends aks_copilot_pr
           }
           this.storedProviderKeys = storedKeys;
           resetAutocompleteCredentials();
-          const settings = vscode24.workspace.getConfiguration("aks-copilot.new.model");
+          const settings = vscode23.workspace.getConfiguration("aks-copilot.new.model");
           const message6 = {
             type: "providersLoaded",
             providers: indexProvidersById(response.all),
@@ -42971,7 +42847,7 @@ var aks_copilot_provider_fetch_and_send_providers = class extends aks_copilot_pr
               {
                 // User-chosen defaults win over the engine's suggestion.
                 ...response.default,
-                ...vscode24.workspace.getConfiguration("aks-copilot.new").get("models.default", {})
+                ...vscode23.workspace.getConfiguration("aks-copilot.new").get("models.default", {})
               }
             ),
             authMethods,
@@ -43084,10 +42960,10 @@ var aks_copilot_provider_fetch_and_send_providers = class extends aks_copilot_pr
 };
 
 // src/aks-copilot-provider/provider-handle-load-sessions.ts
-var vscode31 = __toESM(require("vscode"));
+var vscode30 = __toESM(require("vscode"));
 
 // src/services/attention/service.ts
-var vscode25 = __toESM(require("vscode"));
+var vscode24 = __toESM(require("vscode"));
 
 // src/services/attention/sound.ts
 var fs9 = __toESM(require("fs"));
@@ -44274,7 +44150,7 @@ var AttentionService = class {
     this.announce(sound, sessionID, directory5);
   }
   sound(sound) {
-    const config3 = vscode25.workspace.getConfiguration("aks-copilot.new.attention");
+    const config3 = vscode24.workspace.getConfiguration("aks-copilot.new.attention");
     if (!config3.get("enabled", false)) return;
     void playSound(sound, resolveSoundID(config3.get("sound", "default")));
   }
@@ -44303,8 +44179,8 @@ var AttentionService = class {
   }
   /** Picks which delivery channels should fire; independently, both, one, or neither. */
   channels(sessionID) {
-    const config3 = vscode25.workspace.getConfiguration("aks-copilot.new.attention");
-    const focused = this.opts.focused?.() ?? vscode25.window.state.focused;
+    const config3 = vscode24.workspace.getConfiguration("aks-copilot.new.attention");
+    const focused = this.opts.focused?.() ?? vscode24.window.state.focused;
     const os9 = Boolean(this.opts.os) && config3.get("OSNotifications", false) && !focused;
     const panel = config3.get("notifications", false) && !this.opts.visible?.(sessionID);
     return { os: os9, vscode: panel };
@@ -44317,7 +44193,7 @@ var AttentionService = class {
     const show4 = t2("aks-copilot:attention.show");
     const [head, ...rest] = lines3(notice);
     const text7 = [head, rest.join(" | ")].filter(Boolean).join(" ");
-    const alert = sound === "error" ? vscode25.window.showErrorMessage(text7, show4) : sound === "permission" ? vscode25.window.showWarningMessage(text7, show4) : vscode25.window.showInformationMessage(text7, show4);
+    const alert = sound === "error" ? vscode24.window.showErrorMessage(text7, show4) : sound === "permission" ? vscode24.window.showWarningMessage(text7, show4) : vscode24.window.showInformationMessage(text7, show4);
     void alert.then((value2) => {
       if (value2 === show4) void this.opts.show?.(sessionID, directory5);
     });
@@ -44333,7 +44209,7 @@ var AttentionService = class {
 };
 
 // src/services/attention/os.ts
-var vscode26 = __toESM(require("vscode"));
+var vscode25 = __toESM(require("vscode"));
 var import_promises2 = __toESM(require("node:fs/promises"));
 var import_node_path2 = __toESM(require("node:path"));
 var entities = {
@@ -44380,7 +44256,7 @@ async function readAppID(root2) {
 var cached3;
 function resolveAppID(platform = process.platform) {
   if (platform !== "win32") return Promise.resolve(void 0);
-  cached3 ??= readAppID(vscode26.env.appRoot);
+  cached3 ??= readAppID(vscode25.env.appRoot);
   return cached3;
 }
 function notificationCommand(notice, platform = process.platform, appid) {
@@ -44607,7 +44483,7 @@ async function runSessionBatch(options2) {
 }
 
 // src/legacy-migration/sessions/migrate.ts
-var vscode28 = __toESM(require("vscode"));
+var vscode27 = __toESM(require("vscode"));
 
 // src/legacy-migration/errors/migration-error.ts
 function isObject2(value2) {
@@ -44694,10 +44570,10 @@ function hash2(value2) {
 
 // src/legacy-migration/sessions/lib/legacy-conversation.ts
 var path17 = __toESM(require("node:path"));
-var vscode27 = __toESM(require("vscode"));
+var vscode26 = __toESM(require("vscode"));
 async function getApiConversationHistory(id, dir2) {
   const file4 = path17.join(dir2, id, "api_conversation_history.json");
-  return vscode27.workspace.fs.readFile(vscode27.Uri.file(file4));
+  return vscode26.workspace.fs.readFile(vscode26.Uri.file(file4));
 }
 function parseFile(file4) {
   const text7 = Buffer.from(file4).toString("utf8");
@@ -45110,7 +44986,7 @@ async function migrate(input, context2, client2, onProgress, resolved) {
   const items = context2.globalState.get("taskHistory", []);
   const source4 = resolved ?? {
     id: input.id,
-    dir: vscode28.Uri.joinPath(context2.globalStorageUri, "tasks").fsPath,
+    dir: vscode27.Uri.joinPath(context2.globalStorageUri, "tasks").fsPath,
     item: items.find((item) => item.id === input.id)
   };
   const key6 = source4.namespace ? `${source4.namespace}:${source4.id}` : source4.id;
@@ -45182,7 +45058,7 @@ async function migrate(input, context2, client2, onProgress, resolved) {
 
 // src/legacy-migration/task-store.ts
 var path19 = __toESM(require("node:path"));
-var vscode29 = __toESM(require("vscode"));
+var vscode28 = __toESM(require("vscode"));
 var API_FILE = "api_conversation_history.json";
 var UI_FILE = "ui_messages.json";
 function listSessions(catalog2) {
@@ -45214,7 +45090,7 @@ async function scanFromHistory(dir2, items, namespace) {
   return { catalog: catalog2, diagnostics: [] };
 }
 async function scanFromDisk(dir2, items, namespace) {
-  const entries = await vscode29.workspace.fs.readDirectory(vscode29.Uri.file(dir2)).then(
+  const entries = await vscode28.workspace.fs.readDirectory(vscode28.Uri.file(dir2)).then(
     (value2) => value2,
     () => []
   );
@@ -45222,7 +45098,7 @@ async function scanFromDisk(dir2, items, namespace) {
   const catalog2 = /* @__PURE__ */ new Map();
   const diagnostics2 = [];
   for (const [id, type] of entries.sort(([a], [b3]) => a.localeCompare(b3))) {
-    if (type !== vscode29.FileType.Directory) continue;
+    if (type !== vscode28.FileType.Directory) continue;
     const root2 = path19.join(dir2, id);
     const api2 = path19.join(root2, API_FILE);
     const valid5 = await readHistory(api2);
@@ -45254,7 +45130,7 @@ async function scanFromDisk(dir2, items, namespace) {
   return { catalog: catalog2, diagnostics: diagnostics2 };
 }
 async function readTaskIndex(dir2) {
-  return Promise.resolve(vscode29.workspace.fs.readFile(vscode29.Uri.file(path19.join(dir2, "_index.json")))).then((bytes2) => {
+  return Promise.resolve(vscode28.workspace.fs.readFile(vscode28.Uri.file(path19.join(dir2, "_index.json")))).then((bytes2) => {
     const json3 = JSON.parse(Buffer.from(bytes2).toString("utf8"));
     if (!Array.isArray(json3.entries)) return [];
     return json3.entries.flatMap((value2) => {
@@ -45266,8 +45142,8 @@ async function readTaskIndex(dir2) {
   }).catch(() => []);
 }
 async function readHistory(file4) {
-  const uri = vscode29.Uri.file(file4);
-  return Promise.all([vscode29.workspace.fs.readFile(uri), vscode29.workspace.fs.stat(uri)]).then(([bytes2, stat8]) => {
+  const uri = vscode28.Uri.file(file4);
+  return Promise.all([vscode28.workspace.fs.readFile(uri), vscode28.workspace.fs.stat(uri)]).then(([bytes2, stat8]) => {
     const json3 = JSON.parse(Buffer.from(bytes2).toString("utf8"));
     return {
       exists: true,
@@ -45284,7 +45160,7 @@ async function readHistory(file4) {
 }
 async function readHistoryItem(root2, id, messages, indexed) {
   const file4 = path19.join(root2, "history_item.json");
-  const stored2 = await Promise.resolve(vscode29.workspace.fs.readFile(vscode29.Uri.file(file4))).then((bytes2) => parseItem(Buffer.from(bytes2).toString("utf8"), id)).catch(() => void 0);
+  const stored2 = await Promise.resolve(vscode28.workspace.fs.readFile(vscode28.Uri.file(file4))).then((bytes2) => parseItem(Buffer.from(bytes2).toString("utf8"), id)).catch(() => void 0);
   if (stored2) return stored2;
   if (indexed) return indexed;
   return {
@@ -45329,7 +45205,7 @@ function textFromContent(content2) {
   return "";
 }
 function exists3(file4) {
-  return vscode29.workspace.fs.stat(vscode29.Uri.file(file4)).then(
+  return vscode28.workspace.fs.stat(vscode28.Uri.file(file4)).then(
     () => true,
     () => false
   );
@@ -45345,7 +45221,7 @@ function fallbackTitle(id) {
 
 // src/roo-import/service.ts
 var path20 = __toESM(require("node:path"));
-var vscode30 = __toESM(require("vscode"));
+var vscode29 = __toESM(require("vscode"));
 var ROOTS = [
   "roovscode.roo-cline",
   "roovscode.roo-code",
@@ -45355,7 +45231,7 @@ var ROOTS = [
 ];
 async function detectRooCodeSessions(context2, customPath) {
   const parent2 = path20.dirname(context2.globalStorageUri.fsPath);
-  const configured = customPath ?? vscode30.workspace.getConfiguration("roo-cline").get("customStoragePath", "");
+  const configured = customPath ?? vscode29.workspace.getConfiguration("roo-cline").get("customStoragePath", "");
   const custom4 = typeof configured === "string" ? configured.trim() : "";
   const roots = [
     ...ROOTS.map((root2) => path20.join(parent2, root2, "tasks")),
@@ -45530,7 +45406,7 @@ var aks_copilot_provider_handle_load_sessions = class extends aks_copilot_provid
     return true;
   }
   sendNotificationSettings() {
-    const attention = vscode31.workspace.getConfiguration("aks-copilot.new.attention");
+    const attention = vscode30.workspace.getConfiguration("aks-copilot.new.attention");
     this.postMessage({
       type: "notificationSettingsLoaded",
       settings: {
@@ -45659,10 +45535,10 @@ var aks_copilot_provider_handle_load_sessions = class extends aks_copilot_provid
 
 // src/aks-copilot-provider/provider-get-open-tab-paths.ts
 var path21 = __toESM(require("path"));
-var vscode33 = __toESM(require("vscode"));
+var vscode32 = __toESM(require("vscode"));
 
 // src/services/autocomplete/continuedev/core/autocomplete/notebook.ts
-var vscode32 = __toESM(require("vscode"));
+var vscode31 = __toESM(require("vscode"));
 
 // src/services/autocomplete/continuedev/core/util/uri.ts
 function getCleanUriPath(uri) {
@@ -46140,11 +46016,11 @@ var resolutions = /* @__PURE__ */ new WeakMap();
 function resolveNotebook(uri) {
   const id = uri.toString();
   const cached7 = resolutions.get(uri);
-  if (cached7 && cached7.notebook.version === cached7.version && vscode32.workspace.notebookDocuments.includes(cached7.notebook)) {
+  if (cached7 && cached7.notebook.version === cached7.version && vscode31.workspace.notebookDocuments.includes(cached7.notebook)) {
     return cached7;
   }
   resolutions.delete(uri);
-  for (const notebook of vscode32.workspace.notebookDocuments) {
+  for (const notebook of vscode31.workspace.notebookDocuments) {
     const cells = notebook.getCells();
     const index = cells.findIndex((cell) => cell.document.uri.toString() === id);
     if (index < 0) continue;
@@ -46161,7 +46037,7 @@ function notebookUri(uri) {
 function supportsNotebook(document2) {
   if (document2.uri.scheme !== "vscode-notebook-cell") return true;
   const resolved = resolveNotebook(document2.uri);
-  return resolved?.cell.kind === vscode32.NotebookCellKind.Code && !!languageForId(document2.languageId);
+  return resolved?.cell.kind === vscode31.NotebookCellKind.Code && !!languageForId(document2.languageId);
 }
 function autocompleteScope(document2) {
   const id = document2.uri.toString();
@@ -46183,7 +46059,7 @@ function getNotebookContext(document2, position3) {
   const contents2 = cells.map((cell, index) => {
     const text7 = cell.document.getText();
     if (index === resolved.index) return text7;
-    if (cell.kind === vscode32.NotebookCellKind.Markup) return comment(text7, "markdown");
+    if (cell.kind === vscode31.NotebookCellKind.Markup) return comment(text7, "markdown");
     if (!json3 && languageForId(cell.document.languageId) === lang) return text7;
     return comment(text7, cell.document.languageId);
   }).join("\n\n");
@@ -46191,7 +46067,7 @@ function getNotebookContext(document2, position3) {
   return {
     contents: contents2,
     filepath: resolved.notebook.uri.fsPath,
-    position: new vscode32.Position(line, position3.character)
+    position: new vscode31.Position(line, position3.character)
   };
 }
 
@@ -46233,9 +46109,9 @@ var aks_copilot_provider_get_open_tab_paths = class extends aks_copilot_provider
   async getOpenTabPaths(dir2) {
     const controller = await this.getIgnoreController(dir2);
     const result2 = /* @__PURE__ */ new Set();
-    for (const group of vscode33.window.tabGroups.all) {
+    for (const group of vscode32.window.tabGroups.all) {
       for (const tab of group.tabs) {
-        const uri = tab.input instanceof vscode33.TabInputText || tab.input instanceof vscode33.TabInputNotebook ? tab.input.uri : void 0;
+        const uri = tab.input instanceof vscode32.TabInputText || tab.input instanceof vscode32.TabInputNotebook ? tab.input.uri : void 0;
         if (uri?.scheme !== "file") continue;
         const rel = path21.relative(dir2, uri.fsPath);
         if (!rel.startsWith("..") && !path21.isAbsolute(rel) && controller.validateAccess(uri.fsPath)) {
@@ -46265,19 +46141,19 @@ var aks_copilot_provider_get_open_tab_paths = class extends aks_copilot_provider
     const visibleFiles = [
       ...new Set(
         [
-          ...vscode33.window.visibleTextEditors.map((editor) => notebookUri(editor.document.uri)),
-          ...vscode33.window.visibleNotebookEditors.map((editor) => editor.notebook.uri)
+          ...vscode32.window.visibleTextEditors.map((editor) => notebookUri(editor.document.uri)),
+          ...vscode32.window.visibleNotebookEditors.map((editor) => editor.notebook.uri)
         ].filter((uri) => uri?.scheme === "file").map((uri) => toRelative(uri.fsPath)).filter(
           (file4) => file4 !== void 0 && controller.validateAccess(path21.resolve(workspaceDir2, file4))
         )
       )
     ].slice(0, 200);
     const openTabs = [...await this.getOpenTabPaths(workspaceDir2)].slice(0, 20);
-    const activeEditor = vscode33.window.activeTextEditor;
-    const activeUri = activeEditor ? notebookUri(activeEditor.document.uri) : vscode33.window.activeNotebookEditor?.notebook.uri;
+    const activeEditor = vscode32.window.activeTextEditor;
+    const activeUri = activeEditor ? notebookUri(activeEditor.document.uri) : vscode32.window.activeNotebookEditor?.notebook.uri;
     const activeRel = activeUri ? toRelative(activeUri.fsPath) : void 0;
     const activeFile = activeRel && activeUri && controller.validateAccess(activeUri.fsPath) ? activeRel : void 0;
-    const shell = vscode33.env.shell || void 0;
+    const shell = vscode32.env.shell || void 0;
     return {
       ...visibleFiles.length > 0 ? { visibleFiles } : {},
       ...openTabs.length > 0 ? { openTabs } : {},
@@ -46464,7 +46340,7 @@ var aks_copilot_provider_handle_send_message = class extends aks_copilot_provide
 };
 
 // src/aks-copilot-provider/provider-handle-send-command.ts
-var vscode34 = __toESM(require("vscode"));
+var vscode33 = __toESM(require("vscode"));
 
 // src/aks-copilot-provider/command-completion.ts
 function completesWithoutStatus(command) {
@@ -46529,7 +46405,7 @@ var aks_copilot_provider_handle_send_command = class extends aks_copilot_provide
         if (result2.error) throw result2.error;
         if (args3.trim()) return;
         const message6 = result2.data?.parts.filter((part) => part.type === "text").map((part) => part.text).join("\n");
-        if (message6) void vscode34.window.showInformationMessage(message6);
+        if (message6) void vscode33.window.showInformationMessage(message6);
       });
       if (messageID && completesWithoutStatus(command)) {
         this.postMessage({ type: "sessionCommandCompleted", messageID });
@@ -47079,7 +46955,7 @@ var aks_copilot_provider_indexing_scope = class extends aks_copilot_provider_han
 };
 
 // src/aks-copilot-provider/notifications.ts
-var vscode35 = __toESM(require("vscode"));
+var vscode34 = __toESM(require("vscode"));
 
 // src/shared/notification-promo.ts
 var SYSTEM_ID = /^kilo\.local\./;
@@ -47196,7 +47072,7 @@ async function dismissNotification(ctx, id) {
 async function resetReadNotifications(ctx) {
   await ctx.context?.globalState.update(KEY2, void 0);
   await fetchAndSendNotifications(ctx);
-  vscode35.window.showInformationMessage("Read notifications have been reset.");
+  vscode34.window.showInformationMessage("Read notifications have been reset.");
 }
 
 // src/aks-copilot-provider/provider-fetch-and-send-indexing-status.ts
@@ -47406,22 +47282,22 @@ function clearNetworkWaits(sessions) {
 }
 
 // src/aks-copilot-provider/mcp-oauth.ts
-var vscode36 = __toESM(require("vscode"));
+var vscode35 = __toESM(require("vscode"));
 var lastMcpBrowserOpen = null;
 function openMcpOAuthUrlOnce(url3) {
   const now = Date.now();
   if (lastMcpBrowserOpen && lastMcpBrowserOpen.url === url3 && now - lastMcpBrowserOpen.at < 4e3) return;
   lastMcpBrowserOpen = { url: url3, at: now };
-  void vscode36.env.openExternal(vscode36.Uri.parse(url3)).then(
+  void vscode35.env.openExternal(vscode35.Uri.parse(url3)).then(
     (opened2) => {
       if (opened2) return;
-      void vscode36.window.showErrorMessage(
+      void vscode35.window.showErrorMessage(
         "MCP sign-in failed to open the browser. Check the aks_copilot logs for the authentication URL."
       );
     },
     (error47) => {
       console.error("[aks-copilot New] Failed to open MCP OAuth URL:", error47);
-      void vscode36.window.showErrorMessage(
+      void vscode35.window.showErrorMessage(
         "MCP sign-in failed to open the browser. Check the aks_copilot logs for the authentication URL."
       );
     }
@@ -47449,18 +47325,18 @@ async function authenticateMcpServer(client2, name3, directory5, refreshStatus) 
   try {
     const { data: data2, error: error47 } = await client2.mcp.auth.authenticate({ name: name3, directory: directory5 });
     if (error47) {
-      vscode36.window.showErrorMessage(`MCP sign-in failed: ${getErrorMessage(error47)}`);
+      vscode35.window.showErrorMessage(`MCP sign-in failed: ${getErrorMessage(error47)}`);
       return;
     }
     const status2 = data2;
     if (status2?.status === "failed") {
-      vscode36.window.showErrorMessage(status2.error || "MCP OAuth failed");
+      vscode35.window.showErrorMessage(status2.error || "MCP OAuth failed");
     } else if (status2?.status === "needs_client_registration") {
-      vscode36.window.showErrorMessage(status2.error || "MCP server requires client registration in config");
+      vscode35.window.showErrorMessage(status2.error || "MCP server requires client registration in config");
     }
   } catch (error47) {
     console.error("[aks-copilot New] Failed to authenticate MCP:", name3, error47);
-    vscode36.window.showErrorMessage(getErrorMessage(error47) || "MCP sign-in failed");
+    vscode35.window.showErrorMessage(getErrorMessage(error47) || "MCP sign-in failed");
   } finally {
     await refreshStatus();
   }
@@ -47657,12 +47533,12 @@ var aks_copilot_provider_handle_event = class extends aks_copilot_provider_fetch
 };
 
 // src/aks-copilot-provider/provider-check-config-warnings.ts
-var vscode38 = __toESM(require("vscode"));
+var vscode37 = __toESM(require("vscode"));
 
 // src/aks-copilot-provider/chat-settings.ts
-var vscode37 = __toESM(require("vscode"));
+var vscode36 = __toESM(require("vscode"));
 function buildChatSettingsMessage() {
-  const config3 = vscode37.workspace.getConfiguration("aks-copilot.new.chat");
+  const config3 = vscode36.workspace.getConfiguration("aks-copilot.new.chat");
   return {
     type: "chatSettingsLoaded",
     settings: {
@@ -47671,14 +47547,14 @@ function buildChatSettingsMessage() {
   };
 }
 function buildTimelineSettingMessage() {
-  const config3 = vscode37.workspace.getConfiguration("aks-copilot.new");
+  const config3 = vscode36.workspace.getConfiguration("aks-copilot.new");
   return {
     type: "timelineSettingLoaded",
     visible: config3.get("showTaskTimeline", true)
   };
 }
 function watchChatConfig(post) {
-  return vscode37.workspace.onDidChangeConfiguration((event) => {
+  return vscode36.workspace.onDidChangeConfiguration((event) => {
     if (event.affectsConfiguration("aks-copilot.new.chat")) {
       post(buildChatSettingsMessage());
     }
@@ -47713,7 +47589,7 @@ var aks_copilot_provider_check_config_warnings = class extends aks_copilot_provi
       const first3 = list2[0];
       const summary2 = list2.length === 1 ? first3.message : `${first3.message} (and ${list2.length - 1} more)`;
       console.warn("[aks-copilot New] aks_copilot_provider: showing config warnings", { from, count: list2.length, path: first3.path });
-      const action3 = await vscode38.window.showWarningMessage(`Config: ${summary2}`, "Show Details");
+      const action3 = await vscode37.window.showWarningMessage(`Config: ${summary2}`, "Show Details");
       if (action3 === "Show Details") {
         const lines6 = list2.map((w2) => {
           const base4 = `${w2.path}
@@ -47721,7 +47597,7 @@ var aks_copilot_provider_check_config_warnings = class extends aks_copilot_provi
           return w2.detail ? `${base4}
   ${w2.detail}` : base4;
         });
-        const channel2 = vscode38.window.createOutputChannel("aks_copilot Config Warnings");
+        const channel2 = vscode37.window.createOutputChannel("aks_copilot Config Warnings");
         channel2.clear();
         channel2.appendLine(lines6.join("\n\n"));
         channel2.show();
@@ -47757,13 +47633,13 @@ var aks_copilot_provider_check_config_warnings = class extends aks_copilot_provi
 var vscode44 = __toESM(require("vscode"));
 
 // src/services/cli-backend/connection/base.ts
-var vscode41 = __toESM(require("vscode"));
+var vscode40 = __toESM(require("vscode"));
 
 // src/services/cli-backend/server-manager.ts
-var crypto3 = __toESM(require("crypto"));
+var crypto2 = __toESM(require("crypto"));
 var fs13 = __toESM(require("fs"));
 var path25 = __toESM(require("path"));
-var vscode40 = __toESM(require("vscode"));
+var vscode39 = __toESM(require("vscode"));
 
 // src/services/cli-backend/cli-resources.ts
 var path24 = __toESM(require("path"));
@@ -48044,12 +47920,12 @@ function t3(key6, vars) {
 }
 
 // src/services/cli-backend/server-manager-env.ts
-var vscode39 = __toESM(require("vscode"));
+var vscode38 = __toESM(require("vscode"));
 function stripAnsi(str) {
   return str.replace(/\x1b\[[0-9;]*m/g, "");
 }
 function buildProxyEnv() {
-  const httpConfig = vscode39.workspace.getConfiguration("http");
+  const httpConfig = vscode38.workspace.getConfiguration("http");
   const proxyInfo = httpConfig.inspect("proxy");
   const noProxyInfo = httpConfig.inspect("noProxy");
   const proxySupport = httpConfig.get("proxySupport");
@@ -48182,7 +48058,7 @@ var ServerManager = class _ServerManager {
     }
   }
   async startServer() {
-    const password = crypto3.randomBytes(32).toString("hex");
+    const password = crypto2.randomBytes(32).toString("hex");
     const cliPath = this.getCliPath();
     console.log("[aks-copilot New] ServerManager: \u{1F4CD} CLI path:", cliPath);
     console.log("[aks-copilot New] ServerManager: \u{1F510} Generated password (length):", password.length);
@@ -48197,19 +48073,19 @@ var ServerManager = class _ServerManager {
     const extraEnv = await this.env?.();
     return new Promise((resolve25, reject2) => {
       console.log("[aks-copilot New] ServerManager: \u{1F3AC} Spawning CLI process:", cliPath, ["serve", "--port", "0"]);
-      const cfg = vscode40.workspace.getConfiguration("aks-copilot.new");
+      const cfg = vscode39.workspace.getConfiguration("aks-copilot.new");
       const claudeCompat = cfg.get("claudeCodeCompat", false);
       const claudeMigration = resolveClaudeMigrationEnv(
         { ...process.env, ...extraEnv ?? {} },
         cfg.get("experimental.claudeMigration", false)
       );
-      const folders = vscode40.workspace.workspaceFolders;
+      const folders = vscode39.workspace.workspaceFolders;
       const spawnCwd = resolveServerCwd(folders, this.context.globalStorageUri.fsPath);
       fs13.mkdirSync(spawnCwd, { recursive: true });
       const indexingEnv = resolveIndexingEnv(folders);
-      const localCli = this.context.extensionMode === vscode40.ExtensionMode.Development || fs13.existsSync(path25.join(this.context.extensionPath, "bin", ".cli-version"));
+      const localCli = this.context.extensionMode === vscode39.ExtensionMode.Development || fs13.existsSync(path25.join(this.context.extensionPath, "bin", ".cli-version"));
       const extraCaCerts = cfg.get("extraCaCerts", "").trim();
-      const proxyStrictSSL = vscode40.workspace.getConfiguration("http").get("proxyStrictSSL", true);
+      const proxyStrictSSL = vscode39.workspace.getConfiguration("http").get("proxyStrictSSL", true);
       const serverProcess = spawn2(cliPath, ["serve", "--port", "0"], {
         cwd: spawnCwd,
         env: {
@@ -48238,15 +48114,15 @@ var ServerManager = class _ServerManager {
           KILO_ENABLE_QUESTION_TOOL: "true",
           aks_copilot_feature: "vscode-extension",
           ...indexingEnv,
-          KILO_TELEMETRY_LEVEL: vscode40.env.isTelemetryEnabled ? "all" : "off",
+          KILO_TELEMETRY_LEVEL: vscode39.env.isTelemetryEnabled ? "all" : "off",
           KILO_APP_NAME: "aks-copilot",
-          KILO_EDITOR_NAME: vscode40.env.appName,
+          KILO_EDITOR_NAME: vscode39.env.appName,
           KILO_PLATFORM: "vscode",
-          KILO_MACHINE_ID: vscode40.env.machineId,
+          KILO_MACHINE_ID: vscode39.env.machineId,
           KILO_APP_VERSION: this.context.extension.packageJSON.version,
-          KILO_VSCODE_VERSION: vscode40.version,
+          KILO_VSCODE_VERSION: vscode39.version,
           aks_copilot_version: this.context.extension.packageJSON.version,
-          aks_copilot_editor_name: `${vscode40.env.appName} ${vscode40.version}`,
+          aks_copilot_editor_name: `${vscode39.env.appName} ${vscode39.version}`,
           ...!claudeCompat && { KILO_DISABLE_CLAUDE_CODE: "true" },
           ...resolveTreeSitterEnv(this.context.extensionPath),
           ...extraEnv,
@@ -48525,8 +48401,8 @@ var aks_copilot_connection_service_base = class {
   constructor(context2, env25, prepare) {
     this.prepare = prepare;
     this.serverManager = new ServerManager(context2, (code, signal) => this.handleServerExit(code, signal), env25);
-    this.active = vscode41.window.state.focused;
-    this.windowStateDisposable = vscode41.window.onDidChangeWindowState((ws) => {
+    this.active = vscode40.window.state.focused;
+    this.windowStateDisposable = vscode40.window.onDidChangeWindowState((ws) => {
       this.active = ws.focused;
       this.flushViewed();
     });
@@ -48554,7 +48430,7 @@ var aks_copilot_connection_service_base = class {
   modelSelectorExpandedListeners = /* @__PURE__ */ new Set();
   clearPendingPromptsListeners = /* @__PURE__ */ new Set();
   directoryProviders = /* @__PURE__ */ new Set();
-  rootDirectory = vscode41.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  rootDirectory = vscode40.workspace.workspaceFolders?.[0]?.uri.fsPath;
   currentDirectory;
   permissionDirectories = /* @__PURE__ */ new Map();
   permissionSessions = /* @__PURE__ */ new Map();
@@ -48600,7 +48476,7 @@ var aks_copilot_connection_service_base = class {
   async getClientAsync(dir2) {
     if (dir2) this.trackDirectory(dir2);
     if (this.client && this.state === "connected") return this.client;
-    const root2 = dir2 ?? vscode41.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    const root2 = dir2 ?? vscode40.workspace.workspaceFolders?.[0]?.uri.fsPath;
     if (!root2) throw new Error("No workspace folder open");
     this.trackDirectory(root2);
     await this.connect(root2);
@@ -58670,6 +58546,111 @@ var aks_copilot_connection_service = class extends withEvents(
 ) {
 };
 
+// src/utils.ts
+var crypto3 = __toESM(require("crypto"));
+var vscode41 = __toESM(require("vscode"));
+
+// src/webview-html-utils.ts
+function buildConnectSrc(port) {
+  if (port) {
+    return `http://127.0.0.1:${port} http://localhost:${port} ws://127.0.0.1:${port} ws://localhost:${port}`;
+  }
+  return "http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*";
+}
+function joinCspDirectives(directives) {
+  return directives.join("; ");
+}
+function buildCspString(cspSource, nonce, port, frame) {
+  const connectSrc = buildConnectSrc(port);
+  const directives = [
+    "default-src 'none'",
+    `style-src 'unsafe-inline' ${cspSource}`,
+    `script-src 'nonce-${nonce}' 'wasm-unsafe-eval'`,
+    // Allow the bundled Shiki highlighting worker (loaded as a webview resource).
+    `worker-src ${cspSource}`,
+    `font-src ${cspSource}`,
+    `connect-src ${cspSource} ${connectSrc}`,
+    `img-src ${cspSource} data: https:`,
+    ...frame ? [`frame-src ${frame}`] : []
+  ];
+  return joinCspDirectives(directives);
+}
+
+// src/utils.ts
+function getNonce() {
+  return crypto3.randomBytes(16).toString("hex");
+}
+var SIZES = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
+function clamp(size) {
+  if (!Number.isFinite(size)) return 13;
+  return Math.min(24, Math.max(10, Math.round(size)));
+}
+function getWebviewFontSize() {
+  const raw2 = vscode41.workspace.getConfiguration("aks-copilot.new").get("fontSize", 13);
+  return clamp(raw2);
+}
+function isCursorHost() {
+  return vscode41.env.appName.toLowerCase().includes("cursor");
+}
+function fontStyle() {
+  const base4 = getWebviewFontSize();
+  const vars = SIZES.map((size) => `--aks-copilot-font-size-${size}: ${base4 * size / 13}px;`).join("\n      ");
+  return `:root {
+      ${vars}
+      --aks-copilot-font-scale: ${base4 / 13};
+      --font-size-x-small: var(--aks-copilot-font-size-10);
+      --font-size-small: var(--aks-copilot-font-size-11);
+      --font-size-base: var(--aks-copilot-font-size-13);
+      --font-size-large: var(--aks-copilot-font-size-16);
+    }`;
+}
+function buildWebviewHtml(webview, opts) {
+  const nonce = getNonce();
+  const csp = buildCspString(webview.cspSource, nonce, opts.port, opts.frameSrc);
+  const markdownWorkerUri = opts.workerUri.toString().replace(/shiki-worker\.js$/, "markdown-shiki-worker.js");
+  return `<!DOCTYPE html>
+<html lang="en" data-theme="aks-copilot-vscode" data-sidebar="${opts.sidebar ?? ""}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="${csp}">
+  <link rel="stylesheet" href="${opts.styleUri}">
+  <title>${opts.title}</title>
+  <style>
+    ${fontStyle()}
+    html {
+      scrollbar-color: auto;
+
+      ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent !important;
+        background-clip: padding-box !important;
+      }
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      background-color: var(--vscode-sideBar-background, var(--vscode-editor-background));
+      color: var(--vscode-foreground);
+      font-family: var(--vscode-font-family);
+    }
+    #root {
+      height: 100%;
+    }${opts.extraStyles ? `
+    ${opts.extraStyles}` : ""}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script nonce="${nonce}">window.ICONS_BASE_URI = "${opts.iconsBaseUri}"; window.KILO_SHIKI_WORKER_URI = "${opts.workerUri}"; window.KILO_MARKDOWN_SHIKI_WORKER_URI = "${markdownWorkerUri}"; window.KILO_TOP_BAR = ${opts.topBar !== false}; window.KILO_TOP_BAR_SURFACE = "${opts.topBarSurface ?? "sidebar_title"}"; window.KILO_AGENT_MANAGER_SETTINGS = ${opts.agentManagerSettings === true}; window.KILO_BROWSER_AUTOMATION = ${opts.browserAutomation === true}; window.KILO_AGENT_MANAGER_INTRO_DISMISSED = ${opts.introDismissed === true};</script>
+  <script nonce="${nonce}" src="${opts.scriptUri}"></script>
+</body>
+</html>`;
+}
+
 // src/aks-copilot-provider/throughput-settings.ts
 var vscode42 = __toESM(require("vscode"));
 function buildThroughputSettingMessage() {
@@ -64433,50 +64414,6 @@ var aks_copilot_provider_handle_webview_message = class extends aks_copilot_prov
     if (!visible && this.opts.focusContext) {
       void vscode63.commands.executeCommand("setContext", this.opts.focusContext, false);
     }
-  }
-  /** Resolve a WebviewPanel for displaying aks_copilot in an editor tab. */
-  resolveWebviewView(webviewView, _context, _token) {
-    this.isWebviewReady = false;
-    this.view = webviewView;
-    this.panel = void 0;
-    this.webview = webviewView.webview;
-    webviewView.webview.options = {
-      enableScripts: true,
-      localResourceRoots: [this.extensionUri]
-    };
-    webviewView.webview.html = this._getHtmlForWebview(webviewView.webview, true);
-    this.setupWebviewMessageHandler(webviewView.webview);
-    this.setSidebarVisible(webviewView.visible);
-    this.visibilityDisposable?.dispose();
-    this.visibilityDisposable = webviewView.onDidChangeVisibility(() => {
-      this.setSidebarVisible(webviewView.visible);
-      this.focusSession(webviewView.visible ? this.contextSessionID : void 0);
-    });
-    this.initializeConnection();
-  }
-  resolveWebviewPanel(panel) {
-    this.isWebviewReady = false;
-    this.panel = panel;
-    this.view = void 0;
-    this.webview = panel.webview;
-    panel.webview.options = {
-      enableScripts: true,
-      localResourceRoots: [this.extensionUri]
-    };
-    panel.webview.html = this._getHtmlForWebview(panel.webview);
-    this.setupWebviewMessageHandler(panel.webview);
-    this.viewStateDisposable?.dispose();
-    this.viewStateDisposable = this.visibleTaskStreams.bindPanel(panel, () => {
-      this.setStatsVisible(panel.visible);
-      this.setStreamVisibility(panel.active && panel.visible);
-      if (this.opts.disableViewedRegistration) return;
-      const id = this.contextSessionID;
-      this.streams.focus(panel.visible ? id : void 0);
-      this.connectionService.registerVisible(this.instanceId, panel.visible && id ? [id] : []);
-    });
-    this.setStatsVisible(panel.visible);
-    this.setStreamVisibility(panel.active && panel.visible);
-    this.initializeConnection();
   }
   /** Register a session created externally and notify the webview. */
   trackSession(sessionId) {

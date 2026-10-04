@@ -142,65 +142,6 @@ export class aks_copilot_provider_handle_webview_message extends aks_copilot_pro
     }
   }
 
-  /** Resolve a WebviewPanel for displaying aks_copilot in an editor tab. */
-
-  public resolveWebviewView(
-    webviewView: vscode.WebviewView,
-    _context: vscode.WebviewViewResolveContext,
-    _token: vscode.CancellationToken,
-  ) {
-    this.isWebviewReady = false
-    this.view = webviewView
-    this.panel = undefined
-    this.webview = webviewView.webview
-
-    webviewView.webview.options = {
-      enableScripts: true,
-      localResourceRoots: [this.extensionUri],
-    }
-
-    webviewView.webview.html = this._getHtmlForWebview(webviewView.webview, true)
-    this.setupWebviewMessageHandler(webviewView.webview)
-
-    this.setSidebarVisible(webviewView.visible)
-    this.visibilityDisposable?.dispose()
-    this.visibilityDisposable = webviewView.onDidChangeVisibility(() => {
-      this.setSidebarVisible(webviewView.visible)
-      this.focusSession(webviewView.visible ? this.contextSessionID : undefined)
-    })
-    this.initializeConnection()
-  }
-
-
-  public resolveWebviewPanel(panel: vscode.WebviewPanel): void {
-    // WebviewPanel can be restored/reloaded; ensure we don't treat it as ready prematurely.
-    this.isWebviewReady = false
-    this.panel = panel
-    this.view = undefined
-    this.webview = panel.webview
-
-    panel.webview.options = {
-      enableScripts: true,
-      localResourceRoots: [this.extensionUri],
-    }
-
-    panel.webview.html = this._getHtmlForWebview(panel.webview)
-
-    this.setupWebviewMessageHandler(panel.webview)
-    this.viewStateDisposable?.dispose()
-    this.viewStateDisposable = this.visibleTaskStreams.bindPanel(panel, () => {
-      this.setStatsVisible(panel.visible)
-      this.setStreamVisibility(panel.active && panel.visible)
-      if (this.opts.disableViewedRegistration) return
-      const id = this.contextSessionID
-      this.streams.focus(panel.visible ? id : undefined)
-      this.connectionService.registerVisible(this.instanceId, panel.visible && id ? [id] : [])
-    })
-    this.setStatsVisible(panel.visible)
-    this.setStreamVisibility(panel.active && panel.visible)
-    this.initializeConnection()
-  }
-
   /** Register a session created externally and notify the webview. */
 
   public trackSession(sessionId: string): void {
