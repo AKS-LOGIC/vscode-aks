@@ -297,10 +297,11 @@ export function aks_copilot_register_customization_provider(
 	connection_service: aks_copilot_connection_service,
 ): vscode.Disposable {
 	const api = aks_copilot_customization_api()
+	const log = vscode.window.createOutputChannel("aks_copilot Customizations", { log: true })
 	if (!api) {
-		return new vscode.Disposable(() => undefined)
+		log.appendLine("[customizations] chatSessionCustomizationProvider proposal unavailable; skipping registration")
+		return new vscode.Disposable(() => log.dispose())
 	}
-	const log = vscode.window.createOutputChannel("aks_copilot Customizations")
 	const provider = new aks_copilot_customization_provider(context, connection_service, log)
 	const registration = api.registerChatSessionCustomizationProvider(
 		AKS_CHAT_SESSION_TYPE,
