@@ -119,7 +119,10 @@
         "description": "aks-copilot agent for the aks fork.",
         "isDefault": true,
         "locations": [
-          "panel"
+          "panel",
+          "editor",
+          "terminal",
+          "notebook"
         ],
         "modes": [
           "ask",
