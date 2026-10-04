@@ -50,6 +50,7 @@ export const part05 = {
   "settings.providers.smallModel.invalid": "Enter the small model as provider/model.",
   "settings.autocomplete.model.invalid": "Enter the model as provider/model.",
   "settings.providers.note.devpass": "Use DevPass (llmgateway.io) models with your DEVPASS_API_KEY.",
+  "settings.providers.note.commandcode": "Use Command Code (commandcode.ai) models with your CMD_API_KEY. Get a key at commandcode.ai/settings/keys.",
   "kilo.notice.unavailableProvider.title": "aks_copilot is disabled",
   "kilo.notice.unavailableProvider.description": "Your saved setting uses {{provider}}, which is disabled or signed out.",
   "kilo.notice.unavailableProvider.action": "Pick a replacement",

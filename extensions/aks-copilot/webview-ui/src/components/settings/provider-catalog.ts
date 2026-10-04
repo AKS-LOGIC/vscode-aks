@@ -6,7 +6,7 @@ import {
   createKiloFallbackProvider,
   providerOrderIndex,
 } from "../../../../src/shared/provider-model"
-import { DEVPASS_PROVIDER_ID } from "../../../../src/shared/provider-templates"
+import { DEVPASS_PROVIDER_ID, COMMANDCODE_PROVIDER_ID } from "../../../../src/shared/provider-templates"
 
 export { PROVIDER_TEMPLATES, getProviderTemplate } from "../../../../src/shared/provider-templates"
 
@@ -38,6 +38,7 @@ export function providerIcon(provider: Provider | string): IconName {
   if (icon) return icon
   if (providerID === KILO_PROVIDER_ID) return validIcon("kilo") ?? "synthetic"
   if (providerID === DEVPASS_PROVIDER_ID) return validIcon("llmgateway") ?? "synthetic"
+  if (providerID === COMMANDCODE_PROVIDER_ID) return validIcon(providerID) ?? validIcon("synthetic") ?? "synthetic"
   const fallback = validIcon(providerID)
   if (fallback) return fallback
   return "synthetic"
@@ -51,6 +52,7 @@ export function providerNoteKey(provider: Provider | string) {
   if (typeof provider !== "string" && provider.metadata?.noteKey) return provider.metadata.noteKey
   if (provider === KILO_PROVIDER_ID) return "settings.providers.note.kilo"
   if (provider === DEVPASS_PROVIDER_ID) return "settings.providers.note.devpass"
+  if (provider === COMMANDCODE_PROVIDER_ID) return "settings.providers.note.commandcode"
   return undefined
 }
 
