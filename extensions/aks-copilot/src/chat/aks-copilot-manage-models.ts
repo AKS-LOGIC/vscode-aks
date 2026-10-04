@@ -9,6 +9,7 @@
 import * as vscode from "vscode"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 import { aks_copilot_login_provider } from "./aks-copilot-provider-login"
+import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
 import {
 	aks_copilot_enabled_providers,
 	aks_copilot_set_enabled_providers,
@@ -28,7 +29,7 @@ interface provider_choice extends vscode.QuickPickItem {
 	readonly id: string
 }
 
-type hub_action = "providers" | "login" | "list"
+type hub_action = "providers" | "login" | "models" | "list"
 
 function workspace_directory(): string {
 	return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? process.cwd()
@@ -56,7 +57,20 @@ async function configure_providers(
 	context: vscode.ExtensionContext,
 	connection_service: aks_copilot_connection_service,
 ): Promise<void> {
-	const providers = await engine_provider_list(connection_service, workspace_directory())
+	const engine = await engine_provider_list(connection_service, workspace_directory())
+	// Templates the engine does not implement (devpass, commandcode) are still
+	// selectable here: signing in registers them with the engine, and enabling
+	// them is what exposes their models.
+	const known = new Set(engine.map((provider) => provider.id))
+	const templated = Object.values(PROVIDER_TEMPLATES)
+		.filter((template) => !known.has(template.id))
+		.map((template) => ({
+			id: template.id,
+			name: template.name,
+			models: Object.fromEntries(Object.keys(template.models).map((id) => [id, { name: id }])),
+			templated: true,
+		}))
+	const providers = [...engine, ...templated]
 	const enabled = new Set(aks_copilot_enabled_providers(context))
 	const choices = await vscode.window.showQuickPick(
 		providers.map((provider) => ({
@@ -98,6 +112,11 @@ export async function aks_copilot_manage_models(
 				detail: "Enter an API key or complete OAuth for a provider",
 			},
 			{
+				action: "models",
+				label: "$(checklist) Choose Models",
+				detail: "Pick which models of an enabled provider are exposed (all off by default)",
+			},
+			{
 				action: "list",
 				label: "$(list-unordered) Open Language Models",
 				detail: "Show the native model list with per-model visibility toggles",
@@ -114,6 +133,9 @@ export async function aks_copilot_manage_models(
 			return
 		case "login":
 			await aks_copilot_login_provider(context, connection_service)
+			return
+		case "models":
+			await vscode.commands.executeCommand("aks-copilot.new.chooseModels")
 			return
 		case "list":
 			await vscode.commands.executeCommand("workbench.action.chat.manage")
