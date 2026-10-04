@@ -113,7 +113,7 @@ export async function aks_copilot_manage_models(
 			await configure_providers(context, connection_service)
 			return
 		case "login":
-			await aks_copilot_login_provider(connection_service)
+			await aks_copilot_login_provider(context, connection_service)
 			return
 		case "list":
 			await vscode.commands.executeCommand("workbench.action.chat.manage")

@@ -99,7 +99,7 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
   )
   context.subscriptions.push(
     vscode.commands.registerCommand("aks-copilot.new.loginProvider", () =>
-      aks_copilot_login_provider(connectionService),
+      aks_copilot_login_provider(context, connectionService),
     ),
   )
   context.subscriptions.push(

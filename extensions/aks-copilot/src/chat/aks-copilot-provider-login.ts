@@ -8,6 +8,10 @@
 
 import * as vscode from "vscode"
 import { PROVIDER_TEMPLATES } from "../shared/provider-templates"
+import {
+	aks_copilot_enabled_providers,
+	aks_copilot_set_enabled_providers,
+} from "./aks-copilot-provider-settings"
 import type { aks_copilot_connection_service } from "../services/cli-backend"
 
 interface auth_prompt {
@@ -113,6 +117,7 @@ async function login_oauth(client: auth_client, providerID: string, method: auth
 }
 
 export async function aks_copilot_login_provider(
+	context: vscode.ExtensionContext,
 	connection_service: aks_copilot_connection_service,
 ): Promise<void> {
 	const directory = workspace_directory()
@@ -173,7 +178,17 @@ export async function aks_copilot_login_provider(
 				? await login_api(engine, provider_pick.id, method)
 				: await login_oauth(engine, provider_pick.id, method, method_index)
 		if (done) {
-			void vscode.window.showInformationMessage(`aks-copilot: credentials saved for ${provider_pick.id}.`)
+			// Signing in must also ENABLE the provider. Otherwise the credential is
+			// stored but the provider is filtered out of the model list, so its
+			// models never appear and the user sees nothing after a successful
+			// sign-in. Models themselves stay off until chosen individually.
+			const enabled = aks_copilot_enabled_providers(context)
+			if (!enabled.includes(provider_pick.id)) {
+				await aks_copilot_set_enabled_providers(context, [...enabled, provider_pick.id])
+			}
+			void vscode.window.showInformationMessage(
+				`aks-copilot: signed in to ${provider_pick.id}. Use "aks-copilot: Choose Models" to enable its models.`,
+			)
 		}
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error)
