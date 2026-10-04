@@ -75,24 +75,51 @@ else
 	as_root "$APP_DIR/extensions" find "$APP_DIR/extensions" -maxdepth 1 -type d \
 		\( -name '*.disabled' -o -name 'copilot' \) -exec rm -rf {} + 2>/dev/null || true
 
-	# Keep product.json's integrity checksum in step with the copied bundle.
+	# Keep product.json's integrity checksums in step with the copied bundle.
+	# VS Code compares every entry verbatim (isPure: actual === expected) and shows
+	# "Your Code installation appears to be corrupt" on any mismatch. Constraints:
+	#   - recompute ALL entries, not just the main bundle: the build regenerates
+	#     css, extensionHostProcess.js, workbench.js and sessions.* as well;
+	#   - strip base64 '=' padding, matching the values gulp writes into the
+	#     packaging tree;
+	#   - the JS goes in a quoted heredoc so the shell cannot mangle the /^$/ regex
+	#     (in a double-quoted string, '\\$' degrades to a literal '$' and padding
+	#     is then never stripped).
 	PRODUCT_JSON="$APP_DIR/product.json"
-	BUNDLE_JS="$APP_DIR/out/vs/workbench/workbench.desktop.main.js"
-	if [ -f "$PRODUCT_JSON" ] && [ -f "$BUNDLE_JS" ]; then
-		CHECKSUM=$("$NODE_BIN" -e "
-			const crypto = require('crypto');
-			const fs = require('fs');
-			const content = fs.readFileSync('$BUNDLE_JS');
-			console.log(crypto.createHash('sha256').update(content).digest('base64').replace(/=+$/, ''));
-		")
-		as_root "$APP_DIR" "$NODE_BIN" -e "
-			const fs = require('fs');
-			const p = JSON.parse(fs.readFileSync('$PRODUCT_JSON', 'utf8'));
-			if (p.checksums && p.checksums['vs/workbench/workbench.desktop.main.js'] !== '$CHECKSUM') {
-				p.checksums['vs/workbench/workbench.desktop.main.js'] = '$CHECKSUM';
-				fs.writeFileSync('$PRODUCT_JSON', JSON.stringify(p, null, '\t') + '\n');
-			}
-		"
+	OUT_DIR="$APP_DIR/out"
+	if [ -f "$PRODUCT_JSON" ] && [ -d "$OUT_DIR" ]; then
+		CHECKSUM_JS=$(mktemp)
+		cat > "$CHECKSUM_JS" <<'NODE'
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const [productPath, outDir] = process.argv.slice(2);
+const product = JSON.parse(fs.readFileSync(productPath, 'utf8'));
+const checksums = product.checksums;
+if (!checksums) process.exit(0);
+const hash = (file) =>
+	crypto.createHash('sha256').update(fs.readFileSync(file)).digest('base64').replace(/=+$/, '');
+let changed = 0;
+let missing = 0;
+for (const rel of Object.keys(checksums)) {
+	const file = path.join(outDir, rel);
+	if (!fs.existsSync(file)) {
+		missing++;
+		continue;
+	}
+	const actual = hash(file);
+	if (actual !== checksums[rel]) {
+		checksums[rel] = actual;
+		changed++;
+	}
+}
+if (changed) {
+	fs.writeFileSync(productPath, JSON.stringify(product, null, '\t') + '\n');
+}
+console.log('  checksums: ' + changed + ' updated' + (missing ? ', ' + missing + ' absent (left as-is)' : ''));
+NODE
+		as_root "$APP_DIR" "$NODE_BIN" "$CHECKSUM_JS" "$PRODUCT_JSON" "$OUT_DIR"
+		rm -f "$CHECKSUM_JS"
 	fi
 fi
 
