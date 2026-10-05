@@ -16,6 +16,7 @@ import {
 } from "./chat/aks-copilot-edits"
 import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
 import { aks_copilot_emit_growth } from "./chat/aks-copilot-response-parts"
+import { AksCopilotTitleProvider, type chat_title_provider } from "./chat/aks-copilot-title-provider"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
 import { emit_aks_copilot_reasoning } from "./chat/aks-copilot-reasoning"
 import { registerAksCopilotSessionContent } from "./chat/aks-copilot-session-content"
@@ -525,6 +526,11 @@ export function register_aks_copilot_chat_participant(
 			return []
 		},
 	}
+	// Titles for sessions, as github-copilot's ChatTitleProvider supplies: a
+	// conversation shows a name in the session list instead of "New session".
+	// `titleProvider` is proposed and absent from the published typings.
+	;(participant as unknown as { titleProvider?: chat_title_provider }).titleProvider =
+		new AksCopilotTitleProvider()
 	// Open sessions in native chat, not the legacy webview.
 	const sessionContent = registerAksCopilotSessionContent(connection_service, participant, store, aks_copilot_participant_id, (req, ctx, stream, token) => aks_copilot_handle_request(connection_service, store, req, ctx, stream, token))
 
