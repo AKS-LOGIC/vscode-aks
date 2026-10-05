@@ -124,3 +124,53 @@ export function aks_copilot_emit_growth(
 	emitted.set(id, next)
 	return next
 }
+
+/**
+ * Report a failed turn, ported from the reference's `session.error` branch of
+ * `appendResponsePartsForEvent`:
+ *
+ *     ctx.currentResponseParts.push(new ChatResponseMarkdownPart(
+ *         `\n\n❌ Error: (${event.data.errorType}) ${event.data.message}`));
+ *
+ * The failure kind is kept in the text because "why did this stop" is the
+ * question the format answers.
+ */
+export function aks_copilot_emit_error(
+	stream: vscode.ChatResponseStream,
+	type: string | undefined,
+	message: string,
+): void {
+	const kind = type ? `(${type}) ` : ""
+	stream.markdown(`\n\n❌ Error: ${kind}${message}`)
+}
+
+/**
+ * Report a cancelled turn, ported from the reference's `abort` branch:
+ *
+ *     ctx.currentResponseParts.push(new ChatResponseMarkdownPart(
+ *         new MarkdownString(`_Aborted: ${event.data.reason}_`)));
+ *
+ * Italic, so a stop reads as a status line rather than model output.
+ */
+export function aks_copilot_emit_aborted(stream: vscode.ChatResponseStream, reason: string): void {
+	stream.markdown(`\n\n_Aborted: ${reason}_`)
+}
+
+/**
+ * Surface a non-fatal warning, matching the reference's `ChatResponseWarningPart`
+ * usage for ignored files and similar notices.
+ */
+export function aks_copilot_emit_warning(
+	stream: vscode.ChatResponseStream,
+	message: string,
+): void {
+	const WarningPart = (vscode as unknown as {
+		ChatResponseWarningPart?: new (value: string) => unknown
+	}).ChatResponseWarningPart
+	const push = (stream as unknown as { push?: (part: unknown) => void }).push?.bind(stream)
+	if (WarningPart && push) {
+		push(new WarningPart(message))
+		return
+	}
+	stream.markdown(`\n\n⚠️ ${message}`)
+}

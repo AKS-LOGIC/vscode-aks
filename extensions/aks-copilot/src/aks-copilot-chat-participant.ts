@@ -15,7 +15,11 @@ import {
 	aks_copilot_edits_present,
 } from "./chat/aks-copilot-edits"
 import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
-import { aks_copilot_emit_growth } from "./chat/aks-copilot-response-parts"
+import {
+	aks_copilot_emit_growth,
+	aks_copilot_emit_error,
+	aks_copilot_emit_aborted,
+} from "./chat/aks-copilot-response-parts"
 import { AksCopilotTitleProvider, type chat_title_provider } from "./chat/aks-copilot-title-provider"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
 import { emit_aks_copilot_reasoning } from "./chat/aks-copilot-reasoning"
@@ -306,7 +310,7 @@ export async function aks_copilot_handle_request(
 				return
 			}
 			if (typed.type === "session.error") {
-				stream.markdown(`\n\n**aks-copilot error:** ${aks_copilot_error_message(typed.properties?.error)}`)
+				aks_copilot_emit_error(stream, undefined, aks_copilot_error_message(typed.properties?.error))
 				completion.resolve()
 				return
 			}
@@ -314,8 +318,11 @@ export async function aks_copilot_handle_request(
 				// Nothing can arrive after this, so any invocation the engine never
 				// finished is closed here rather than left spinning.
 				aks_copilot_tool_finish_all(stream, tool_invocations)
-				if (typed.properties?.reason && typed.properties.reason !== "completed") {
-					stream.progress(`aks-copilot turn ended: ${typed.properties.reason}`)
+				const reason = typed.properties?.reason
+				if (reason && reason !== "completed") {
+					// As the reference's `abort` branch renders it, so a stop reads as a
+					// status line rather than model output.
+					aks_copilot_emit_aborted(stream, reason)
 				}
 				completion.resolve()
 				return
@@ -470,7 +477,7 @@ export async function aks_copilot_handle_inline_request(
 				return
 			}
 			if (typed.type === "session.error") {
-				stream.markdown(`\n\n**aks-copilot error:** ${aks_copilot_error_message(typed.properties?.error)}`)
+				aks_copilot_emit_error(stream, undefined, aks_copilot_error_message(typed.properties?.error))
 				completion.resolve()
 				return
 			}
