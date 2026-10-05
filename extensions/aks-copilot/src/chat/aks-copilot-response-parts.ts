@@ -36,6 +36,30 @@ interface pull_request_part_ctor {
 const PR_METADATA_REGEX =
 	/<pr_metadata\s+uri="(?<uri>[^"]+)"\s+title="(?<title>[^"]+)"\s+description="(?<description>[^"]+)"\s+author="(?<author>[^"]+)"\s+linkTag="(?<linkTag>[^"]+)"\s*\/?>/
 
+/**
+ * Remove the scaffolding tags the engine wraps around a message, ported from
+ * github-copilot's `stripReminders`:
+ *
+ *     <reminder>…</reminder>, <attachments>…</attachments>,
+ *     <userRequest>…</userRequest>, <user_query>…</user_query>,
+ *     <context>…</context>, <current_datetime>…</current_datetime>,
+ *     <pr_metadata …/>
+ *
+ * These are prompt-assembly tags, not content. Left in, they show up as raw XML
+ * in the chat, so Copilot strips them before the message is rendered.
+ */
+export function aks_copilot_strip_scaffolding(text: string): string {
+	return text
+		.replace(/<reminder>[\s\S]*?<\/reminder>\s*/g, "")
+		.replace(/<attachments>[\s\S]*?<\/attachments>\s*/g, "")
+		.replace(/<userRequest>[\s\S]*?<\/userRequest>\s*/g, "")
+		.replace(/<user_query>[\s\S]*?<\/user_query>\s*/g, "")
+		.replace(/<context>[\s\S]*?<\/context>\s*/g, "")
+		.replace(/<current_datetime>[\s\S]*?<\/current_datetime>\s*/g, "")
+		.replace(/<pr_metadata[^>]*\/?>\s*/g, "")
+		.trim()
+}
+
 export interface aks_copilot_response_text {
 	/** Text with any PR metadata tag removed. */
 	readonly cleaned: string
@@ -102,27 +126,43 @@ export function aks_copilot_emit_text(
 	}
 }
 
+/** Per-part streaming state: the raw text seen so far and how much was shown. */
+export interface aks_copilot_text_state {
+	raw: string
+	sent: number
+}
+
 /**
- * Forward only the growth of a cumulative part snapshot.
+ * Forward only the growth of a part, with the scaffolding tags stripped.
  *
  * The engine re-sends a part's whole text on every update, so emitting each
- * snapshot verbatim would repeat the message. Returns the number of characters
- * now accounted for.
+ * snapshot verbatim would repeat the message. Stripping runs against the whole
+ * accumulated text and only the difference is shown, because a tag split across
+ * two updates would otherwise leak half of its markup into the chat — the
+ * reference strips the complete message (`stripReminders`) rather than a delta.
+ *
+ * Returns the state so callers can keep it per part id.
  */
 export function aks_copilot_emit_growth(
 	stream: vscode.ChatResponseStream,
 	id: string,
-	text: string,
-	emitted: Map<string, number>,
-): number {
-	const previous = emitted.get(id) ?? 0
-	if (text.length <= previous) {
-		return previous
+	raw: string,
+	state: Map<string, aks_copilot_text_state>,
+): void {
+	const entry = state.get(id) ?? { raw: "", sent: 0 }
+	if (raw.length < entry.raw.length) {
+		// The part restarted; show it afresh.
+		entry.sent = 0
 	}
-	aks_copilot_emit_text(stream, text.slice(previous))
-	const next = text.length
-	emitted.set(id, next)
-	return next
+	entry.raw = raw
+	const shown = aks_copilot_strip_scaffolding(raw)
+	if (shown.length <= entry.sent) {
+		state.set(id, entry)
+		return
+	}
+	aks_copilot_emit_text(stream, shown.slice(entry.sent))
+	entry.sent = shown.length
+	state.set(id, entry)
 }
 
 /**
