@@ -154,6 +154,18 @@ export function aks_copilot_tool_update(
 	existing.isConfirmed = true
 	existing.invocationMessage = `${tool_label(tool)}: ${describe_input(part)}`
 	existing.pastTenseMessage = status === "error" ? `${tool_label(tool)} failed` : `${tool_label(tool)}ed`
+	// Ported from github-copilot's genericToolInvocationCompleted: the workbench
+	// renders ChatSimpleToolResultData as collapsible input/output, so the user
+	// sees what the tool was asked and what it returned.
+	if (status === "completed") {
+		const output = part.state?.output
+		if (output !== undefined) {
+			;(existing as { toolSpecificData?: unknown }).toolSpecificData = {
+				input: JSON.stringify(part.state?.input ?? {}, null, 2),
+				output: typeof output === "string" ? output : JSON.stringify(output, null, 2),
+			}
+		}
+	}
 	push(existing)
 }
 

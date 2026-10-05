@@ -148,6 +148,30 @@
             "isSticky": true
           }
         ]
+      },
+      {
+        "id": "aks-copilot.editor",
+        "name": "aks",
+        "fullName": "aks-copilot",
+        "description": "aks-copilot inline edit agent for the aks fork.",
+        "isDefault": true,
+        "locations": [
+          "editor"
+        ],
+        "commands": [
+          {
+            "name": "explain",
+            "description": "Explain the selected code."
+          },
+          {
+            "name": "fix",
+            "description": "Fix the current problem."
+          },
+          {
+            "name": "tests",
+            "description": "Generate tests for the selection."
+          }
+        ]
       }
     ],
     "languageModelChatProviders": [
@@ -621,6 +645,16 @@
       {
         "command": "aks-copilot.new.migrateLegacySessions",
         "title": "aks-copilot: Import Legacy Sessions",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.inlineChat",
+        "title": "Inline Chat",
+        "category": "aks-copilot"
+      },
+      {
+        "command": "aks-copilot.new.testsCode",
+        "title": "Generate Tests",
         "category": "aks-copilot"
       }
     ],

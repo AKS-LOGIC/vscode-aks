@@ -14,6 +14,7 @@ import {
   aks_copilot_participant_id,
 } from "../aks-copilot-chat-participant"
 import { aks_copilot_register_mode_provider } from "../chat/aks-copilot-mode-provider"
+import { registerAksCopilotInlineChat } from "../chat/aks-copilot-inline-chat"
 import { aks_copilot_register_customization_provider } from "../chat/aks-copilot-customizations"
 import { aks_copilot_register_model_provider } from "../chat/aks-copilot-model-provider"
 import { registerAksCopilotMcp } from "../chat/aks-copilot-mcp"
@@ -89,6 +90,11 @@ export async function bootstrapServices(context: vscode.ExtensionContext) {
   // replaces the extension's own webview chat.
   const chatParticipant = register_aks_copilot_chat_participant(connectionService, context)
   context.subscriptions.push(chatParticipant)
+
+  // Editor commands that open inline chat (explain / fix / improve / tests),
+  // handed to VS Code's own inline chat the way github-copilot's
+  // inlineChatCommands.ts does. Inline edits stay out of chat history.
+  context.subscriptions.push(registerAksCopilotInlineChat())
 
   // Expose the engine's agents as native chat modes in the workbench picker.
   context.subscriptions.push(aks_copilot_register_mode_provider(context, connectionService))

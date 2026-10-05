@@ -12,6 +12,7 @@ import {
 	aks_copilot_create_pending_edits,
 	aks_copilot_edits_begin,
 	aks_copilot_edits_end,
+	aks_copilot_edits_present,
 } from "./chat/aks-copilot-edits"
 import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
@@ -23,6 +24,11 @@ import {
 	aks_copilot_tool_update,
 	aks_copilot_tool_finish_all,
 } from "./chat/aks-copilot-tool-invocations"
+import {
+	aks_copilot_decide_permission,
+	aks_copilot_permission_prompt,
+	aks_copilot_permission_roots,
+} from "./chat/aks-copilot-permission-policy"
 
 /**
  * Native chat participant for aks-copilot.
@@ -36,6 +42,8 @@ import {
  */
 
 export const aks_copilot_participant_id = "aks-copilot"
+/** Inline chat (Ctrl+I). Separate participant so inline edits never become chat sessions. */
+export const aks_copilot_inline_participant_id = "aks-copilot.editor"
 const aks_copilot_session_metadata_key = "aks_copilot_session_id"
 const aks_copilot_conversation_state_key = "aks-copilot.chat.sessions"
 
@@ -216,23 +224,47 @@ export async function aks_copilot_handle_request(
 			const typed = event as AksCopilotEvent
 			if (typed.type === "permission.asked") {
 				const data = aks_copilot_permission_confirmation(typed as never, directory)
+				const properties = typed.properties as
+					| {
+							readonly permission?: string
+							readonly patterns?: readonly string[]
+							readonly intention?: string
+							readonly command?: string
+					  }
+					| undefined
+				const request = {
+					permission: properties?.permission,
+					patterns: properties?.patterns,
+					intention: properties?.intention,
+					command: properties?.command,
+				}
+				// Ported from github-copilot's permissionHelpers: auto-approve the
+				// safe cases instead of prompting. A prompt nobody answers blocks the
+				// engine forever, so only ask where the answer matters.
+				const decision = aks_copilot_decide_permission(request, aks_copilot_permission_roots(directory))
+				if (decision.action !== "ask" && data) {
+					void (client as never as {
+						permission: { reply: (i: unknown, o?: unknown) => Promise<unknown> }
+					})
+						.permission.reply(
+							{ requestID: data.requestID, directory: data.directory, reply: decision.action === "allow" ? "once" : "reject" },
+							{ throwOnError: false },
+						)
+						.catch(() => undefined)
+					return
+				}
 				if (data) {
 					const confirmable = stream as unknown as {
 						confirmation?: (title: string, message: string, data: unknown, buttons?: string[]) => void
 					}
-					const message = aks_copilot_permission_message(typed as never)
+					const prompt = aks_copilot_permission_prompt(request)
 					// Buttons are not decoration: github-copilot always passes them
 					// (remoteAgents.ts `responseStream.confirmation(..., [Authorize, ...])`),
 					// and without them the part renders no action to accept or refuse, so
 					// the engine waits on a prompt the user cannot answer. The markdown
 					// line above it guarantees the turn is never a blank "no response".
-					stream.markdown(`\n\n${message}\n\n`)
-					confirmable.confirmation?.(
-						"aks-copilot permission",
-						message,
-						data,
-						["Allow Once", "Reject"],
-					)
+					stream.markdown(`\n\n${prompt.message}\n\n`)
+					confirmable.confirmation?.(prompt.title, prompt.message, data, ["Allow Once", "Reject"])
 				}
 				return
 			}
@@ -281,6 +313,9 @@ export async function aks_copilot_handle_request(
 					aks_copilot_edits_begin(stream, part, pending_edits, directory)
 				} else if (part.state?.status === "completed" || part.state?.status === "error") {
 					aks_copilot_edits_end(part, pending_edits)
+					// Engine edits become an accept/reject diff, the way
+					// github-copilot's sessionEventRenderer presents them.
+					aks_copilot_edits_present(stream, part, directory)
 				}
 				// Drives the native invocation UI: starts on pending/running, completes
 				// on completed/error. Never finishing a started call is what leaves the
@@ -333,6 +368,139 @@ export async function aks_copilot_handle_request(
  * Register the aks-copilot chat participant. Returns a disposable the caller
  * pushes onto the extension context.
  */
+/**
+ * Inline chat (Ctrl+I) handler.
+ *
+ * Inline chat is not a chat request. GitHub Copilot routes it to a separate
+ * participant (`github.copilot.editingSessionEditor`, `locations: ["editor"]`,
+ * no modes) with its own `Intent.InlineChat` flow, and it never opens a chat
+ * session — the edit is scoped to the editor and the result is a diff to accept.
+ *
+ * So this handler runs one ephemeral engine turn and deliberately does none of
+ * the chat plumbing:
+ *
+ * - no conversation -> session map entry (nothing to resume),
+ * - no session metadata on the result (so it never appears in chat history),
+ * - no follow-ups.
+ *
+ * The code to act on is forwarded from `location2` (the selection) along with
+ * the editor context, and the engine's own file edits are surfaced through
+ * `externalEdit`, which inline chat renders as a reviewable diff.
+ */
+export async function aks_copilot_handle_inline_request(
+	connection_service: aks_copilot_connection_service,
+	request: vscode.ChatRequest,
+	stream: vscode.ChatResponseStream,
+	token: vscode.CancellationToken,
+): Promise<vscode.ChatResult> {
+	const directory = aks_copilot_workspace_directory()
+
+	let client: Awaited<ReturnType<aks_copilot_connection_service["getClientAsync"]>>
+	try {
+		client = await connection_service.getClientAsync(directory)
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		stream.markdown(`aks-copilot could not connect to its agent engine: ${message}`)
+		return { errorDetails: { message } }
+	}
+
+	// Throwaway session: created for this turn and never recorded anywhere.
+	let session_id: string
+	try {
+		const { data } = await (client as never as {
+			session: { create: (input: unknown, options: unknown) => Promise<{ data?: { id?: string } }> }
+		}).session.create({ directory }, { throwOnError: true })
+		const created = data?.id
+		if (!created) {
+			throw new Error("The aks agent engine did not return a session id.")
+		}
+		session_id = created
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		stream.markdown(`aks-copilot could not start an inline session: ${message}`)
+		return { errorDetails: { message } }
+	}
+
+	const emitted = new Map<string, number>()
+	const completion = Promise.withResolvers<void>()
+	const tool_invocations = aks_copilot_create_tool_invocations()
+	const pending_edits = aks_copilot_create_pending_edits()
+
+	const unsubscribe = connection_service.onEventFiltered(
+		(event) => aks_copilot_event_session_id(event as AksCopilotEvent, connection_service) === session_id,
+		(event) => {
+			const typed = event as AksCopilotEvent
+			if (typed.type === "session.turn.close") {
+				aks_copilot_tool_finish_all(stream, tool_invocations)
+				completion.resolve()
+				return
+			}
+			if (typed.type === "session.error") {
+				stream.markdown(`\n\n**aks-copilot error:** ${aks_copilot_error_message(typed.properties?.error)}`)
+				completion.resolve()
+				return
+			}
+			const part = aks_copilot_part_of(typed)
+			if (!part) {
+				return
+			}
+			if (part.type === "text" && typeof part.text === "string" && part.id) {
+				const previous = emitted.get(part.id) ?? 0
+				if (part.text.length > previous) {
+					stream.markdown(part.text.slice(previous))
+					emitted.set(part.id, part.text.length)
+				}
+			} else if (part.type === "tool" && part.tool) {
+				if (part.state?.status === "running") {
+					aks_copilot_edits_begin(stream, part, pending_edits, directory)
+				} else if (part.state?.status === "completed" || part.state?.status === "error") {
+					aks_copilot_edits_end(part, pending_edits)
+					// Engine edits become an accept/reject diff, the way
+					// github-copilot's sessionEventRenderer presents them.
+					aks_copilot_edits_present(stream, part, directory)
+				}
+				aks_copilot_tool_update(stream, part, tool_invocations)
+			}
+		},
+	)
+
+	const cancellation = token.onCancellationRequested(() => {
+		void (client as never as { session: { abort: (i: unknown, o: unknown) => Promise<unknown> } })
+			.session.abort({ sessionID: session_id }, { throwOnError: true })
+			.catch(() => undefined)
+		completion.resolve()
+	})
+
+	try {
+		const selection = aks_copilot_model_selection(request as never)
+		const editor_context = aks_copilot_editor_context(request, directory)
+		await (client as never as {
+			session: { promptAsync: (input: unknown, options?: unknown) => Promise<unknown> }
+		}).session.promptAsync({
+			sessionID: session_id,
+			directory,
+			parts: [
+				...aks_copilot_editor_parts(request),
+				{ type: "text", text: request.prompt },
+			],
+			...(selection ? { model: { providerID: selection.providerID, modelID: selection.modelID } } : {}),
+			...(selection?.variant ? { variant: selection.variant } : {}),
+			...(editor_context ? { editorContext: editor_context } : {}),
+		})
+		await completion.promise
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		stream.markdown(`\n\n**aks-copilot error:** ${message}`)
+		return { errorDetails: { message } }
+	} finally {
+		cancellation.dispose()
+		unsubscribe()
+	}
+
+	// No metadata: an inline turn must not surface as a chat session.
+	return {}
+}
+
 export function register_aks_copilot_chat_participant(
 	connection_service: aks_copilot_connection_service,
 	context: vscode.ExtensionContext,
@@ -364,5 +532,21 @@ export function register_aks_copilot_chat_participant(
 	}
 	// Open sessions in native chat, not the legacy webview.
 	const sessionContent = registerAksCopilotSessionContent(connection_service, participant, store, aks_copilot_participant_id, (req, ctx, stream, token) => aks_copilot_handle_request(connection_service, store, req, ctx, stream, token))
-	return vscode.Disposable.from(participant, sessionContent)
+
+	// Inline chat gets its own participant, as github-copilot does with
+	// `github.copilot.editingSessionEditor` (`locations: ["editor"]`, no modes).
+	// Keeping it separate is what keeps inline edits out of chat history: the
+	// panel participant persists sessions, this one never does.
+	const inlineParticipant = vscode.chat.createChatParticipant(
+		aks_copilot_inline_participant_id,
+		(request, _context, stream, token) => aks_copilot_handle_inline_request(connection_service, request, stream, token),
+	)
+	try {
+		inlineParticipant.iconPath = new vscode.ThemeIcon("aks-logo")
+	} catch {
+		// Cosmetic only.
+	}
+	inlineParticipant.followupProvider = { provideFollowups: () => [] }
+
+	return vscode.Disposable.from(participant, sessionContent, inlineParticipant)
 }

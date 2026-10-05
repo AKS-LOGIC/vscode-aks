@@ -124,3 +124,74 @@ export function aks_copilot_edits_end(part: aks_copilot_edit_part, pending: aks_
 		resolve()
 	}
 }
+
+interface edit_presentation_stream {
+	push?(part: unknown): void
+}
+
+interface text_edit_part_ctor {
+	new (target: vscode.Uri, edits: vscode.TextEdit[] | true): unknown
+}
+
+/**
+ * Present a completed file-mutating tool call as a reviewable edit, ported from
+ * github-copilot's `sessionEventRenderer.ts` `tool.execution_complete` branch:
+ *
+ * ```
+ * for (const uri of editedUris) {
+ *     push(new ChatResponseMarkdownPart('\n````\n'))
+ *     push(new ChatResponseCodeblockUriPart(uri, true, editId))
+ *     push(new ChatResponseTextEditPart(uri, []))   // open the group
+ *     push(new ChatResponseTextEditPart(uri, true)) // close it
+ *     push(new ChatResponseMarkdownPart('\n````\n'))
+ * }
+ * ```
+ *
+ * The engine edits files itself and reports a patch rather than `TextEdit`s, so
+ * the group is opened with an empty edit list: the workbench snapshots the file
+ * around the edit and renders the diff itself. `presentation: 'hidden'` keeps the
+ * raw tool row out of the way once the edit is shown.
+ *
+ * This is what turns an engine edit into the accept/reject diff inline chat and
+ * the chat editor show. Without it an edit lands silently with nothing to review.
+ */
+export function aks_copilot_edits_present(
+	stream: vscode.ChatResponseStream,
+	part: aks_copilot_edit_part,
+	directory: string,
+): void {
+	const status = part.state?.status
+	if (status !== "completed" && status !== "error") {
+		return
+	}
+	const files = aks_copilot_edit_targets(part)
+	if (!files.length) {
+		return
+	}
+	const push = (stream as unknown as edit_presentation_stream).push?.bind(stream)
+	const TextEditPart = (vscode as unknown as { ChatResponseTextEditPart?: text_edit_part_ctor })
+		.ChatResponseTextEditPart
+	const CodeblockUriPart = (vscode as unknown as {
+		ChatResponseCodeblockUriPart?: new (uri: vscode.Uri, isEdit: boolean, editId: string) => unknown
+	}).ChatResponseCodeblockUriPart
+	const MarkdownPart = (vscode as unknown as { ChatResponseMarkdownPart?: new (value: string) => unknown })
+		.ChatResponseMarkdownPart
+	if (!push || !TextEditPart) {
+		return
+	}
+	const editId = part_key(part) ?? String(files[0])
+	for (const file of files) {
+		const uri = to_uri(file, directory)
+		if (MarkdownPart) {
+			push(new MarkdownPart("\n````\n"))
+		}
+		if (CodeblockUriPart) {
+			push(new CodeblockUriPart(uri, true, editId))
+		}
+		push(new TextEditPart(uri, []))
+		push(new TextEditPart(uri, true))
+		if (MarkdownPart) {
+			push(new MarkdownPart("\n````\n"))
+		}
+	}
+}
