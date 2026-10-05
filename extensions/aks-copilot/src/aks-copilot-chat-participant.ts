@@ -31,6 +31,11 @@ import {
 	aks_copilot_permission_prompt,
 	aks_copilot_permission_roots,
 } from "./chat/aks-copilot-permission-policy"
+import {
+	aks_copilot_permission_client,
+	aks_copilot_permission_directories,
+	aks_copilot_list_pending_permissions,
+} from "./chat/aks-copilot-permission-recovery"
 
 /**
  * Native chat participant for aks-copilot.
@@ -208,6 +213,36 @@ export async function aks_copilot_handle_request(
 		const message = error instanceof Error ? error.message : String(error)
 		stream.markdown(`aks-copilot could not start a session: ${message}`)
 		return { errorDetails: { message } }
+	}
+
+	// Re-surface anything the engine is still blocked on. Ported from the kilo
+	// reference's fetchAndSendPendingPermissions: a permission that arrived
+	// before this participant was listening would otherwise stall the turn with
+	// no output at all, because the engine waits on an answer nobody can give.
+	const clientPermissions = aks_copilot_permission_client(connection_service)
+	if (clientPermissions) {
+		const pending = await aks_copilot_list_pending_permissions(
+			clientPermissions,
+			aks_copilot_permission_directories(directory, [directory]),
+			new Set([session_id]),
+		)
+		for (const permission of pending) {
+			const prompt = aks_copilot_permission_prompt({
+				permission: permission.permission,
+				patterns: permission.patterns,
+				intention: permission.metadata?.description as string | undefined,
+			})
+			const confirmable = stream as unknown as {
+				confirmation?: (title: string, message: string, data: unknown, buttons?: string[]) => void
+			}
+			stream.markdown(`\n\n${prompt.message}\n\n`)
+			confirmable.confirmation?.(
+				prompt.title,
+				prompt.message,
+				{ requestID: permission.id, directory: permission.directory },
+				["Allow Once", "Reject"],
+			)
+		}
 	}
 
 	// `markdown` appends, so track the emitted offset per part and forward only
