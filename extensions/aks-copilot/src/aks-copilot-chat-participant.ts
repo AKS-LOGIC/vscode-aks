@@ -15,6 +15,7 @@ import {
 	aks_copilot_edits_present,
 } from "./chat/aks-copilot-edits"
 import { aks_copilot_model_selection } from "./chat/aks-copilot-model-selection"
+import { aks_copilot_emit_growth } from "./chat/aks-copilot-response-parts"
 import { aks_copilot_error_message } from "./chat/aks-copilot-error"
 import { emit_aks_copilot_reasoning } from "./chat/aks-copilot-reasoning"
 import { registerAksCopilotSessionContent } from "./chat/aks-copilot-session-content"
@@ -301,11 +302,8 @@ export async function aks_copilot_handle_request(
 				return
 			}
 			if (part.type === "text" && typeof part.text === "string" && part.id) {
-				const previous = emitted.get(part.id) ?? 0
-				if (part.text.length > previous) {
-					stream.markdown(part.text.slice(previous))
-					emitted.set(part.id, part.text.length)
-				}
+				// Growth only: the engine re-sends a part's whole text on each update.
+				aks_copilot_emit_growth(stream, `text:${part.id}`, part.text, emitted)
 			} else if (part.type === "reasoning" && typeof part.text === "string" && part.id) {
 				emit_aks_copilot_reasoning(stream, part.id, part.text, emitted)
 			} else if (part.type === "tool" && part.tool) {
@@ -445,11 +443,8 @@ export async function aks_copilot_handle_inline_request(
 				return
 			}
 			if (part.type === "text" && typeof part.text === "string" && part.id) {
-				const previous = emitted.get(part.id) ?? 0
-				if (part.text.length > previous) {
-					stream.markdown(part.text.slice(previous))
-					emitted.set(part.id, part.text.length)
-				}
+				// Growth only: the engine re-sends a part's whole text on each update.
+				aks_copilot_emit_growth(stream, `text:${part.id}`, part.text, emitted)
 			} else if (part.type === "tool" && part.tool) {
 				if (part.state?.status === "running") {
 					aks_copilot_edits_begin(stream, part, pending_edits, directory)
